@@ -201,6 +201,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
 .trBox{border:1px solid rgba(232,196,104,.35);border-radius:14px;padding:12px}
 .audTop{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
 .audTop .bigBtn{min-height:64px;font-size:19px}
+.capTxt{flex:1;min-width:0;resize:none;overflow:hidden;font:inherit;line-height:1.4;padding:8px 10px;min-height:40px}
 .audRow{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid rgba(232,196,104,.25);border-radius:12px;margin-top:6px}
 .audRow.locked{border-color:#e8c468;background:rgba(232,196,104,.08)}
 .audName{flex:1;min-width:0;text-align:right;background:none;border:0;color:inherit;font:inherit;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}
@@ -227,7 +228,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 61</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 62</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -627,6 +628,14 @@ body.hasToolbar .wrap{padding-bottom:96px}
           <div class="row" style="justify-content:center"><button class="btn btn-ghost btn-small" id="vtransCancel" type="button" hidden>ביטול התמלול</button></div>
           <p class="note" id="vtransErr" style="opacity:.6;font-size:12px;direction:ltr;text-align:left"></p>
           <div id="vcapT" class="capT" hidden></div>
+          <div id="capFixBox" class="opt-group" hidden>
+            <button class="btn btn-gold" id="capFixGo" type="button">✨ תיקון כל הכיתובים עם Claude</button>
+            <div id="capFixStep2" class="opt-group" hidden>
+              <textarea id="capFixPaste" dir="auto" style="min-height:50px;font-size:13px" placeholder="מדביקים כאן את התשובה של Claude (או לוחצים ישר על הכפתור)"></textarea>
+              <button class="btn btn-gold btn-small" id="capFixDo" type="button">📋 הדבקה ותיקון</button>
+            </div>
+            <p class="note" id="capFixOut" style="margin:0"></p>
+          </div>
           <div class="row" id="vcapTbar" hidden><button class="btn btn-ghost btn-small" id="vcapTclear" type="button">מחיקת התמלול וכתיבה ידנית</button>
             <span class="note">כל הכתוביות:</span><button class="btn btn-ghost btn-small" id="vcapTm" type="button" aria-label="להקדים חצי שנייה">−½ שנ׳</button><button class="btn btn-ghost btn-small" id="vcapTp" type="button" aria-label="לאחר חצי שנייה">+½ שנ׳</button></div>
           <div id="vcapManual">
@@ -1643,10 +1652,10 @@ function vCaps(ctx,tm,chunks){
   const a=Math.min(ease((tm-ch.start)/.3), last?1:Math.min(1,(ch.end-tm)/.2));
   const sz=VSIZES[V.size], col=VCOLORS[V.color], darkText=(V.color==="black"||V.color==="purple");
   ctx.save(); ctx.globalAlpha=a; ctx.direction="rtl"; ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.font=capFont(sz);
+  let szF=sz; ctx.font=capFont(szF);
   let lines=wrapLines(ctx,ch.text,VW-130);
-  const lh=sz*1.25, maxLines=Math.floor((V.pos==="middle"?820:520)/lh);
-  if (lines.length>maxLines){ lines=lines.slice(0,maxLines); lines[maxLines-1]+="…"; }
+  for (let k=0;k<12 && lines.length*szF*1.25>(V.pos==="middle"?820:520) && szF>34;k++){ szF=Math.round(szF*.9); ctx.font=capFont(szF); lines=wrapLines(ctx,ch.text,VW-130); }
+  const lh=szF*1.25;
   const bh=lines.length*lh, rise=(1-a)*18;
   const cy=V.pos==="top"?250+(V.tick2?TH+8:0)+bh/2:V.pos==="middle"?VH/2:VH-170-bh/2;
   const y0=cy-bh/2+lh/2+rise;
@@ -1658,7 +1667,7 @@ function vCaps(ctx,tm,chunks){
     ctx.strokeStyle="rgba(233,196,106,.7)"; ctx.lineWidth=2; rr(ctx,VW/2-bw/2,cy-bh/2-18+rise,bw,bh+36,22); ctx.stroke();
   }
   lines.forEach((ln,i)=>{ const y=y0+i*lh;
-    if (V.box==="shadow"){ ctx.lineJoin="round"; ctx.lineWidth=sz*.17; ctx.strokeStyle=darkText?"rgba(255,255,255,.95)":"rgba(0,0,0,.85)"; ctx.strokeText(ln,VW/2,y); }
+    if (V.box==="shadow"){ ctx.lineJoin="round"; ctx.lineWidth=szF*.17; ctx.strokeStyle=darkText?"rgba(255,255,255,.95)":"rgba(0,0,0,.85)"; ctx.strokeText(ln,VW/2,y); }
     else if (V.box==="none"){ ctx.shadowColor=darkText?"rgba(255,255,255,.7)":"rgba(0,0,0,.8)"; ctx.shadowBlur=10; }
     ctx.fillStyle=col; ctx.fillText(ln,VW/2,y); ctx.shadowColor="transparent"; });
   ctx.restore();
@@ -2464,13 +2473,36 @@ $("vsrt").addEventListener("change",async e=>{ const f=e.target.files&&e.target.
   }catch(err){ st.textContent="⚠️ לא הצלחתי לקרוא את הקובץ."; } });
 const capShift=d=>{ if (!V.capT||!V.capT.length) return; V.capT.forEach(x=>{ x.s=Math.max(0,Math.round((x.s+d)*10)/10); x.e=Math.max(x.s+.3,Math.round((x.e+d)*10)/10); }); vBuild(); vPreviewAt2(V.capT[0].s+.2); $("vtransNote").textContent=`כל הכתוביות זזו ${d>0?"חצי שנייה מאוחר יותר":"חצי שנייה מוקדם יותר"}.`; };
 $("vcapTm").onclick=()=>capShift(-.5); $("vcapTp").onclick=()=>capShift(.5);
+/* ----- send all captions to Claude for spelling / missing words, paste back, times stay ----- */
+$("capFixGo").onclick=async()=>{ if (!V.capT||!V.capT.length) return; const out=$("capFixOut");
+  const list=V.capT.map((c,i)=>`${i+1}. ${c.text}`).join("\n");
+  const msg=`תיקון כתוביות מהאפליקציה "הקהילה של נחמי". Claude: ענה רק בבלוק קוד אחד של JSON, בלי הסברים.
+
+These are Hebrew captions from an automatic transcription of one spoken recording, in order. Fix spelling, wrong words that sound alike, missing small words and punctuation, using the context of the whole text. Keep the meaning and the speaker's wording; do not summarize, do not merge or split lines.
+Return exactly ${V.capT.length} lines, same order, as: {"captions":["line 1","line 2",...]}
+
+${list}`;
+  try{ await navigator.clipboard.writeText(msg); }catch(e){}
+  const enc=encodeURIComponent(msg), short=enc.length<12000; window.open("https://claude.ai/new"+(short?"?q="+enc:""),"_blank","noopener");
+  $("capFixStep2").hidden=false; out.textContent="נפתח Claude עם כל הכיתובים. שולחים, מעתיקים את התשובה, חוזרים ולוחצים ״📋 הדבקה ותיקון״."; };
+$("capFixDo").onclick=async()=>{ const out=$("capFixOut"); let t=$("capFixPaste").value.trim(); if (!t){ try{ t=await navigator.clipboard.readText(); }catch(e){} }
+  if (!t){ out.textContent="מדביקים את התשובה של Claude בתיבה ולוחצים שוב."; return; }
+  const k=t.indexOf("{"), e=t.lastIndexOf("}"); let r=null; try{ r=JSON.parse(t.slice(k,e+1)); }catch(x){}
+  const arr=r&&Array.isArray(r.captions)?r.captions:null; if (!arr){ out.textContent="לא מצאתי בתשובה את הכיתובים. מעתיקים את כל התשובה של Claude ומדביקים שוב."; return; }
+  const n=Math.min(arr.length,V.capT.length); for (let i=0;i<n;i++){ const v=String(arr[i]||"").trim(); if (v) V.capT[i].text=v; }
+  histCommit(); $("capFixPaste").value=""; $("capFixStep2").hidden=true; const box=$("vcapT"); if (box.contains(document.activeElement)) document.activeElement.blur();
+  vBuild(); vPreview(); projTouch(); projSaveNow();
+  out.textContent=`✓ תוקנו ${n} כיתובים ונשמרו.`+(arr.length!==V.capT.length?" (מספר השורות לא התאים בדיוק, אז תיקנתי לפי הסדר.)":""); };
 function capTBuild(){
-  const has=V.capT&&V.capT.length, box=$("vcapT"); box.hidden=!has; $("vcapTbar").hidden=!has; $("vcapManual").hidden=!!has; if (!has) return;
+  const has=V.capT&&V.capT.length, box=$("vcapT"); box.hidden=!has; $("vcapTbar").hidden=!has; $("capFixBox").hidden=!has; $("vcapManual").hidden=!!has; if (!has) return;
   if (box.contains(document.activeElement)) return; box.innerHTML="";
   V.capT.forEach((c,i)=>{ const row=document.createElement("div"); row.className="capRow";
     const tm=document.createElement("button"); tm.type="button"; tm.className="capTime"; tm.textContent=fmtS(c.s); tm.title="להציג את הרגע הזה"; tm.onclick=()=>vPreviewAt2(c.s+.2);
-    const inp=document.createElement("input"); inp.type="text"; inp.value=c.text; inp.setAttribute("aria-label","משפט "+(i+1));
-    inp.addEventListener("input",()=>{ c.text=inp.value; vPreviewAt2(c.s+.2); });
+    const inp=document.createElement("textarea"); inp.rows=1; inp.className="capTxt"; inp.value=c.text; inp.setAttribute("aria-label","משפט "+(i+1));
+    const fit=()=>{ inp.style.height="auto"; inp.style.height=Math.min(160,inp.scrollHeight+2)+"px"; }; setTimeout(fit,0);
+    inp.addEventListener("input",()=>{ const cur=V.capT[i]; if (cur) cur.text=inp.value; c.text=inp.value; fit(); vPreviewAt2(c.s+.2); projTouch(); });
+    inp.addEventListener("change",()=>{ histCommit(); projTouch(); projSaveNow(); });
+    inp.addEventListener("blur",()=>{ projSaveNow(); });
     const del=document.createElement("button"); del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent="×"; del.setAttribute("aria-label","מחיקת משפט "+(i+1));
     del.onclick=()=>{ V.capT.splice(i,1); vBuild(); vPreview(); };
     row.append(tm,inp,del); box.appendChild(row); });
@@ -3331,6 +3363,9 @@ function projState(){
   return {cur, hist:{list:HIST.list,idx:HIST.idx,seq:HIST.seq}, pool, takes, voiceIdx:V.voiceIdx, ownMusicBid:V.ownMusicBid||null, musicName:V.musicName||"", step:V.step, tick2Bid:V.tick2Blob?V.tick2Bid:null};
 }
 function projThumb(){ const m=V.imgs[0]; if (!m) return ""; const c=document.createElement("canvas"); c.width=90; c.height=160; const x=c.getContext("2d"); x.fillStyle="#2d0e4a"; x.fillRect(0,0,90,160); coverDraw(x,m.c,1,0,0,0,0,90,160); return c.toDataURL("image/jpeg",.6); }
+function projSaveNow(){ if (!PJ.timer) return; clearTimeout(PJ.timer); PJ.timer=null; projSave(); }
+document.addEventListener("visibilitychange",()=>{ if (document.visibilityState==="hidden") projSaveNow(); });
+window.addEventListener("pagehide",()=>projSaveNow());
 function projTouch(){ if (PJ.loading || !PJ.ok) return; if (!PJ.cur && !V.imgs.length && !V.takes.length) return; clearTimeout(PJ.timer); PJ.timer=setTimeout(projSave,1200); }
 async function projSave(){
   if (PJ.loading) return;
