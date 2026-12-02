@@ -55,7 +55,9 @@ c. **Video — Grok** (grok.com/imagine). Push the image to `pool/src/<id>_<date
    (gentle, cheerful, same style, keep faces and clothes consistent, no text), Enter. Wait until a `video` with `src` on assets.grok.com and duration>0.
    `const b=await (await fetch(v.src,{credentials:'include'})).blob();` → base64 into `window.__all` → pieces → `grab.py`. Check frames (contact sheet) before using it.
 
-d. **Voice** (only if `voice` is true): ElevenLabs text-to-speech with the voice named **נחמית**, Hebrew, one short line (≤ 12 s). Save as mp3.
+d. **Voice** (only if `voice` is true): elevenlabs.io/app/speech-synthesis/text-to-speech (signed in; if the pane is narrow use resize_window 1280x900, reset to "desktop" after).
+   The voice **נחמית** is in "My Voices" (it was already selected). Click the text box, ctrl+a, type one short Hebrew line (≤ 12 s), click "Generate speech".
+   After ~6 s the page has `document.querySelector('audio').src` = `data:audio/mpeg;base64,…` (~270K chars): pause it, return `"VOXnn:"+base64+":END"` and run `grab.py`.
 
 e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<id>/<date>.mp4 [voice.mp3]`
    and a poster: `ffmpeg -ss 2 -i pool/<id>/<date>.mp4 -frames:v 1 -vf scale=360:-1 pool/<id>/<date>.jpg`.
