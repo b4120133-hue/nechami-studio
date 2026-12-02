@@ -242,7 +242,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 69</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 70</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -289,7 +289,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
         <span class="label" style="margin:0">🔔 איזה ניגון יתנגן? <span class="note" id="rmRingTxt"></span></span>
         <div class="chips" id="rmRing"></div>
         <label class="btn btn-ghost btn-small" for="rmRingAdd" style="align-self:flex-start">🎶 + ניגון משלי מהטלפון</label><input class="hidden-input" type="file" id="rmRingAdd" accept="audio/*">
-        <button class="btn btn-gold" id="rmSave" type="button" disabled>🔔 קודם בוחרים ניגון</button>
+        <button class="btn btn-gold" id="rmSave" type="button" disabled>🔔 קודם בוחרים ניגון או ״בלי ניגון״</button>
       </div>
       <p class="note" id="rmOut" aria-live="polite"></p>
     </section>
@@ -3708,7 +3708,7 @@ function remList(){ const box=$("rmList"); box.innerHTML=""; const now=Date.now(
     const mid=document.createElement("div"); mid.className="rmMid"; mid.innerHTML=`<b>${r.text.replace(/</g,"&lt;")}</b><small>${r.rule&&!r.done?"הבא: ":""}${remFmt(new Date(r.at))}${!r.done&&r.at<=now?" · ⏰ עכשיו!":""}</small>${r.rule?`<small>${remRuleTxt(r)}</small>`:""}`;
     const rg=document.createElement("select"); rg.className="rmRingSel"; rg.setAttribute("aria-label","הניגון של התזכורת");
     ringList().forEach(([k,n])=>{ const o=document.createElement("option"); o.value=k; o.textContent=n; rg.appendChild(o); }); rg.value=ringList().some(x=>x[0]===r.ring)?r.ring:"bells"; if (!r.ring) r.ring="bells";
-    rg.onchange=()=>{ r.ring=rg.value; remSave(); ringStart(r.ring,6); }; mid.appendChild(rg);
+    rg.onchange=()=>{ r.ring=rg.value; remSave(); if (r.ring!=="none") ringStart(r.ring,6); else ringStop(); }; mid.appendChild(rg);
     const cal=document.createElement("a"); cal.href=gcalLink(r); cal.target="_blank"; cal.rel="noopener"; cal.className="btn btn-ghost btn-small"; cal.textContent="📅"; cal.setAttribute("aria-label","להוסיף ליומן");
     const del=document.createElement("button"); del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent="🗑"; del.setAttribute("aria-label","מחיקה"); del.onclick=()=>{ if (row.dataset.del!=="1"){ row.dataset.del="1"; del.textContent="למחוק?"; return; } REM=REM.filter(x=>x!==r); remSave(); remList(); homeBadge(); };
     row.append(ck,mid,cal,del); box.appendChild(row); }); }
@@ -3722,7 +3722,7 @@ $("rmMic").onclick=()=>{ const SR=window.SpeechRecognition||window.webkitSpeechR
 const RINGS_BUILTIN=[["bells","🔔 פעמונים"],["harp","🎼 נבל"],["marimba","🎵 מרימבה"],["soft","🌙 ניגון רך"],["classic","☎️ צלצול קלאסי"],["alarm","⏰ שעון מעורר"]];
 let RING={kind:"bells",vol:.8,name:"",customs:[]}; try{ Object.assign(RING,JSON.parse(localStorage.getItem("ring")||"{}")); }catch(e){}
 if (!Array.isArray(RING.customs)) RING.customs=[]; if (RING.name && !RING.customs.some(c=>c.id==="")) RING.customs.unshift({id:"",name:RING.name}); RING.name="";
-const ringList=()=>RINGS_BUILTIN.concat(RING.customs.map(c=>["c:"+c.id,"🎶 "+c.name]));
+const ringList=()=>[["none","🔕 בלי ניגון – רק התראה"]].concat(RINGS_BUILTIN,RING.customs.map(c=>["c:"+c.id,"🎶 "+c.name]));
 const ringName=k=>{ if (k==="custom") k="c:"; const f=ringList().find(x=>x[0]===k); return f?f[1]:"🔔 פעמונים"; };
 const ringSave=()=>{ try{ localStorage.setItem("ring",JSON.stringify(RING)); }catch(e){} };
 let ringAC=null, ringTimer=null, ringEl=null, ringStopAt=0; const ringURLs={};
@@ -3741,6 +3741,7 @@ function ringCycle(kind){ const c=ringCtx(); if (!c) return 2; const out=c.creat
   if (kind==="alarm"){ for (let i=0;i<4;i++){ ringNote(c,out,t+i*.25,880,.12,"square",.12,.14); } return 1.6; }
   return 2; }
 async function ringStart(kind,maxSec){ ringStop(); kind=kind||RING.kind; ringStopAt=Date.now()+(maxSec||60)*1000;
+  if (kind==="none") return true;
   if (kind==="custom") kind="c:";
   if (kind.startsWith("c:")){ try{ const key="__ring__"+kind.slice(2); let url=ringURLs[key]; if (!url){ const b=await tx("blobs","readonly",s=>s.get(key)); if (b) url=ringURLs[key]=URL.createObjectURL(b); }
       if (url){ ringEl=new Audio(url); ringEl.loop=true; ringEl.volume=Math.min(1,RING.vol); await ringEl.play(); ringTimer=setTimeout(ringStop,(maxSec||60)*1000); return true; } }catch(e){} kind="bells"; }
@@ -3764,9 +3765,9 @@ $("rgFile").addEventListener("change",async e=>{ const f=e.target.files&&e.targe
   catch(err){ $("rmOut").textContent="לא הצלחתי לשמור את הניגון. נסו קובץ MP3 קטן יותר."; } });
 /* the tune is chosen for each reminder, and must be chosen before saving */
 function remRingUI(){ const b=$("rmRing"); if (!b||!remDraft) return; b.innerHTML="";
-  chipGroup(b,ringList(),k=>remDraft.ring===k,k=>{ remDraft.ring=k; remRingUI(); ringStart(k,6); });
-  const ok=!!remDraft.ring && ringList().some(x=>x[0]===remDraft.ring); $("rmSave").disabled=!ok; $("rmSave").textContent=ok?`✓ שמירת התזכורת · ${ringName(remDraft.ring)}`:"🔔 קודם בוחרים ניגון";
-  $("rmRingTxt").textContent=ok?"נבחר: "+ringName(remDraft.ring):"⬅ חובה לבחור ניגון לתזכורת"; $("rmRingTxt").classList.toggle("warn",!ok); }
+  chipGroup(b,ringList(),k=>remDraft.ring===k,k=>{ remDraft.ring=k; remRingUI(); if (k!=="none") ringStart(k,6); else ringStop(); });
+  const ok=!!remDraft.ring && ringList().some(x=>x[0]===remDraft.ring); $("rmSave").disabled=!ok; $("rmSave").textContent=ok?`✓ שמירת התזכורת · ${ringName(remDraft.ring)}`:"🔔 קודם בוחרים ניגון או ״בלי ניגון״";
+  $("rmRingTxt").textContent=ok?"נבחר: "+ringName(remDraft.ring):"⬅ חובה לבחור: ניגון, או ״בלי ניגון – רק התראה״"; $("rmRingTxt").classList.toggle("warn",!ok); }
 $("rmRingAdd").addEventListener("change",async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if (!f||!remDraft) return; try{ remDraft.ring=await ringAdd(f); remRingUI(); ringStart(remDraft.ring,8); }catch(err){ $("rmOut").textContent="לא הצלחתי לשמור את הניגון."; } });
 /* alert while the app is open / in the background */
 function remAskNotify(){ try{ if (window.Notification && Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
