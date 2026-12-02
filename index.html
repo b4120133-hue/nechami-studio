@@ -240,7 +240,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 67</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 68</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -289,9 +289,18 @@ body.hasToolbar .wrap{padding-bottom:96px}
       <p class="note" id="rmOut" aria-live="polite"></p>
     </section>
     <div id="rmList" class="opt-group"></div>
+    <section class="dCard">
+      <b class="dTitle">🔔 איזה צלצול?</b>
+      <div class="chips" id="rgKinds"></div>
+      <div class="row"><label class="btn btn-ghost btn-small" for="rgFile">🎶 להעלות ניגון משלי</label><input class="hidden-input" type="file" id="rgFile" accept="audio/*"><button class="btn btn-gold btn-small" id="rgTest" type="button">▶ להשמיע</button></div>
+      <p class="note" id="rgName" style="margin:0"></p>
+      <label class="note" for="rgVol">עוצמה</label><input type="range" id="rgVol" min="10" max="100" step="5">
+      <p class="note" style="margin:0">הצלצול מתנגן כשמגיע זמן תזכורת והאפליקציה פתוחה או ממוזערת, עד שלוחצים ״✓ בוצע״ או ״להזכיר שוב״ (לכל היותר דקה).</p>
+    </section>
   </div>
   <div id="rmPop" class="rmPop" role="alertdialog" aria-label="תזכורת" hidden>
     <span>⏰ תזכורת</span><b></b>
+    <button class="btn btn-ghost btn-small" id="rmPopTap" type="button" hidden>🔔 לחצי לשמוע את הצלצול</button>
     <div class="row"><button class="btn btn-gold btn-small" id="rmPopDone" type="button">✓ בוצע</button><button class="btn btn-ghost btn-small" id="rmPopLater" type="button">להזכיר שוב בעוד רבע שעה</button></div>
   </div>
   <div id="dailyView" class="homeCol" hidden>
@@ -3700,6 +3709,39 @@ $("rmMic").onclick=()=>{ const SR=window.SpeechRecognition||window.webkitSpeechR
   rec.onresult=e=>{ let s=""; for (const r of e.results) s+=r[0].transcript; $("rmIn").value=s; remPreview(); };
   rec.onerror=()=>{ $("rmOut").textContent="לא שמעתי. אפשר לנסות שוב או להקליד."; }; rec.onend=()=>{ $("rmMic").classList.remove("pulse"); if ($("rmOut").textContent.startsWith("🎤")) $("rmOut").textContent=""; };
   try{ rec.start(); }catch(e){ $("rmMic").classList.remove("pulse"); } };
+/* ----- ringtones for reminders: 6 built-in tunes (made in the phone) or her own tune ----- */
+const RINGS=[["bells","🔔 פעמונים"],["harp","🎼 נבל"],["marimba","🎵 מרימבה"],["soft","🌙 ניגון רך"],["classic","☎️ צלצול קלאסי"],["alarm","⏰ שעון מעורר"],["custom","🎶 ניגון משלי"]];
+let RING={kind:"bells",vol:.8,name:""}; try{ Object.assign(RING,JSON.parse(localStorage.getItem("ring")||"{}")); }catch(e){}
+const ringSave=()=>{ try{ localStorage.setItem("ring",JSON.stringify(RING)); }catch(e){} };
+let ringAC=null, ringTimer=null, ringEl=null, ringStopAt=0, ringCustomURL=null;
+function ringCtx(){ if (!ringAC){ const C=window.AudioContext||window.webkitAudioContext; if (!C) return null; ringAC=new C(); } if (ringAC.state==="suspended") ringAC.resume().catch(()=>{}); return ringAC; }
+/* the phone allows sound only after a touch: wake the sound up on the first touch */
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ const c=ringCtx(); if (c&&c.state!=="running") c.resume().catch(()=>{}); },{passive:true}));
+function ringNote(c,out,t,f,dur,type,gain,dec){ const o=c.createOscillator(), g=c.createGain(); o.type=type||"sine"; o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(gain,t+.008); g.gain.exponentialRampToValueAtTime(.0008,t+(dec||dur)); o.connect(g); g.connect(out); o.start(t); o.stop(t+(dec||dur)+.05); }
+const NF=n=>440*Math.pow(2,(n-69)/12);
+function ringCycle(kind){ const c=ringCtx(); if (!c) return 2; const out=c.createGain(); out.gain.value=RING.vol; out.connect(c.destination); const t=c.currentTime+.05;
+  if (kind==="bells"){ [76,79,84,79,76].forEach((n,i)=>{ [1,2.76,5.4].forEach((h,k)=>ringNote(c,out,t+i*.32,NF(n)*h,1.4,"sine",[.32,.12,.05][k],1.6-k*.4)); }); return 2.6; }
+  if (kind==="harp"){ [60,64,67,72,76,79,84,79,76,72].forEach((n,i)=>{ ringNote(c,out,t+i*.12,NF(n),1.1,"triangle",.28,1.2); ringNote(c,out,t+i*.12,NF(n)*2,1.1,"sine",.06,.8); }); return 2.4; }
+  if (kind==="marimba"){ [72,76,79,84,null,84,79,76,72].forEach((n,i)=>{ if (n) { ringNote(c,out,t+i*.18,NF(n),.4,"sine",.45,.45); ringNote(c,out,t+i*.18,NF(n)*4,.1,"sine",.08,.12); } }); return 2.2; }
+  if (kind==="soft"){ [[67,.5],[72,.5],[76,.5],[74,.35],[72,.35],[74,.5],[67,1]].reduce((tt,[n,d])=>{ ringNote(c,out,tt,NF(n),d,"sine",.3,d+.3); ringNote(c,out,tt,NF(n-12),d,"sine",.12,d+.3); return tt+d; },t); return 4.2; }
+  if (kind==="classic"){ for (let k=0;k<2;k++) for (let i=0;i<20;i++){ const tt=t+k*1.1+i*.04; ringNote(c,out,tt,i%2?480:440,.04,"square",.08,.045); } return 3; }
+  if (kind==="alarm"){ for (let i=0;i<4;i++){ ringNote(c,out,t+i*.25,880,.12,"square",.12,.14); } return 1.6; }
+  return 2; }
+async function ringStart(kind,maxSec){ ringStop(); kind=kind||RING.kind; ringStopAt=Date.now()+(maxSec||60)*1000;
+  if (kind==="custom"){ try{ if (!ringCustomURL){ const b=await tx("blobs","readonly",s=>s.get("__ring__")); if (b) ringCustomURL=URL.createObjectURL(b); }
+      if (ringCustomURL){ ringEl=new Audio(ringCustomURL); ringEl.loop=true; ringEl.volume=Math.min(1,RING.vol); await ringEl.play(); ringTimer=setTimeout(ringStop,(maxSec||60)*1000); return true; } }catch(e){} kind="bells"; }
+  const c=ringCtx(); if (!c) return false; if (c.state!=="running"){ try{ await c.resume(); }catch(e){} }
+  const loop=()=>{ if (Date.now()>ringStopAt) return ringStop(); const d=ringCycle(kind); ringTimer=setTimeout(loop,(d+.9)*1000); }; loop(); return c.state==="running"; }
+function ringStop(){ clearTimeout(ringTimer); ringTimer=null; if (ringEl){ try{ ringEl.pause(); }catch(e){} ringEl=null; } }
+function ringUI(){ const b=$("rgKinds"); if (!b) return; b.innerHTML=""; chipGroup(b,RINGS,k=>RING.kind===k,k=>{ if (k==="custom"&&!RING.name){ $("rgFile").click(); return; } RING.kind=k; ringSave(); ringUI(); ringStart(k,8); });
+  $("rgVol").value=Math.round(RING.vol*100); $("rgName").textContent=RING.name?("הניגון שלך: "+RING.name):""; }
+$("rgVol").addEventListener("input",()=>{ RING.vol=+$("rgVol").value/100; ringSave(); if (ringEl) ringEl.volume=Math.min(1,RING.vol); });
+$("rgTest").onclick=()=>{ if (ringTimer||ringEl){ ringStop(); $("rgTest").textContent="▶ להשמיע"; return; } ringStart(RING.kind,10); $("rgTest").textContent="■ לעצור"; setTimeout(()=>$("rgTest").textContent="▶ להשמיע",10000); };
+$("rgFile").addEventListener("change",async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if (!f) return;
+  try{ await tx("blobs","readwrite",s=>s.put(f,"__ring__")); if (ringCustomURL) URL.revokeObjectURL(ringCustomURL); ringCustomURL=URL.createObjectURL(f);
+    RING.kind="custom"; RING.name=(f.name||"ניגון").replace(/\.[^.]+$/,"").slice(0,30); ringSave(); ringUI(); ringStart("custom",8); $("rmOut").textContent="✓ הניגון נשמר. מעכשיו הוא יתנגן בכל תזכורת."; }
+  catch(err){ $("rmOut").textContent="לא הצלחתי לשמור את הניגון. נסו קובץ MP3 קטן יותר."; } });
 /* alert while the app is open / in the background */
 function remAskNotify(){ try{ if (window.Notification && Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
 /* move a repeating reminder to its next time (after "now", or after the current one when she marks it done early) */
@@ -3711,13 +3753,15 @@ async function remCheck(){ const now=Date.now(); let changed=false;
       if (reg&&reg.showNotification) reg.showNotification("⏰ תזכורת",opt); else new Notification("⏰ תזכורת",opt); } }catch(e){}
     try{ navigator.vibrate&&navigator.vibrate([300,120,300]); }catch(e){}
     const b=$("rmPop"); b.hidden=false; b.querySelector("b").textContent=r.text; b.dataset.id=r.id; b.dataset.at=r.at;
+    ringStart(RING.kind,60).then(ok=>{ $("rmPopTap").hidden=!!ok; });
     if (r.rule) remAdvance(r,true); }
     else if (!r.done && r.rule && r.at<=now){ remAdvance(r,false); changed=true; } /* missed while the phone was off: jump to the next one */ }
   if (changed){ remSave(); if (!$("remView").hidden) remList(); homeBadge(); } }
-$("rmPopDone").onclick=()=>{ const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r&&!r.rule){ r.done=true; remSave(); } $("rmPop").hidden=true; remList(); homeBadge(); };
-$("rmPopLater").onclick=()=>{ const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r){ if (r.rule){ REM.push({id:"r"+Date.now(),text:r.text,at:Date.now()+15*60000,done:false,notified:false,snooze:true}); } else { r.at=Date.now()+15*60000; r.notified=false; } remSave(); } $("rmPop").hidden=true; remList(); };
+$("rmPopTap").onclick=()=>{ ringStart(RING.kind,60); $("rmPopTap").hidden=true; };
+$("rmPopDone").onclick=()=>{ ringStop(); const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r&&!r.rule){ r.done=true; remSave(); } $("rmPop").hidden=true; remList(); homeBadge(); };
+$("rmPopLater").onclick=()=>{ ringStop(); const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r){ if (r.rule){ REM.push({id:"r"+Date.now(),text:r.text,at:Date.now()+15*60000,done:false,notified:false,snooze:true}); } else { r.at=Date.now()+15*60000; r.notified=false; } remSave(); } $("rmPop").hidden=true; remList(); };
 setInterval(remCheck,20000); setTimeout(remCheck,1500); document.addEventListener("visibilitychange",()=>{ if (document.visibilityState==="visible") remCheck(); });
-function remOpen(){ remList(); setTimeout(()=>$("rmIn").focus(),200); }
+function remOpen(){ ringUI(); remList(); setTimeout(()=>$("rmIn").focus(),200); }
 /* ================= RECORD WHILE WATCHING ================= */
 async function recWhileWatching(){
   const st=$("vstatus"); $("vrecHelp").hidden=true;
