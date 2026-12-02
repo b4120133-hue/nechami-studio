@@ -242,7 +242,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 71</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 72</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3304,6 +3304,21 @@ $("hNewVid").onclick=async()=>{ if (PJ.cur){ clearTimeout(PJ.timer); try{ await 
 $("hNewAd").onclick=()=>appGo("ads");
 $("hNewGfx").onclick=()=>appGo("gfx");
 $("goHome").onclick=async()=>{ if (PJ.cur && V.imgs.length){ clearTimeout(PJ.timer); try{ await projSave(); }catch(e){} } appGo("home"); };
+/* phone "back" button: go back one screen at a time, and never close the app from the main page */
+function goBack(){ const vis=id=>$(id)&&!$(id).hidden;
+  if (vis("rmPop")) return;
+  if (vis("addMenu")){ $("addMenu").hidden=true; return; }
+  if (vis("tkWiz")){ $("twCancel").click(); return; }
+  if (vis("videoView")||vis("adsView")){ (async()=>{ await $("goHome").onclick(); $("homeTop").hidden=true; $("homeMain").hidden=false; })(); return; }
+  if (vis("gfxView")||vis("dailyView")||vis("remView")||vis("nmView")){ appGo("home"); return; }
+  if (vis("homeNew")){ $("hBack1").click(); return; }
+  if (vis("homeList")){ $("hBack2").click(); return; }
+  if (vis("homeMain")){ $("hBack0").click(); return; }
+  backToast("זה העמוד הראשי 🏠"); }
+function backToast(t){ let b=$("backToast"); if (!b){ b=document.createElement("div"); b.id="backToast"; b.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,8,30,.92);color:#fff;padding:10px 18px;border-radius:20px;z-index:9999;font-size:15px;pointer-events:none"; document.body.appendChild(b); }
+  b.textContent=t; b.hidden=false; clearTimeout(b._t); b._t=setTimeout(()=>b.hidden=true,1600); }
+try{ history.replaceState({nmBase:1},""); history.pushState({nmTrap:1},""); }catch(e){}
+window.addEventListener("popstate",()=>{ try{ goBack(); }catch(e){} try{ history.pushState({nmTrap:1},""); }catch(e){} });
 $("vUpBig").onclick=()=>{ $("addMenu").hidden=!$("addMenu").hidden; };
 $("tlAdd").onclick=()=>{ const m=$("addMenu"); $("vEmpty").hidden=false; $("vEmpty").querySelector(".homeQ").textContent="להוסיף עוד"; $("vUpBig").hidden=true; m.hidden=false; $("vEmpty").scrollIntoView({block:"center",behavior:"smooth"}); };
 ["vfiles","vcamP","vcamV"].forEach(id=>$(id).addEventListener("change",()=>setTimeout(()=>{ $("vUpBig").hidden=false; $("vEmpty").querySelector(".homeQ").textContent="מעלים תמונות וסרטונים"; vEmptyUI(); },400)));
