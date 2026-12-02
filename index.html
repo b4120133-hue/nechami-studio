@@ -214,6 +214,8 @@ body.hasToolbar .wrap{padding-bottom:96px}
 .rmMid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rmMid small{color:var(--muted)}
 .rmPop{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9998;background:#2a1240;border:2px solid #e8c468;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .rmPop span{color:var(--gold-hi);font-weight:800}.rmPop b{font-size:20px}
+.rmRingSel{align-self:flex-start;max-width:100%;font:inherit;font-size:14px;padding:4px 8px;border-radius:10px;margin-top:4px}
+#rmRingTxt.warn{color:#ff9a9a;font-weight:700}
 .audRow{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid rgba(232,196,104,.25);border-radius:12px;margin-top:6px}
 .audRow.locked{border-color:#e8c468;background:rgba(232,196,104,.08)}
 .audName{flex:1;min-width:0;text-align:right;background:none;border:0;color:inherit;font:inherit;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 0}
@@ -240,7 +242,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 68</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 69</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -284,22 +286,25 @@ body.hasToolbar .wrap{padding-bottom:96px}
         <span class="note">🔁 חוזר?</span><div class="chips" id="rmRep"></div>
         <div class="row" id="rmRepMore" hidden><label class="note" for="rmCount">כמה פעמים</label><input type="number" id="rmCount" min="1" max="999" inputmode="numeric" style="width:90px" placeholder="בלי סוף"><span class="note" id="rmUntilTxt"></span></div>
         <p class="note" id="rmHint" style="margin:0"></p>
-        <button class="btn btn-gold" id="rmSave" type="button">✓ שמירת התזכורת</button>
+        <span class="label" style="margin:0">🔔 איזה ניגון יתנגן? <span class="note" id="rmRingTxt"></span></span>
+        <div class="chips" id="rmRing"></div>
+        <label class="btn btn-ghost btn-small" for="rmRingAdd" style="align-self:flex-start">🎶 + ניגון משלי מהטלפון</label><input class="hidden-input" type="file" id="rmRingAdd" accept="audio/*">
+        <button class="btn btn-gold" id="rmSave" type="button" disabled>🔔 קודם בוחרים ניגון</button>
       </div>
       <p class="note" id="rmOut" aria-live="polite"></p>
     </section>
     <div id="rmList" class="opt-group"></div>
     <section class="dCard">
-      <b class="dTitle">🔔 איזה צלצול?</b>
-      <div class="chips" id="rgKinds"></div>
-      <div class="row"><label class="btn btn-ghost btn-small" for="rgFile">🎶 להעלות ניגון משלי</label><input class="hidden-input" type="file" id="rgFile" accept="audio/*"><button class="btn btn-gold btn-small" id="rgTest" type="button">▶ להשמיע</button></div>
+      <b class="dTitle">🎶 הניגונים שלי ועוצמת הצלצול</b>
+      <div class="opt-group" id="rgKinds"></div>
+      <div class="row"><label class="btn btn-ghost btn-small" for="rgFile">🎶 להוסיף ניגון מהטלפון</label><input class="hidden-input" type="file" id="rgFile" accept="audio/*"><button class="btn btn-gold btn-small" id="rgTest" type="button">▶ להשמיע</button></div>
       <p class="note" id="rgName" style="margin:0"></p>
       <label class="note" for="rgVol">עוצמה</label><input type="range" id="rgVol" min="10" max="100" step="5">
-      <p class="note" style="margin:0">הצלצול מתנגן כשמגיע זמן תזכורת והאפליקציה פתוחה או ממוזערת, עד שלוחצים ״✓ בוצע״ או ״להזכיר שוב״ (לכל היותר דקה).</p>
+      <p class="note" style="margin:0">לכל תזכורת בוחרים ניגון כשיוצרים אותה. הוא מתנגן כשמגיע הזמן והאפליקציה פתוחה או ממוזערת, עד שלוחצים ״✓ בוצע״ או ״להזכיר שוב״ (לכל היותר דקה).</p>
     </section>
   </div>
   <div id="rmPop" class="rmPop" role="alertdialog" aria-label="תזכורת" hidden>
-    <span>⏰ תזכורת</span><b></b>
+    <span>⏰ תזכורת · <small id="rmPopRing"></small></span><b></b>
     <button class="btn btn-ghost btn-small" id="rmPopTap" type="button" hidden>🔔 לחצי לשמוע את הצלצול</button>
     <div class="row"><button class="btn btn-gold btn-small" id="rmPopDone" type="button">✓ בוצע</button><button class="btn btn-ghost btn-small" id="rmPopLater" type="button">להזכיר שוב בעוד רבע שעה</button></div>
   </div>
@@ -3675,7 +3680,7 @@ const remFmt=d=>`יום ${HEB_DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}
 const toLocalInput=d=>`${ymd(d)}T${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 let remDraft=null;
 function remPreview(){ const v=$("rmIn").value.trim(), box=$("rmDraft"); if (!v){ box.hidden=true; remDraft=null; return; }
-  const p=remParse(v); remDraft={text:p.text,at:p.when.getTime(),rule:p.rule||null}; box.hidden=false; $("rmText").value=p.text; $("rmWhen").value=toLocalInput(p.when); remRepUI();
+  const p=remParse(v), keepRing=remDraft&&remDraft.ring; remDraft={text:p.text,at:p.when.getTime(),rule:p.rule||null,ring:keepRing||null}; box.hidden=false; $("rmText").value=p.text; $("rmWhen").value=toLocalInput(p.when); remRepUI(); remRingUI();
   $("rmHint").textContent=((!p.hadDate&&!p.hadTime)?"לא כתבת מתי, אז שמתי ב־9:00 הקרוב. אפשר לשנות. ":"")+(p.when.getDay()===6?"⚠️ שימי לב: זה יוצא בשבת.":""); }
 $("rmIn").addEventListener("input",remPreview);
 $("rmText").addEventListener("input",()=>{ if (remDraft) remDraft.text=$("rmText").value; });
@@ -3689,10 +3694,11 @@ function gcalLink(r){ const s=new Date(r.at), e=new Date(r.at+15*60000), f=d=>`$
     const left=remLeft(r); if (r.rule.count||r.rule.until){ rr+=";COUNT="+Math.max(1,left); } rec="&recur="+encodeURIComponent(rr); }
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("⏰ "+r.text)+"&dates="+f(s)+"/"+f(e)+"&ctz=Asia/Jerusalem"+rec+"&details="+encodeURIComponent("תזכורת מהאפליקציה של נחמי"); }
 $("rmSave").onclick=()=>{ if (!remDraft||!remDraft.text.trim()){ $("rmOut").textContent="כותבים קודם מה להזכיר ומתי."; return; }
-  const r={id:"r"+Date.now(),text:remDraft.text.trim(),at:remDraft.at,done:false,notified:false}; if (remDraft.rule){ r.rule=JSON.parse(JSON.stringify(remDraft.rule)); r.start=remDraft.at; }
+  if (!remDraft.ring){ $("rmOut").textContent="🔔 קודם בוחרים ניגון לתזכורת."; return; } ringStop();
+  const r={id:"r"+Date.now(),text:remDraft.text.trim(),at:remDraft.at,done:false,notified:false,ring:remDraft.ring}; if (remDraft.rule){ r.rule=JSON.parse(JSON.stringify(remDraft.rule)); r.start=remDraft.at; }
   REM.push(r); remSave();
-  $("rmIn").value=""; remPreview(); remList(); remAskNotify(); setTimeout(remCheck,300);
-  $("rmOut").innerHTML=`✓ נשמר: <b>${r.text.replace(/</g,"&lt;")}</b> – ${r.rule?remRuleTxt(r):remFmt(new Date(r.at))}. כדי שזה יקפוץ ${r.rule?"כל פעם ":""}גם כשהאפליקציה סגורה: `;
+  $("rmIn").value=""; remDraft=null; remPreview(); remList(); remAskNotify(); setTimeout(remCheck,300);
+  $("rmOut").innerHTML=`✓ נשמר: <b>${r.text.replace(/</g,"&lt;")}</b> – ${r.rule?remRuleTxt(r):remFmt(new Date(r.at))} · ${ringName(r.ring)}. כדי שזה יקפוץ ${r.rule?"כל פעם ":""}גם כשהאפליקציה סגורה: `;
   const a=document.createElement("a"); a.href=gcalLink(r); a.target="_blank"; a.rel="noopener"; a.className="btn btn-gold btn-small"; a.textContent="📅 להוסיף ליומן"; $("rmOut").appendChild(a); };
 function remList(){ const box=$("rmList"); box.innerHTML=""; const now=Date.now();
   const list=REM.slice().sort((a,b)=>(a.done-b.done)||(a.at-b.at));
@@ -3700,6 +3706,9 @@ function remList(){ const box=$("rmList"); box.innerHTML=""; const now=Date.now(
   list.forEach(r=>{ const row=document.createElement("div"); row.className="rmRow"+(r.done?" done":"")+(!r.done&&r.at<=now?" due":"");
     const ck=document.createElement("button"); ck.type="button"; ck.className="rmCk"; ck.textContent=r.done?"✓":""; ck.setAttribute("aria-label",r.done?"סמן כלא בוצע":"סמן כבוצע"); ck.onclick=()=>{ if (r.rule&&!r.done){ remAdvance(r,true); } else { r.done=!r.done; if (!r.done&&r.rule) remAdvance(r,false); } remSave(); remList(); homeBadge(); };
     const mid=document.createElement("div"); mid.className="rmMid"; mid.innerHTML=`<b>${r.text.replace(/</g,"&lt;")}</b><small>${r.rule&&!r.done?"הבא: ":""}${remFmt(new Date(r.at))}${!r.done&&r.at<=now?" · ⏰ עכשיו!":""}</small>${r.rule?`<small>${remRuleTxt(r)}</small>`:""}`;
+    const rg=document.createElement("select"); rg.className="rmRingSel"; rg.setAttribute("aria-label","הניגון של התזכורת");
+    ringList().forEach(([k,n])=>{ const o=document.createElement("option"); o.value=k; o.textContent=n; rg.appendChild(o); }); rg.value=ringList().some(x=>x[0]===r.ring)?r.ring:"bells"; if (!r.ring) r.ring="bells";
+    rg.onchange=()=>{ r.ring=rg.value; remSave(); ringStart(r.ring,6); }; mid.appendChild(rg);
     const cal=document.createElement("a"); cal.href=gcalLink(r); cal.target="_blank"; cal.rel="noopener"; cal.className="btn btn-ghost btn-small"; cal.textContent="📅"; cal.setAttribute("aria-label","להוסיף ליומן");
     const del=document.createElement("button"); del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent="🗑"; del.setAttribute("aria-label","מחיקה"); del.onclick=()=>{ if (row.dataset.del!=="1"){ row.dataset.del="1"; del.textContent="למחוק?"; return; } REM=REM.filter(x=>x!==r); remSave(); remList(); homeBadge(); };
     row.append(ck,mid,cal,del); box.appendChild(row); }); }
@@ -3710,10 +3719,13 @@ $("rmMic").onclick=()=>{ const SR=window.SpeechRecognition||window.webkitSpeechR
   rec.onerror=()=>{ $("rmOut").textContent="לא שמעתי. אפשר לנסות שוב או להקליד."; }; rec.onend=()=>{ $("rmMic").classList.remove("pulse"); if ($("rmOut").textContent.startsWith("🎤")) $("rmOut").textContent=""; };
   try{ rec.start(); }catch(e){ $("rmMic").classList.remove("pulse"); } };
 /* ----- ringtones for reminders: 6 built-in tunes (made in the phone) or her own tune ----- */
-const RINGS=[["bells","🔔 פעמונים"],["harp","🎼 נבל"],["marimba","🎵 מרימבה"],["soft","🌙 ניגון רך"],["classic","☎️ צלצול קלאסי"],["alarm","⏰ שעון מעורר"],["custom","🎶 ניגון משלי"]];
-let RING={kind:"bells",vol:.8,name:""}; try{ Object.assign(RING,JSON.parse(localStorage.getItem("ring")||"{}")); }catch(e){}
+const RINGS_BUILTIN=[["bells","🔔 פעמונים"],["harp","🎼 נבל"],["marimba","🎵 מרימבה"],["soft","🌙 ניגון רך"],["classic","☎️ צלצול קלאסי"],["alarm","⏰ שעון מעורר"]];
+let RING={kind:"bells",vol:.8,name:"",customs:[]}; try{ Object.assign(RING,JSON.parse(localStorage.getItem("ring")||"{}")); }catch(e){}
+if (!Array.isArray(RING.customs)) RING.customs=[]; if (RING.name && !RING.customs.some(c=>c.id==="")) RING.customs.unshift({id:"",name:RING.name}); RING.name="";
+const ringList=()=>RINGS_BUILTIN.concat(RING.customs.map(c=>["c:"+c.id,"🎶 "+c.name]));
+const ringName=k=>{ if (k==="custom") k="c:"; const f=ringList().find(x=>x[0]===k); return f?f[1]:"🔔 פעמונים"; };
 const ringSave=()=>{ try{ localStorage.setItem("ring",JSON.stringify(RING)); }catch(e){} };
-let ringAC=null, ringTimer=null, ringEl=null, ringStopAt=0, ringCustomURL=null;
+let ringAC=null, ringTimer=null, ringEl=null, ringStopAt=0; const ringURLs={};
 function ringCtx(){ if (!ringAC){ const C=window.AudioContext||window.webkitAudioContext; if (!C) return null; ringAC=new C(); } if (ringAC.state==="suspended") ringAC.resume().catch(()=>{}); return ringAC; }
 /* the phone allows sound only after a touch: wake the sound up on the first touch */
 ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{ const c=ringCtx(); if (c&&c.state!=="running") c.resume().catch(()=>{}); },{passive:true}));
@@ -3729,19 +3741,33 @@ function ringCycle(kind){ const c=ringCtx(); if (!c) return 2; const out=c.creat
   if (kind==="alarm"){ for (let i=0;i<4;i++){ ringNote(c,out,t+i*.25,880,.12,"square",.12,.14); } return 1.6; }
   return 2; }
 async function ringStart(kind,maxSec){ ringStop(); kind=kind||RING.kind; ringStopAt=Date.now()+(maxSec||60)*1000;
-  if (kind==="custom"){ try{ if (!ringCustomURL){ const b=await tx("blobs","readonly",s=>s.get("__ring__")); if (b) ringCustomURL=URL.createObjectURL(b); }
-      if (ringCustomURL){ ringEl=new Audio(ringCustomURL); ringEl.loop=true; ringEl.volume=Math.min(1,RING.vol); await ringEl.play(); ringTimer=setTimeout(ringStop,(maxSec||60)*1000); return true; } }catch(e){} kind="bells"; }
+  if (kind==="custom") kind="c:";
+  if (kind.startsWith("c:")){ try{ const key="__ring__"+kind.slice(2); let url=ringURLs[key]; if (!url){ const b=await tx("blobs","readonly",s=>s.get(key)); if (b) url=ringURLs[key]=URL.createObjectURL(b); }
+      if (url){ ringEl=new Audio(url); ringEl.loop=true; ringEl.volume=Math.min(1,RING.vol); await ringEl.play(); ringTimer=setTimeout(ringStop,(maxSec||60)*1000); return true; } }catch(e){} kind="bells"; }
   const c=ringCtx(); if (!c) return false; if (c.state!=="running"){ try{ await c.resume(); }catch(e){} }
   const loop=()=>{ if (Date.now()>ringStopAt) return ringStop(); const d=ringCycle(kind); ringTimer=setTimeout(loop,(d+.9)*1000); }; loop(); return c.state==="running"; }
 function ringStop(){ clearTimeout(ringTimer); ringTimer=null; if (ringEl){ try{ ringEl.pause(); }catch(e){} ringEl=null; } }
-function ringUI(){ const b=$("rgKinds"); if (!b) return; b.innerHTML=""; chipGroup(b,RINGS,k=>RING.kind===k,k=>{ if (k==="custom"&&!RING.name){ $("rgFile").click(); return; } RING.kind=k; ringSave(); ringUI(); ringStart(k,8); });
-  $("rgVol").value=Math.round(RING.vol*100); $("rgName").textContent=RING.name?("הניגון שלך: "+RING.name):""; }
+function ringUI(){ const b=$("rgKinds"); if (!b) return; b.innerHTML="";
+  if (!RING.customs.length) b.innerHTML='<p class="note" style="margin:0">עוד לא הועלו ניגונים משלך.</p>';
+  RING.customs.forEach(c=>{ const row=document.createElement("div"); row.className="row"; const nm=document.createElement("span"); nm.style.flex="1"; nm.textContent="🎶 "+c.name;
+    const pl=document.createElement("button"); pl.type="button"; pl.className="btn btn-ghost btn-small"; pl.textContent="▶"; pl.setAttribute("aria-label","להשמיע "+c.name); pl.onclick=()=>{ if (ringEl){ ringStop(); return; } ringStart("c:"+c.id,10); };
+    const del=document.createElement("button"); del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent="🗑"; del.setAttribute("aria-label","מחיקת "+c.name);
+    del.onclick=async()=>{ if (del.dataset.sure!=="1"){ del.dataset.sure="1"; del.textContent="למחוק?"; return; } RING.customs=RING.customs.filter(x=>x!==c); ringSave(); try{ await tx("blobs","readwrite",s=>s.delete("__ring__"+c.id)); }catch(e){} ringUI(); remRingUI(); };
+    row.append(nm,pl,del); b.appendChild(row); });
+  $("rgVol").value=Math.round(RING.vol*100); $("rgName").textContent=""; }
 $("rgVol").addEventListener("input",()=>{ RING.vol=+$("rgVol").value/100; ringSave(); if (ringEl) ringEl.volume=Math.min(1,RING.vol); });
-$("rgTest").onclick=()=>{ if (ringTimer||ringEl){ ringStop(); $("rgTest").textContent="▶ להשמיע"; return; } ringStart(RING.kind,10); $("rgTest").textContent="■ לעצור"; setTimeout(()=>$("rgTest").textContent="▶ להשמיע",10000); };
+$("rgTest").onclick=()=>{ if (ringTimer||ringEl){ ringStop(); $("rgTest").textContent="▶ להשמיע"; return; } ringStart((remDraft&&remDraft.ring)||RING.kind,10); $("rgTest").textContent="■ לעצור"; setTimeout(()=>$("rgTest").textContent="▶ להשמיע",10000); };
+async function ringAdd(f){ const id=Date.now().toString(36); await tx("blobs","readwrite",s=>s.put(f,"__ring__"+id));
+  const c={id,name:(f.name||"ניגון").replace(/\.[^.]+$/,"").slice(0,30)}; RING.customs.push(c); ringSave(); ringUI(); return "c:"+id; }
 $("rgFile").addEventListener("change",async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if (!f) return;
-  try{ await tx("blobs","readwrite",s=>s.put(f,"__ring__")); if (ringCustomURL) URL.revokeObjectURL(ringCustomURL); ringCustomURL=URL.createObjectURL(f);
-    RING.kind="custom"; RING.name=(f.name||"ניגון").replace(/\.[^.]+$/,"").slice(0,30); ringSave(); ringUI(); ringStart("custom",8); $("rmOut").textContent="✓ הניגון נשמר. מעכשיו הוא יתנגן בכל תזכורת."; }
+  try{ const k=await ringAdd(f); if (remDraft&&!$("rmDraft").hidden){ remDraft.ring=k; remRingUI(); } ringStart(k,8); $("rmOut").textContent="✓ הניגון נוסף לרשימת הניגונים."; }
   catch(err){ $("rmOut").textContent="לא הצלחתי לשמור את הניגון. נסו קובץ MP3 קטן יותר."; } });
+/* the tune is chosen for each reminder, and must be chosen before saving */
+function remRingUI(){ const b=$("rmRing"); if (!b||!remDraft) return; b.innerHTML="";
+  chipGroup(b,ringList(),k=>remDraft.ring===k,k=>{ remDraft.ring=k; remRingUI(); ringStart(k,6); });
+  const ok=!!remDraft.ring && ringList().some(x=>x[0]===remDraft.ring); $("rmSave").disabled=!ok; $("rmSave").textContent=ok?`✓ שמירת התזכורת · ${ringName(remDraft.ring)}`:"🔔 קודם בוחרים ניגון";
+  $("rmRingTxt").textContent=ok?"נבחר: "+ringName(remDraft.ring):"⬅ חובה לבחור ניגון לתזכורת"; $("rmRingTxt").classList.toggle("warn",!ok); }
+$("rmRingAdd").addEventListener("change",async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if (!f||!remDraft) return; try{ remDraft.ring=await ringAdd(f); remRingUI(); ringStart(remDraft.ring,8); }catch(err){ $("rmOut").textContent="לא הצלחתי לשמור את הניגון."; } });
 /* alert while the app is open / in the background */
 function remAskNotify(){ try{ if (window.Notification && Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
 /* move a repeating reminder to its next time (after "now", or after the current one when she marks it done early) */
@@ -3753,11 +3779,11 @@ async function remCheck(){ const now=Date.now(); let changed=false;
       if (reg&&reg.showNotification) reg.showNotification("⏰ תזכורת",opt); else new Notification("⏰ תזכורת",opt); } }catch(e){}
     try{ navigator.vibrate&&navigator.vibrate([300,120,300]); }catch(e){}
     const b=$("rmPop"); b.hidden=false; b.querySelector("b").textContent=r.text; b.dataset.id=r.id; b.dataset.at=r.at;
-    ringStart(RING.kind,60).then(ok=>{ $("rmPopTap").hidden=!!ok; });
+    $("rmPop").dataset.ring=r.ring||"bells"; $("rmPopRing").textContent=ringName(r.ring||"bells"); ringStart(r.ring||"bells",60).then(ok=>{ $("rmPopTap").hidden=!!ok; });
     if (r.rule) remAdvance(r,true); }
     else if (!r.done && r.rule && r.at<=now){ remAdvance(r,false); changed=true; } /* missed while the phone was off: jump to the next one */ }
   if (changed){ remSave(); if (!$("remView").hidden) remList(); homeBadge(); } }
-$("rmPopTap").onclick=()=>{ ringStart(RING.kind,60); $("rmPopTap").hidden=true; };
+$("rmPopTap").onclick=()=>{ ringStart($("rmPop").dataset.ring||"bells",60); $("rmPopTap").hidden=true; };
 $("rmPopDone").onclick=()=>{ ringStop(); const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r&&!r.rule){ r.done=true; remSave(); } $("rmPop").hidden=true; remList(); homeBadge(); };
 $("rmPopLater").onclick=()=>{ ringStop(); const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r){ if (r.rule){ REM.push({id:"r"+Date.now(),text:r.text,at:Date.now()+15*60000,done:false,notified:false,snooze:true}); } else { r.at=Date.now()+15*60000; r.notified=false; } remSave(); } $("rmPop").hidden=true; remList(); };
 setInterval(remCheck,20000); setTimeout(remCheck,1500); document.addEventListener("visibilitychange",()=>{ if (document.visibilityState==="visible") remCheck(); });
