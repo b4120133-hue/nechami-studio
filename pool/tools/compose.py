@@ -25,9 +25,9 @@ else: fc+=["[vl]nullsink","[v1]null[vv]"]
 fc+=[f"[2:v]fps=30,format=rgba,fade=in:st=0.8:d=0.6:alpha=1,fade=out:st={max(1,dur-0.6)}:d=0.5:alpha=1[lg]","[vv][lg]overlay=0:0:shortest=1[out]"]
 amix=[]
 if style!="none":
-    inp+=["-i",musicwav]; fc+=[f"[{n}:a]atrim=0:{T},volume={0.35 if voice else 1.0}[mus]"]; amix.append("[mus]"); n+=1
+    inp+=["-i",musicwav]; fc+=[f"[{n}:a]atrim=0:{T},volume={spec.get('music_gain',0.35) if voice else 1.0}[mus]"]; amix.append("[mus]"); n+=1
 if voice:
-    inp+=["-i",voice]; fc+=[f"[{n}:a]adelay=600|600,apad,atrim=0:{T},volume=1.6[vo]"]; amix.append("[vo]"); n+=1
+    inp+=["-i",voice]; vd=int(float(spec.get("voice_delay",0.6))*1000); fc+=[f"[{n}:a]adelay={vd}|{vd},apad,atrim=0:{T},volume={spec.get('voice_gain',1.6)}[vo]"]; amix.append("[vo]"); n+=1
 if amix:
     fc+=[("".join(amix)+f"amix=inputs={len(amix)}:normalize=0," if len(amix)>1 else amix[0]+"anull,")+f"afade=out:st={T-1.4}:d=1.4,alimiter=limit=0.95[a]"]
 cmd=["ffmpeg","-loglevel","error","-y"]+inp+["-filter_complex",";".join(fc),"-map","[out]"]+(["-map","[a]"] if amix else [])+["-c:v","libx264","-preset","veryfast","-crf","21","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-movflags","+faststart","-t",str(T),out]

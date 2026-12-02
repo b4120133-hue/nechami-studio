@@ -55,9 +55,21 @@ c. **Video — Grok** (grok.com/imagine). Push the image to `pool/src/<id>_<date
    (gentle, cheerful, same style, keep faces and clothes consistent, no text), Enter. Wait until a `video` with `src` on assets.grok.com and duration>0.
    `const b=await (await fetch(v.src,{credentials:'include'})).blob();` → base64 into `window.__all` → pieces → `grab.py`. Check frames (contact sheet) before using it.
 
-d. **Voice** (only if `voice` is true): elevenlabs.io/app/speech-synthesis/text-to-speech (signed in; if the pane is narrow use resize_window 1280x900, reset to "desktop" after).
-   The voice **נחמית** is in "My Voices" (it was already selected). Click the text box, ctrl+a, type one short Hebrew line (≤ 12 s), click "Generate speech".
-   After ~6 s the page has `document.querySelector('audio').src` = `data:audio/mpeg;base64,…` (~270K chars): pause it, return `"VOXnn:"+base64+":END"` and run `grab.py`.
+d. **Voice + talking** (Nechamit speaks when the request has `voice: true`, and for greetings/tips/crafts by default):
+   - Write the script per shot in Hebrew. Words ElevenLabs says wrong are written in English letters (e.g. מקטרות → `miktarot`).
+   - **Grok makes her talk:** in each shot prompt say she TALKS to the camera with clear lip movement and give the exact Hebrew line in quotes.
+     Length up to 30 s: first shot 15 s (Video duration menu → 15s), then **Extend** (+10s) for shot 2, then Extend again (+10s; it starts at 0:20 and ends at 0:30,
+     overwriting the last 5 s of shot 2 – so shot 2's line must end by ~0:20). Open the duration menu with JS (`[aria-label="Video duration"]` click, then the `menuitemradio`),
+     because a scaled viewport hides it. Keep the viewport at "desktop" on grok.com.
+   - **ElevenLabs makes her voice:** elevenlabs.io/app/speech-synthesis/text-to-speech (voice **נחמית** is already selected). Before generating, hook fetch once:
+     ```js
+     if(!window.__fh){ window.__aud=[]; const of=window.fetch; window.fetch=async function(...a){ const r=await of.apply(this,a); try{ const u=String(a[0]&&a[0].url||a[0]);
+       if(/stream/.test(u)){ r.clone().arrayBuffer().then(buf=>window.__aud.push({ct:r.headers.get('content-type'),buf})); } }catch(e){} return r; }; window.__fh=1; }
+     ```
+     Click the text box, ctrl+a, type the line, click "Generate speech" (it makes 2 takes). After ~7 s return each `audio/*` buffer as base64 pieces, clear `window.__aud`, run `grab.py`.
+   - **Replace Grok's voice:** `python3 pool/tools/voicetrack.py grok.mp4 voice.wav "0-15:s1a.mp3,s1b.mp3" "15-20:s2a.mp3,s2b.mp3" "20-30:s3a.mp3,s3b.mp3"`
+     (it finds when Grok's character speaks in each shot and puts Nechamit's take there). Pass `voice.wav` to compose.py with `"voice_delay":0` in the spec.
+   - Never use the paid lip-sync tools (Sync / HeyGen etc.) – too expensive.
 
 e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<id>/<date>.mp4 [voice.mp3]`
    and a poster: `ffmpeg -ss 2 -i pool/<id>/<date>.mp4 -frames:v 1 -vf scale=360:-1 pool/<id>/<date>.jpg`.
