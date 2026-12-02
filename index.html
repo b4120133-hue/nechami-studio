@@ -240,7 +240,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 65</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 66</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -1697,11 +1697,14 @@ function vMain(ctx,tm,main,S){
 
 /* ----- captions ----- */
 /* every caption stays on screen long enough to read (the first one used to flash for a split second) */
-function capFix(list){ const a=list.slice().sort((x,y)=>x.start-y.start);
-  for (let i=0;i<a.length;i++){ const c=a[i], words=c.text.split(/\s+/).filter(Boolean).length, min=Math.max(1.2,Math.min(3.5,words*.38));
-    if (i>0 && c.start<a[i-1].start+.05) c.start=a[i-1].start+.05;
-    if (!(c.end>c.start) || c.end-c.start<min) c.end=c.start+min;
-    const nx=a[i+1]; if (nx && nx.start<c.end){ if (nx.start>=c.start+min) c.end=nx.start; else nx.start=c.end; } }
+/* every caption stays long enough to read, but a busy stretch never pushes later lines away (each line moves at most 1 second) */
+function capFix(list){ const a=list.map(c=>({...c,os:c.start})).sort((x,y)=>x.start-y.start);
+  for (let i=0;i<a.length;i++){ const c=a[i], nx=a[i+1], words=c.text.split(/\s+/).filter(Boolean).length, min=Math.max(1.1,Math.min(3.2,words*.36));
+    if (i>0 && c.start<a[i-1].end) c.start=Math.min(a[i-1].end,c.os+1);
+    if (!(c.end>c.start)) c.end=c.start+min;
+    if (c.end-c.start<min) c.end=c.start+min;
+    if (nx){ const latest=nx.os+1; if (c.end>latest) c.end=Math.max(c.start+.6,latest); }
+  }
   return a; }
 function vChunks(){
   if (V.capT && V.capT.length) return capFix(V.capT.filter(c=>(c.text||"").trim()).map(c=>({text:c.text.trim(),start:+c.s||0,end:+c.e||0})));
@@ -2567,23 +2570,38 @@ $("capFixDo").onclick=async()=>{ const out=$("capFixOut"); let t=$("capFixPaste"
   if (!t){ out.textContent="מדביקים את התשובה של Claude בתיבה ולוחצים שוב."; return; }
   const k=t.indexOf("{"), e=t.lastIndexOf("}"); let r=null; try{ r=JSON.parse(t.slice(k,e+1)); }catch(x){}
   const arr=r&&Array.isArray(r.captions)?r.captions:null; if (!arr){ out.textContent="לא מצאתי בתשובה את הכיתובים. מעתיקים את כל התשובה של Claude ומדביקים שוב."; return; }
-  const n=Math.min(arr.length,V.capT.length); for (let i=0;i<n;i++){ const v=String(arr[i]||"").trim(); if (v) V.capT[i].text=v; }
+  if (arr.length!==V.capT.length){ out.textContent=`Claude החזיר ${arr.length} שורות במקום ${V.capT.length}, אז לא שיניתי כלום (כדי לא לבלבל שורות). לוחצים שוב ״✨ תיקון כל הכיתובים עם Claude״ ושולחים מחדש.`; return; }
+  const n=arr.length; for (let i=0;i<n;i++){ const v=String(arr[i]||"").trim(); if (v) V.capT[i].text=v; }
   histCommit(); $("capFixPaste").value=""; $("capFixStep2").hidden=true; const box=$("vcapT"); if (box.contains(document.activeElement)) document.activeElement.blur();
   vBuild(); vPreview(); projTouch(); projSaveNow();
-  out.textContent=`✓ תוקנו ${n} כיתובים ונשמרו.`+(arr.length!==V.capT.length?" (מספר השורות לא התאים בדיוק, אז תיקנתי לפי הסדר.)":""); };
+  out.textContent=`✓ תוקנו ${n} כיתובים ונשמרו.`; };
+/* caption editor: every line has its own id, so editing / deleting always touches the right line */
+let capSeq=0; const capId=c=>c.id||(c.id="c"+Date.now().toString(36)+(++capSeq));
+const capById=id=>(V.capT||[]).find(c=>c.id===id);
 function capTBuild(){
-  const has=V.capT&&V.capT.length, box=$("vcapT"); box.hidden=!has; $("vcapTbar").hidden=!has; $("capFixBox").hidden=!has; $("vcapManual").hidden=!!has; if (!has) return;
-  if (box.contains(document.activeElement)) return; box.innerHTML="";
-  V.capT.forEach((c,i)=>{ const row=document.createElement("div"); row.className="capRow";
-    const tm=document.createElement("button"); tm.type="button"; tm.className="capTime"; tm.textContent=fmtS(c.s); tm.title="להציג את הרגע הזה"; tm.onclick=()=>vPreviewAt2(c.s+.2);
-    const inp=document.createElement("textarea"); inp.rows=1; inp.className="capTxt"; inp.value=c.text; inp.setAttribute("aria-label","משפט "+(i+1));
-    const fit=()=>{ inp.style.height="auto"; inp.style.height=Math.min(160,inp.scrollHeight+2)+"px"; }; setTimeout(fit,0);
-    inp.addEventListener("input",()=>{ const cur=V.capT[i]; if (cur) cur.text=inp.value; c.text=inp.value; fit(); vPreviewAt2(c.s+.2); projTouch(); });
+  const has=V.capT&&V.capT.length, box=$("vcapT"); box.hidden=!has; $("vcapTbar").hidden=!has; $("capFixBox").hidden=!has; $("vcapManual").hidden=!!has; if (!has){ box.innerHTML=""; return; }
+  V.capT.forEach(capId);
+  const sig=V.capT.map(c=>c.id).join(","), act=document.activeElement, typing=act&&act.tagName==="TEXTAREA"&&box.contains(act);
+  if (typing && box.dataset.sig===sig) return; /* she is typing in a line and nothing else changed: leave the list alone */
+  const focusId=typing?act.dataset.id:null, caret=typing?act.selectionStart:0;
+  box.innerHTML=""; box.dataset.sig=sig;
+  V.capT.forEach((c,i)=>{ const id=c.id, row=document.createElement("div"); row.className="capRow";
+    const tm=document.createElement("button"); tm.type="button"; tm.className="capTime"; tm.textContent=fmtS(c.s); tm.title="להציג את הרגע הזה"; tm.onclick=()=>{ const x=capById(id); if (x) vPreviewAt2(x.s+.2); };
+    const inp=document.createElement("textarea"); inp.rows=1; inp.className="capTxt"; inp.value=c.text; inp.dataset.id=id; inp.setAttribute("aria-label","משפט "+(i+1));
+    const fit=()=>{ inp.style.height="auto"; inp.style.height=Math.min(180,inp.scrollHeight+2)+"px"; }; setTimeout(fit,0);
+    inp.addEventListener("input",()=>{ const x=capById(id); if (!x) return; x.text=inp.value; fit(); vPreviewAt2(x.s+.2); projTouch(); });
     inp.addEventListener("change",()=>{ histCommit(); projTouch(); projSaveNow(); });
     inp.addEventListener("blur",()=>{ projSaveNow(); });
     const del=document.createElement("button"); del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent="×"; del.setAttribute("aria-label","מחיקת משפט "+(i+1));
-    del.onclick=()=>{ V.capT.splice(i,1); vBuild(); vPreview(); };
-    row.append(tm,inp,del); box.appendChild(row); });
+    del.onclick=()=>{ if (del.dataset.sure!=="1"){ del.dataset.sure="1"; del.textContent="למחוק?"; del.classList.add("warn"); setTimeout(()=>{ if (del.isConnected){ del.dataset.sure=""; del.textContent="×"; del.classList.remove("warn"); } },3500); return; }
+      const k=V.capT.findIndex(x=>x.id===id); if (k<0) return; const gone=V.capT.splice(k,1)[0]; del.blur(); histCommit(); vBuild(); vPreview(); projTouch(); projSaveNow();
+      const st=$("vtransNote"); st.innerHTML=""; st.append("המשפט נמחק. "); const u=document.createElement("button"); u.type="button"; u.className="btn btn-ghost btn-small"; u.textContent="↶ להחזיר אותו";
+      u.onclick=()=>{ V.capT.splice(Math.min(k,V.capT.length),0,gone); histCommit(); vBuild(); vPreview(); projTouch(); projSaveNow(); st.textContent="המשפט חזר."; }; st.appendChild(u); };
+    const add=document.createElement("button"); add.type="button"; add.className="btn btn-ghost btn-small"; add.textContent="＋"; add.setAttribute("aria-label","להוסיף משפט אחרי "+(i+1));
+    add.onclick=()=>{ const k=V.capT.findIndex(x=>x.id===id); if (k<0) return; const cur=V.capT[k], nx=V.capT[k+1]; const s0=cur.e, e0=nx?Math.max(s0+.5,Math.min(nx.s,s0+2.5)):s0+2.5;
+      const n={text:"",s:Math.round(s0*10)/10,e:Math.round(e0*10)/10}; capId(n); V.capT.splice(k+1,0,n); add.blur(); vBuild(); setTimeout(()=>{ const t=box.querySelector(`textarea[data-id="${n.id}"]`); if (t) t.focus(); },50); };
+    row.append(tm,inp,add,del); box.appendChild(row); });
+  if (focusId){ const t=box.querySelector(`textarea[data-id="${focusId}"]`); if (t){ t.focus(); try{ t.setSelectionRange(caret,caret); }catch(e){} } }
 }
 $("vcapTclear").onclick=()=>{ V.capT=[]; vBuild(); vPreview(); $("vtransNote").textContent="התמלול נמחק. אפשר לתמלל שוב או לכתוב ידנית."; };
 $("vTick2").onclick=()=>{ V.tick2=!V.tick2; if (V.tick2){ ovFresh("tick2"); if (!(V.tick2Txt||"").trim() && !V.tick2Img) V.tick2Logo=true; } vPrep(); vBuild(); vPreviewAt2(1); if (V.tick2) setTimeout(()=>$("vTick2Box").scrollIntoView({block:"nearest",behavior:"smooth"}),60); };
