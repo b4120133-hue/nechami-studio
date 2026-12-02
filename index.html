@@ -240,7 +240,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 66</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 67</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -280,7 +280,9 @@ body.hasToolbar .wrap{padding-bottom:96px}
         <button class="btn btn-gold" id="rmMic" type="button" aria-label="לדבר" style="font-size:24px;min-width:56px">🎤</button></div>
       <div id="rmDraft" class="opt-group" hidden>
         <div class="row"><label class="note" for="rmText">התזכורת</label><input type="text" id="rmText" style="flex:1"></div>
-        <div class="row"><label class="note" for="rmWhen">מתי</label><input type="datetime-local" id="rmWhen" style="flex:1"></div>
+        <div class="row"><label class="note" for="rmWhen">מתי (הפעם הראשונה)</label><input type="datetime-local" id="rmWhen" style="flex:1"></div>
+        <span class="note">🔁 חוזר?</span><div class="chips" id="rmRep"></div>
+        <div class="row" id="rmRepMore" hidden><label class="note" for="rmCount">כמה פעמים</label><input type="number" id="rmCount" min="1" max="999" inputmode="numeric" style="width:90px" placeholder="בלי סוף"><span class="note" id="rmUntilTxt"></span></div>
         <p class="note" id="rmHint" style="margin:0"></p>
         <button class="btn btn-gold" id="rmSave" type="button">✓ שמירת התזכורת</button>
       </div>
@@ -3616,8 +3618,18 @@ const HMONTHS={"ינואר":1,"פברואר":2,"מרץ":3,"מרס":3,"אפריל
 const WDAYS={"ראשון":0,"שני":1,"שלישי":2,"רביעי":3,"חמישי":4,"שישי":5,"שבת":6};
 const NUMW={"אחת":1,"אחד":1,"שתיים":2,"שתים":2,"שניים":2,"שלוש":3,"ארבע":4,"חמש":5,"שש":6,"שבע":7,"שמונה":8,"תשע":9,"עשר":10,"אחת עשרה":11,"אחת-עשרה":11,"שתים עשרה":12,"שתיים עשרה":12};
 /* understands things like: "פגישה מחר בשעה 8", "להתקשר לדני ביום שלישי ב-10:30", "לשלוח חשבונית ליוסי ב-5.12 בשעה 14:00", "בעוד שעתיים", "מחרתיים בערב" */
-function remParse(input,now){ now=now||new Date(); let t=" "+String(input||"").replace(/[״"]/g,'"').replace(/\s+/g," ")+" "; let day=null, hh=null, mm=0, part=null, rel=null;
+function remParse(input,now){ now=now||new Date(); let t=" "+String(input||"").replace(/[״"]/g,'"').replace(/\s+/g," ")+" "; let day=null, hh=null, mm=0, part=null, rel=null, rule=null;
   const cut=re=>{ const m=t.match(re); if (m){ t=t.replace(m[0]," "); } return m; };
+  /* repeating: "כל יום", "כל בוקר", "כל ערב", "כל יום שלישי", "כל שבוע", + "במשך 37 יום" / "ב-37 הימים הבאים" / "37 פעמים" / "עד 10.1" */
+  let rm;
+  if ((rm=cut(new RegExp("\\sכל\\s+(?:יום\\s+)?("+Object.keys(WDAYS).join("|")+")(?:\\s+ו(?:ב?יום\\s+)?("+Object.keys(WDAYS).join("|")+"))?(?=[\\s.,])")))) rule={freq:"weekly",days:[WDAYS[rm[1]]].concat(rm[2]?[WDAYS[rm[2]]]:[])};
+  else if ((rm=cut(/\s(כל\s+(יום|בוקר|ערב|לילה|צהריים)|מדי\s+(יום|בוקר|ערב)|יום\s+יום|כל\s+יום\s+(בבוקר|בערב))(?=[\s.,])/))){ rule={freq:"daily"}; const w=rm[0]; if (/בוקר/.test(w)) part=part||"בבוקר"; else if (/ערב/.test(w)) part=part||"בערב"; else if (/לילה/.test(w)) part=part||"בלילה"; else if (/צהריים/.test(w)) part=part||"בצהריים"; }
+  else if ((rm=cut(/\s(כל\s+שבוע|פעם\s+בשבוע)(?=[\s.,])/))) rule={freq:"weekly",days:null};
+  if (rule){
+    if ((rm=cut(/\s(?:במשך|למשך|ל-?|ב-?)\s*(\d+)\s*(?:ה)?(ימים|יום|שבועות|שבוע|פעמים|פעם)(?:\s+הבאים|\s+הקרובים)?(?=[\s.,])/))||(rm=cut(/\s(\d+)\s*(ימים|יום|שבועות|פעמים)(?:\s+הבאים|\s+הקרובים)?(?=[\s.,])/))){ const n=+rm[1], u=rm[2]; rule.count=/שבוע/.test(u)?(rule.freq==="daily"?n*7:n):n; }
+    else if ((rm=cut(/\sעד\s+(?:ה-?|ל-?)?(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?(?=[\s.,])/))){ let y=rm[3]?+rm[3]:now.getFullYear(); if (y<100) y+=2000; let u=new Date(y,+rm[2]-1,+rm[1],23,59); if (!rm[3]&&u<now) u.setFullYear(y+1); rule.until=u.getTime(); }
+    else if ((rm=cut(new RegExp("\\sעד\\s+(?:ה-?)?(\\d{1,2})\\s*(?:ב|ל)?("+Object.keys(HMONTHS).join("|")+")(?=[\\s.,])")))){ let u=new Date(now.getFullYear(),HMONTHS[rm[2]]-1,+rm[1],23,59); if (u<now) u.setFullYear(u.getFullYear()+1); rule.until=u.getTime(); }
+  }
   Object.keys(NUMW).sort((a,b)=>b.length-a.length).forEach(w=>{ t=t.replace(new RegExp("(בשעה|ב-?|בעוד)\\s*"+w+"(?=[\\s.,])","g"),(m0,p)=>p+" "+NUMW[w]); });
   let m;
   if ((m=cut(/\sבעוד\s+(\d+|חצי|רבע)?\s*(דקות|דקה|דק'|שעות|שעה|שעתיים|ימים|יום|יומיים)(?=[\s.,])/))){ const n=m[1]==="חצי"?.5:m[1]==="רבע"?.25:(+m[1]||1), u=m[2];
@@ -3635,29 +3647,50 @@ function remParse(input,now){ now=now||new Date(); let t=" "+String(input||"").r
     if (!part && hh>=1 && hh<=6 && hadTime) hh+=12; /* "בשעה 4" = 16:00 */
     when=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh,mm); if (!day && when<now) when.setDate(when.getDate()+1); }
   let text=t.replace(/^\s*(תזכיר(י|ו)?\s+לי|להזכיר\s+לי|תזכורת)\s*(ש(?=\S))?/,"").replace(/\s+/g," ").replace(/\s([.,])/g,"$1").trim().replace(/^[,.\-–]+|[,.\-–]+$/g,"").trim();
-  return {when,text:text||String(input).trim(),hadDate,hadTime}; }
+  if (rule){ if (rule.freq==="weekly"&&!rule.days) rule.days=[when.getDay()];
+    if (rule.freq==="weekly"&&!day){ let d=new Date(when); for (let i=0;i<8&&!rule.days.includes(d.getDay());i++) d.setDate(d.getDate()+1); when=d; if (when<now) when.setDate(when.getDate()+7); } }
+  return {when,text:text||String(input).trim(),hadDate,hadTime,rule}; }
+/* ----- repeating reminders: next time / how many left ----- */
+function remOcc(r,from,limit){ /* list of times (ms) from the first one, up to "limit" items, starting at or after "from" */
+  const out=[], st=new Date(r.start); let d=new Date(st), n=0;
+  for (let i=0;i<4000&&out.length<(limit||1);i++){ const ok=r.rule.freq==="daily"||(r.rule.days||[]).includes(d.getDay());
+    if (ok && d>=st){ n++; if (r.rule.count&&n>r.rule.count) break; if (r.rule.until&&d.getTime()>r.rule.until) break; if (d.getTime()>=from) out.push(d.getTime()); }
+    d.setDate(d.getDate()+1); }
+  return out; }
+function remLeft(r){ if (!r.rule) return null; if (!r.rule.count&&!r.rule.until) return Infinity; return remOcc(r,Math.min(r.at||Date.now(),Date.now()+864e5*3650)-1000,5000).length; }
+function remRuleTxt(r){ if (!r.rule) return ""; const d=new Date(r.start), hm=`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  const base=r.rule.freq==="daily"?`כל יום ${hm}`:`כל ${r.rule.days.map(x=>"יום "+HEB_DAYS[x]).join(" ו")} ${hm}`;
+  let end=""; if (r.rule.count||r.rule.until){ const all=remOcc(r,0,5000), last=all[all.length-1]; if (last){ const L=new Date(last); end=` · עד ${L.getDate()}.${L.getMonth()+1}`; } const left=remLeft(r); end+=` (עוד ${left} ${left===1?"פעם":"פעמים"})`; }
+  return "🔁 "+base+end; }
 const remFmt=d=>`יום ${HEB_DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}${d.getFullYear()!==new Date().getFullYear()?"."+d.getFullYear():""} · ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 const toLocalInput=d=>`${ymd(d)}T${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 let remDraft=null;
 function remPreview(){ const v=$("rmIn").value.trim(), box=$("rmDraft"); if (!v){ box.hidden=true; remDraft=null; return; }
-  const p=remParse(v); remDraft={text:p.text,at:p.when.getTime()}; box.hidden=false; $("rmText").value=p.text; $("rmWhen").value=toLocalInput(p.when);
+  const p=remParse(v); remDraft={text:p.text,at:p.when.getTime(),rule:p.rule||null}; box.hidden=false; $("rmText").value=p.text; $("rmWhen").value=toLocalInput(p.when); remRepUI();
   $("rmHint").textContent=((!p.hadDate&&!p.hadTime)?"לא כתבת מתי, אז שמתי ב־9:00 הקרוב. אפשר לשנות. ":"")+(p.when.getDay()===6?"⚠️ שימי לב: זה יוצא בשבת.":""); }
 $("rmIn").addEventListener("input",remPreview);
 $("rmText").addEventListener("input",()=>{ if (remDraft) remDraft.text=$("rmText").value; });
-$("rmWhen").addEventListener("change",()=>{ if (remDraft){ const d=new Date($("rmWhen").value); if (!isNaN(d)) remDraft.at=d.getTime(); } });
+function remRepUI(){ if (!remDraft) return; const r=remDraft.rule, b=$("rmRep"); b.innerHTML="";
+  chipGroup(b,[["once","חד־פעמי"],["daily","כל יום"],["weekly","כל שבוע"]],k=>(r?r.freq:"once")===k,k=>{ if (k==="once") remDraft.rule=null; else remDraft.rule={freq:k,days:k==="weekly"?[new Date(remDraft.at).getDay()]:null,count:r&&r.count||null,until:r&&r.until||null}; remRepUI(); });
+  $("rmRepMore").hidden=!r; if (r){ if (document.activeElement!==$("rmCount")) $("rmCount").value=r.count||""; const tmp={start:remDraft.at,rule:r}; $("rmUntilTxt").textContent=(r.count||r.until)?remRuleTxt(tmp).replace(/^🔁 /,""):"(עד שמוחקים)"; } }
+$("rmCount").addEventListener("input",()=>{ if (!remDraft||!remDraft.rule) return; const n=+$("rmCount").value; remDraft.rule.count=n>0?n:null; if (n>0) remDraft.rule.until=null; remRepUI(); });
+$("rmWhen").addEventListener("change",()=>{ if (remDraft){ const d=new Date($("rmWhen").value); if (!isNaN(d)){ remDraft.at=d.getTime(); if (remDraft.rule&&remDraft.rule.freq==="weekly") remDraft.rule.days=[d.getDay()]; remRepUI(); } } });
 function gcalLink(r){ const s=new Date(r.at), e=new Date(r.at+15*60000), f=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}T${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}00`;
-  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("⏰ "+r.text)+"&dates="+f(s)+"/"+f(e)+"&ctz=Asia/Jerusalem&details="+encodeURIComponent("תזכורת מהאפליקציה של נחמי"); }
+  let rec=""; if (r.rule){ const BY=["SU","MO","TU","WE","TH","FR","SA"]; let rr="RRULE:FREQ="+(r.rule.freq==="daily"?"DAILY":"WEEKLY")+(r.rule.freq==="weekly"?";BYDAY="+r.rule.days.map(x=>BY[x]).join(","):"");
+    const left=remLeft(r); if (r.rule.count||r.rule.until){ rr+=";COUNT="+Math.max(1,left); } rec="&recur="+encodeURIComponent(rr); }
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("⏰ "+r.text)+"&dates="+f(s)+"/"+f(e)+"&ctz=Asia/Jerusalem"+rec+"&details="+encodeURIComponent("תזכורת מהאפליקציה של נחמי"); }
 $("rmSave").onclick=()=>{ if (!remDraft||!remDraft.text.trim()){ $("rmOut").textContent="כותבים קודם מה להזכיר ומתי."; return; }
-  const r={id:"r"+Date.now(),text:remDraft.text.trim(),at:remDraft.at,done:false,notified:false}; REM.push(r); remSave();
+  const r={id:"r"+Date.now(),text:remDraft.text.trim(),at:remDraft.at,done:false,notified:false}; if (remDraft.rule){ r.rule=JSON.parse(JSON.stringify(remDraft.rule)); r.start=remDraft.at; }
+  REM.push(r); remSave();
   $("rmIn").value=""; remPreview(); remList(); remAskNotify(); setTimeout(remCheck,300);
-  $("rmOut").innerHTML=`✓ נשמר: <b>${r.text.replace(/</g,"&lt;")}</b> – ${remFmt(new Date(r.at))}. כדי שזה יקפוץ גם כשהאפליקציה סגורה: `;
+  $("rmOut").innerHTML=`✓ נשמר: <b>${r.text.replace(/</g,"&lt;")}</b> – ${r.rule?remRuleTxt(r):remFmt(new Date(r.at))}. כדי שזה יקפוץ ${r.rule?"כל פעם ":""}גם כשהאפליקציה סגורה: `;
   const a=document.createElement("a"); a.href=gcalLink(r); a.target="_blank"; a.rel="noopener"; a.className="btn btn-gold btn-small"; a.textContent="📅 להוסיף ליומן"; $("rmOut").appendChild(a); };
 function remList(){ const box=$("rmList"); box.innerHTML=""; const now=Date.now();
   const list=REM.slice().sort((a,b)=>(a.done-b.done)||(a.at-b.at));
   if (!list.length){ box.innerHTML='<p class="note" style="text-align:center">עוד אין תזכורות.</p>'; return; }
   list.forEach(r=>{ const row=document.createElement("div"); row.className="rmRow"+(r.done?" done":"")+(!r.done&&r.at<=now?" due":"");
-    const ck=document.createElement("button"); ck.type="button"; ck.className="rmCk"; ck.textContent=r.done?"✓":""; ck.setAttribute("aria-label",r.done?"סמן כלא בוצע":"סמן כבוצע"); ck.onclick=()=>{ r.done=!r.done; remSave(); remList(); homeBadge(); };
-    const mid=document.createElement("div"); mid.className="rmMid"; mid.innerHTML=`<b>${r.text.replace(/</g,"&lt;")}</b><small>${remFmt(new Date(r.at))}${!r.done&&r.at<=now?" · ⏰ עכשיו!":""}</small>`;
+    const ck=document.createElement("button"); ck.type="button"; ck.className="rmCk"; ck.textContent=r.done?"✓":""; ck.setAttribute("aria-label",r.done?"סמן כלא בוצע":"סמן כבוצע"); ck.onclick=()=>{ if (r.rule&&!r.done){ remAdvance(r,true); } else { r.done=!r.done; if (!r.done&&r.rule) remAdvance(r,false); } remSave(); remList(); homeBadge(); };
+    const mid=document.createElement("div"); mid.className="rmMid"; mid.innerHTML=`<b>${r.text.replace(/</g,"&lt;")}</b><small>${r.rule&&!r.done?"הבא: ":""}${remFmt(new Date(r.at))}${!r.done&&r.at<=now?" · ⏰ עכשיו!":""}</small>${r.rule?`<small>${remRuleTxt(r)}</small>`:""}`;
     const cal=document.createElement("a"); cal.href=gcalLink(r); cal.target="_blank"; cal.rel="noopener"; cal.className="btn btn-ghost btn-small"; cal.textContent="📅"; cal.setAttribute("aria-label","להוסיף ליומן");
     const del=document.createElement("button"); del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent="🗑"; del.setAttribute("aria-label","מחיקה"); del.onclick=()=>{ if (row.dataset.del!=="1"){ row.dataset.del="1"; del.textContent="למחוק?"; return; } REM=REM.filter(x=>x!==r); remSave(); remList(); homeBadge(); };
     row.append(ck,mid,cal,del); box.appendChild(row); }); }
@@ -3669,15 +3702,20 @@ $("rmMic").onclick=()=>{ const SR=window.SpeechRecognition||window.webkitSpeechR
   try{ rec.start(); }catch(e){ $("rmMic").classList.remove("pulse"); } };
 /* alert while the app is open / in the background */
 function remAskNotify(){ try{ if (window.Notification && Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
+/* move a repeating reminder to its next time (after "now", or after the current one when she marks it done early) */
+function remAdvance(r,skipCurrent){ const from=skipCurrent?Math.max(Date.now(),r.at)+60000:Date.now()-60000; const nx=remOcc(r,from,1)[0];
+  if (nx){ r.at=nx; r.notified=false; r.done=false; } else { r.done=true; } }
 async function remCheck(){ const now=Date.now(); let changed=false;
   for (const r of REM){ if (!r.done && !r.notified && r.at<=now && now-r.at<12*3600e3){ r.notified=true; changed=true;
     try{ if (window.Notification && Notification.permission==="granted"){ const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(); const opt={body:r.text,tag:r.id,icon:"icon-192.png",badge:"icon-192.png",vibrate:[200,100,200]};
       if (reg&&reg.showNotification) reg.showNotification("⏰ תזכורת",opt); else new Notification("⏰ תזכורת",opt); } }catch(e){}
     try{ navigator.vibrate&&navigator.vibrate([300,120,300]); }catch(e){}
-    const b=$("rmPop"); b.hidden=false; b.querySelector("b").textContent=r.text; b.dataset.id=r.id; } }
+    const b=$("rmPop"); b.hidden=false; b.querySelector("b").textContent=r.text; b.dataset.id=r.id; b.dataset.at=r.at;
+    if (r.rule) remAdvance(r,true); }
+    else if (!r.done && r.rule && r.at<=now){ remAdvance(r,false); changed=true; } /* missed while the phone was off: jump to the next one */ }
   if (changed){ remSave(); if (!$("remView").hidden) remList(); homeBadge(); } }
-$("rmPopDone").onclick=()=>{ const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r){ r.done=true; remSave(); } $("rmPop").hidden=true; remList(); homeBadge(); };
-$("rmPopLater").onclick=()=>{ const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r){ r.at=Date.now()+15*60000; r.notified=false; remSave(); } $("rmPop").hidden=true; remList(); };
+$("rmPopDone").onclick=()=>{ const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r&&!r.rule){ r.done=true; remSave(); } $("rmPop").hidden=true; remList(); homeBadge(); };
+$("rmPopLater").onclick=()=>{ const r=REM.find(x=>x.id===$("rmPop").dataset.id); if (r){ if (r.rule){ REM.push({id:"r"+Date.now(),text:r.text,at:Date.now()+15*60000,done:false,notified:false,snooze:true}); } else { r.at=Date.now()+15*60000; r.notified=false; } remSave(); } $("rmPop").hidden=true; remList(); };
 setInterval(remCheck,20000); setTimeout(remCheck,1500); document.addEventListener("visibilitychange",()=>{ if (document.visibilityState==="visible") remCheck(); });
 function remOpen(){ remList(); setTimeout(()=>$("rmIn").focus(),200); }
 /* ================= RECORD WHILE WATCHING ================= */
