@@ -214,6 +214,13 @@ body.hasToolbar .wrap{padding-bottom:96px}
 .rmMid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rmMid small{color:var(--muted)}
 .rmPop{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9998;background:#2a1240;border:2px solid #e8c468;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .rmPop span{color:var(--gold-hi);font-weight:800}.rmPop b{font-size:20px}
+.woRow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;background:rgba(255,255,255,.05);border:1px solid rgba(214,178,94,.25);border-radius:14px;padding:12px 14px;color:inherit;font:inherit;margin:6px 0;cursor:pointer}
+.woRow b{font-size:18px}.woLetter{color:var(--gold-hi);font-weight:800;font-size:15px;margin:12px 4px 2px;border-bottom:1px solid rgba(214,178,94,.3)}
+.woSec{margin:18px 0 6px;padding:8px 12px;border-radius:10px;background:#3f1a5c;color:#fff;font-weight:700;border-right:5px solid #b8922e}
+.woF{display:flex;flex-direction:column;gap:4px;margin:8px 0}.woF span{font-size:14px;opacity:.85}.woF input,.woF textarea{width:100%;box-sizing:border-box}.woF textarea{min-height:70px}
+.woList{display:flex;flex-direction:column;gap:6px;margin:6px 0}.woLine{display:flex;gap:6px;align-items:center}.woLine input{flex:1;min-width:0}
+.woActs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#woPrev img{width:100%;border-radius:8px;margin-top:10px;box-shadow:0 4px 16px rgba(0,0,0,.4)}
+#woSearch{width:100%;box-sizing:border-box;margin:10px 0}
 .rmRingSel{align-self:flex-start;max-width:100%;font:inherit;font-size:14px;padding:4px 8px;border-radius:10px;margin-top:4px}
 #rmRingTxt.warn{color:#ff9a9a;font-weight:700}
 .audRow{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid rgba(232,196,104,.25);border-radius:12px;margin-top:6px}
@@ -242,7 +249,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 75</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 76</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -254,6 +261,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
       <button class="bigBtn alt" id="hDaily" type="button"><span>📅</span>תוכן יומי אוטומטי</button>
       <button class="bigBtn alt" id="hRem" type="button"><span>⏰</span>תזכורות</button>
       <button class="bigBtn alt" id="hNm" type="button"><img src="nechamit.jpg" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top">נחמית</button>
+      <button class="bigBtn alt" id="hDocs" type="button"><span>📄</span>הפקת מסמכים</button>
     </div>
     <div id="homeMain" class="homeCol" hidden>
       <button class="bigBtn" id="hNew" type="button"><span>＋</span>פרויקט חדש</button>
@@ -308,6 +316,31 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <span>⏰ תזכורת · <small id="rmPopRing"></small></span><b></b>
     <button class="btn btn-ghost btn-small" id="rmPopTap" type="button" hidden>🔔 לחצי לשמוע את הצלצול</button>
     <div class="row"><button class="btn btn-gold btn-small" id="rmPopDone" type="button">✓ בוצע</button><button class="btn btn-ghost btn-small" id="rmPopLater" type="button">להזכיר שוב בעוד רבע שעה</button></div>
+  </div>
+  <div id="docView" class="homeCol" hidden>
+    <p class="homeQ">📄 הפקת מסמכים</p>
+    <div id="docTypes" class="homeCol" style="padding:0"></div>
+    <section id="docListBox" class="dCard" hidden>
+      <div class="row" style="justify-content:space-between"><b class="dTitle">📋 הזמנות עבודה</b><button class="btn btn-ghost btn-small" id="woBackTypes" type="button">→ חזרה</button></div>
+      <button class="bigBtn" id="woNewBtn" type="button" style="min-height:64px;font-size:19px"><span>＋</span>הזמנת עבודה חדשה</button>
+      <input type="search" id="woSearch" placeholder="🔍 חיפוש לפי שם, עסק או פרט" aria-label="חיפוש">
+      <div id="woList"></div>
+    </section>
+    <section id="docForm" class="dCard" hidden>
+      <div class="row" style="justify-content:space-between"><b class="dTitle" id="woTitle">הזמנת עבודה</b><span class="note" id="woSaved"></span><button class="btn btn-ghost btn-small" id="woBack" type="button">→ לרשימה</button></div>
+      <p class="note" style="margin:0">הכול נשמר לבד. מילים בין *כוכביות* יוצאות מודגשות במסמך.</p>
+      <div id="woFields"></div>
+      <div class="woActs">
+        <button class="btn btn-gold" id="woShow" type="button">👁 תצוגת המסמך</button>
+        <button class="btn btn-wa" id="woPdfBtn" type="button">📤 שליחה כ-PDF</button>
+        <button class="btn btn-ghost" id="woImgBtn" type="button">🖼 שליחה כתמונה</button>
+        <button class="btn btn-ghost btn-small" id="woSavePdf" type="button">💾 שמירת PDF בטלפון</button>
+        <button class="btn btn-ghost btn-small" id="woDup" type="button">📑 שכפול להזמנה חדשה</button>
+        <button class="btn btn-ghost btn-small" id="woDel" type="button">🗑 מחיקה</button>
+      </div>
+      <p class="note" id="woOut" aria-live="polite"></p>
+      <div id="woPrev"></div>
+    </section>
   </div>
   <div id="nmView" class="homeCol" hidden>
     <p class="homeQ">👩 הסרטונים של נחמית</p>
@@ -3283,9 +3316,10 @@ $("tabVid").onclick=()=>{ try{ history.replaceState(null,"","#video");}catch(e){
 window.addEventListener("hashchange",()=>{ showTab(location.hash==="#video"?"video":"ads"); });
 
 /* ================= HOME / NAVIGATION ================= */
-function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm";
+function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs";
   if (where==="nm"||where==="daily"){ TK_MODE=where; $(where==="nm"?"nmSlot":"dailyView").appendChild($("dailySlot")); }
   if (where==="nm"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="נחמית – סרטונים מוכנים כל יום"; dailyOpen(); return; }
+  if (where==="docs"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הזמנות עבודה ומסמכים – מוכנים לשליחה"; docOpen(); return; }
   if (where==="rem"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מקלידים או מדברים – והאפליקציה מזכירה"; remOpen(); return; }
   if (where==="daily"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="תהילים יומי וסרטון בוקר טוב"; dailyOpen(); return; }
   if (where==="gfx"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="כותבים טקסט וסגנון ← Claude מעצב מודעה"; return; }
@@ -3296,7 +3330,7 @@ function vEmptyUI(){ const empty=!V.imgs.length, vis=!$("videoView").hidden; $("
 $("hEdit").onclick=()=>{ $("homeTop").hidden=true; $("homeMain").hidden=false; };
 $("hBack0").onclick=()=>appGo("home");
 $("hDaily").onclick=()=>appGo("daily");
-$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm");
+$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hDocs").onclick=()=>appGo("docs");
 $("hNew").onclick=()=>{ $("homeMain").hidden=true; $("homeNew").hidden=false; };
 $("hOpen").onclick=()=>{ $("homeMain").hidden=true; $("homeList").hidden=false; $("hListSlot").appendChild($("pjList")); projList(); };
 $("hBack1").onclick=$("hBack2").onclick=()=>{ appGo("home"); $("homeTop").hidden=true; $("homeMain").hidden=false; };
@@ -3310,7 +3344,9 @@ function goBack(){ const vis=id=>$(id)&&!$(id).hidden;
   if (vis("addMenu")){ $("addMenu").hidden=true; return; }
   if (vis("tkWiz")){ $("twCancel").click(); return; }
   if (vis("videoView")||vis("adsView")){ (async()=>{ await $("goHome").onclick(); $("homeTop").hidden=true; $("homeMain").hidden=false; })(); return; }
-  if (vis("gfxView")||vis("dailyView")||vis("remView")||vis("nmView")){ appGo("home"); return; }
+  if (vis("docForm")){ $("woBack").click(); return; }
+  if (vis("docListBox")){ docOpen(); return; }
+  if (vis("gfxView")||vis("dailyView")||vis("remView")||vis("nmView")||vis("docView")){ appGo("home"); return; }
   if (vis("homeNew")){ $("hBack1").click(); return; }
   if (vis("homeList")){ $("hBack2").click(); return; }
   if (vis("homeMain")){ $("hBack0").click(); return; }
@@ -4023,6 +4059,163 @@ $("vrecLive").onclick=recWhileWatching;
 const VDEF={}; SNAP_KEYS.forEach(k=>{ try{ VDEF[k]=JSON.parse(JSON.stringify(V[k]===undefined?null:V[k])); }catch(e){ VDEF[k]=null; } });
 vBuild();
 HIST.list=[snap()]; HIST.idx=0; histButtons(); projBar();
-appGo(location.hash==="#video"?"video":location.hash==="#daily"?"daily":location.hash==="#rem"?"rem":location.hash==="#nechamit"?"nm":"home");
+/* ===================== הפקת מסמכים – הזמנות עבודה ===================== */
+const DOC_TYPES=[["wo","📋","הזמנות עבודה","הזמנת עבודה"]];
+let WO=[]; try{ WO=JSON.parse(localStorage.getItem("docsWO")||"[]"); }catch(e){ WO=[]; }
+let woCur=null, woTimer=0;
+const woSave=()=>{ try{ localStorage.setItem("docsWO",JSON.stringify(WO)); }catch(e){ $("woOut").textContent="⚠️ אין מקום לשמור בטלפון."; } };
+const woLabel=w=>((w.client&&(w.client.biz||w.client.contact))||"").trim()||"ללא שם";
+const woNum=()=>WO.reduce((m,w)=>Math.max(m,+w.num||0),1000)+1;
+const woDate=d=>{ const [y,m,dd]=(d||ymd(new Date())).split("-"); return `${dd}.${m}.${y}`; };
+const money=n=>(Math.round((+n||0)*100)/100).toLocaleString("he-IL",{minimumFractionDigits:0,maximumFractionDigits:2})+" ₪";
+function woNew(){ return {id:"w"+Date.now().toString(36),num:woNum(),created:Date.now(),updated:Date.now(),date:ymd(new Date()),subject:"חבילת פרסום חודשית",
+  client:{biz:"",contact:"",role:"",phone:"",email:"",address:"",taxId:""},extra:[],
+  intro:"סוכם בין הצדדים על חבילת פרסום בקהילה של נחמי למשך *חודש ימים*, הכוללת:",
+  items:["*4 פרסומים* במהלך החודש","*תזכורות* נוספות לאורך תקופת הפרסום","*הפקת סרטון* פרסומי ללקוח על ידי נחמי","*קישור ישיר לוואטסאפ* של הלקוח, שיפורסם על ידי נחמי"],
+  sched:[{when:"מוצאי שבת",what:"פרסום עם צאת השבת"},{when:"אמצע השבוע",what:"פרסום נוסף במהלך השבוע"},{when:"תזכורות",what:"בין הפרסומים, לחיזוק החשיפה"}],
+  amount:5000,vatMode:"add",vatRate:18,payWhen:"בעת עליית הפרסום",payMethod:"",notes:[],signer:""}; }
+function woCalc(w){ const a=+w.amount||0, r=(+w.vatRate||0)/100;
+  if (w.vatMode==="none") return {base:a,vat:0,total:a}; if (w.vatMode==="incl"){ const base=a/(1+r); return {base,vat:a-base,total:a}; } return {base:a,vat:a*r,total:a*(1+r)}; }
+
+/* ---- screens ---- */
+function docOpen(){ $("docTypes").hidden=false; $("docListBox").hidden=true; $("docForm").hidden=true; const b=$("docTypes"); b.innerHTML="";
+  DOC_TYPES.forEach(([k,ic,name])=>{ const x=document.createElement("button"); x.type="button"; x.className="bigBtn alt"; x.innerHTML=`<span>${ic}</span>${name}`; x.onclick=()=>docList(k); b.appendChild(x); });
+  const n=document.createElement("p"); n.className="note"; n.style.textAlign="center"; n.textContent="סוגי מסמכים נוספים יתווספו כאן בהמשך."; b.appendChild(n); }
+function docList(){ $("docTypes").hidden=true; $("docForm").hidden=true; $("docListBox").hidden=false; woListUI(); }
+function woListUI(){ const box=$("woList"), q=($("woSearch").value||"").trim(); box.innerHTML="";
+  const list=WO.filter(w=>!q||JSON.stringify(w).includes(q)).sort((a,b)=>woLabel(a).localeCompare(woLabel(b),"he")||(b.updated-a.updated));
+  if (!list.length){ box.innerHTML=`<p class="note" style="text-align:center">${WO.length?"לא נמצא. נסי מילה אחרת.":"עוד אין הזמנות עבודה. לוחצים ״＋ הזמנת עבודה חדשה״."}</p>`; return; }
+  let letter=""; list.forEach(w=>{ const L=woLabel(w)[0]||""; if (L!==letter){ letter=L; const h=document.createElement("div"); h.className="woLetter"; h.textContent=L; box.appendChild(h); }
+    const r=document.createElement("button"); r.type="button"; r.className="woRow";
+    const t=document.createElement("b"); t.textContent=woLabel(w); const s=document.createElement("span"); s.className="note";
+    s.textContent=[w.client.biz&&w.client.contact?w.client.contact:"",w.subject,woDate(w.date),"מס׳ "+w.num].filter(Boolean).join(" · ");
+    r.append(t,s); r.onclick=()=>woEdit(w.id); box.appendChild(r); }); }
+$("woSearch").addEventListener("input",woListUI);
+$("woNewBtn").onclick=()=>{ const w=woNew(); WO.push(w); woSave(); woEdit(w.id); };
+$("woBackTypes").onclick=docOpen;
+
+/* ---- the form ---- */
+function woEdit(id){ woCur=WO.find(w=>w.id===id); if (!woCur) return; $("docListBox").hidden=true; $("docForm").hidden=false; woFormUI(); window.scrollTo(0,0); }
+function woChanged(){ woCur.updated=Date.now(); clearTimeout(woTimer); woTimer=setTimeout(()=>{ woSave(); $("woSaved").textContent="✓ נשמר"; setTimeout(()=>$("woSaved").textContent="",1500); },400); woTotalsUI(); }
+function woFormUI(){ const w=woCur, f=$("woFields"); f.innerHTML="";
+  const sec=t=>{ const h=document.createElement("div"); h.className="woSec"; h.textContent=t; f.appendChild(h); };
+  const inp=(label,get,set,opt={})=>{ const row=document.createElement("label"); row.className="woF"; const l=document.createElement("span"); l.textContent=label;
+    const i=document.createElement(opt.area?"textarea":"input"); if (!opt.area) i.type=opt.type||"text"; if (opt.ph) i.placeholder=opt.ph; if (opt.mode) i.inputMode=opt.mode; i.value=get()??"";
+    i.addEventListener("input",()=>{ set(opt.type==="number"?(i.value===""?"":+i.value):i.value); woChanged(); if (opt.list) woListUI(); }); row.append(l,i); f.appendChild(row); return i; };
+  const list=(arr,ph,addTxt,pair)=>{ const wrap=document.createElement("div"); wrap.className="woList"; f.appendChild(wrap);
+    const draw=()=>{ wrap.innerHTML=""; arr.forEach((v,k)=>{ const r=document.createElement("div"); r.className="woLine";
+        const mkI=(val,p,on)=>{ const i=document.createElement("input"); i.type="text"; i.value=val||""; i.placeholder=p; i.addEventListener("input",()=>{ on(i.value); woChanged(); }); return i; };
+        if (pair) r.append(mkI(v[pair[0]],pair[2],x=>v[pair[0]]=x),mkI(v[pair[1]],pair[3],x=>v[pair[1]]=x)); else r.append(mkI(v,ph,x=>arr[k]=x));
+        const d=document.createElement("button"); d.type="button"; d.className="btn btn-ghost btn-small"; d.textContent="✕"; d.setAttribute("aria-label","מחיקת שורה");
+        d.onclick=()=>{ arr.splice(k,1); woChanged(); draw(); }; r.appendChild(d); wrap.appendChild(r); });
+      const a=document.createElement("button"); a.type="button"; a.className="btn btn-ghost btn-small"; a.textContent="＋ "+addTxt; a.onclick=()=>{ arr.push(pair?{[pair[0]]:"",[pair[1]]:""}:""); woChanged(); draw(); const ins=wrap.querySelectorAll("input"); const last=ins[ins.length-(pair?2:1)]; last&&last.focus(); }; wrap.appendChild(a); };
+    draw(); };
+  sec("פרטי המסמך");
+  inp("תאריך",()=>w.date,v=>w.date=v,{type:"date"}); inp("הנדון",()=>w.subject,v=>w.subject=v,{ph:"למשל: חבילת פרסום חודשית"});
+  sec("פרטי הלקוח");
+  inp("שם העסק",()=>w.client.biz,v=>w.client.biz=v,{list:1}); inp("איש קשר",()=>w.client.contact,v=>w.client.contact=v,{list:1}); inp("תפקיד",()=>w.client.role,v=>w.client.role=v,{ph:"בעלים / מנהל…"});
+  inp("טלפון",()=>w.client.phone,v=>w.client.phone=v,{type:"tel",mode:"tel"}); inp("אימייל",()=>w.client.email,v=>w.client.email=v,{type:"email"});
+  inp("כתובת",()=>w.client.address,v=>w.client.address=v); inp("ח.פ / ע.מ",()=>w.client.taxId,v=>w.client.taxId=v,{mode:"numeric"});
+  list(w.extra,"","שורה נוספת (כותרת + פרט)",["k","v","כותרת","פרט"]);
+  sec("מהות ההזמנה"); inp("פתיח",()=>w.intro,v=>w.intro=v,{area:1});
+  list(w.items,"סעיף (מילים בין *כוכביות* יודגשו)","סעיף");
+  sec("מועדי הפרסום"); list(w.sched,"","שורה",["when","what","מועד","פירוט"]);
+  sec("תמורה ותנאי תשלום");
+  inp("סכום (₪)",()=>w.amount,v=>w.amount=v,{type:"number",mode:"decimal"});
+  const vb=document.createElement("div"); vb.className="chips"; f.appendChild(vb);
+  chipGroup(vb,[["add","+ מע״מ על הסכום"],["incl","הסכום כולל מע״מ"],["none","בלי מע״מ (עוסק פטור)"]],k=>w.vatMode===k,k=>{ w.vatMode=k; woChanged(); woFormUI(); });
+  if (w.vatMode!=="none") inp("אחוז מע״מ",()=>w.vatRate,v=>w.vatRate=v,{type:"number",mode:"decimal"});
+  const tt=document.createElement("p"); tt.className="note"; tt.id="woTotals"; f.appendChild(tt);
+  inp("מועד התשלום",()=>w.payWhen,v=>w.payWhen=v,{ph:"למשל: בעת עליית הפרסום"}); inp("אמצעי תשלום",()=>w.payMethod,v=>w.payMethod=v,{ph:"העברה בנקאית / מזומן / ביט (לא חובה)"});
+  sec("הערות (לא חובה)"); list(w.notes,"הערה","הערה");
+  sec("אישור הזמנה"); inp("שם החותם מטעם הלקוח",()=>w.signer,v=>w.signer=v,{ph:"אם ריק – איש הקשר"});
+  woTotalsUI(); $("woTitle").textContent=`הזמנת עבודה מס׳ ${w.num}`; $("woOut").textContent=""; $("woPrev").innerHTML=""; }
+function woTotalsUI(){ const t=$("woTotals"); if (!t||!woCur) return; const c=woCalc(woCur);
+  t.textContent=woCur.vatMode==="none"?`סה״כ לתשלום: ${money(c.total)}`:`לפני מע״מ ${money(c.base)} · מע״מ ${money(c.vat)} · סה״כ ${money(c.total)}`; }
+$("woBack").onclick=()=>{ woSave(); docList(); };
+$("woDup").onclick=()=>{ const c=JSON.parse(JSON.stringify(woCur)); Object.assign(c,{id:"w"+Date.now().toString(36),num:woNum(),created:Date.now(),updated:Date.now(),date:ymd(new Date())}); WO.push(c); woSave(); woEdit(c.id); $("woOut").textContent="✓ נוצר עותק חדש – משנים את מה שצריך."; };
+$("woDel").onclick=()=>{ const b=$("woDel"); if (b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="בטוח? לחיצה נוספת מוחקת"; setTimeout(()=>{ b.dataset.sure=""; b.textContent="🗑 מחיקה"; },4000); return; }
+  b.dataset.sure=""; b.textContent="🗑 מחיקה"; WO=WO.filter(w=>w!==woCur); woSave(); woCur=null; docList(); };
+
+/* ---- drawing the document (A4) ---- */
+const WO_C={pur:"#3f1a5c",gold:"#b8922e",beige:"#f3ece0",line:"#e6dcc8",txt:"#333",sub:"#9a7a2a"};
+function woTokens(s){ const out=[]; String(s||"").split(/(\*[^*]+\*)/).forEach(p=>{ if (!p) return; const b=/^\*.*\*$/.test(p); (b?p.slice(1,-1):p).split(/(\s+)/).forEach(t=>{ if (t) out.push({t,b}); }); }); return out; }
+async function woPages(w){ const W=1240,H=1754,M=92,R=W-M,LFT=M; const pages=[]; let c,x,y;
+  await document.fonts.load("700 30px Assistant").catch(()=>{}); await document.fonts.load("400 30px Assistant").catch(()=>{}); await document.fonts.load("800 30px Assistant").catch(()=>{});
+  const logo=await new Promise(r=>{ const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=LOGO_SRC; });
+  const F=(sz,wt)=>`${wt||400} ${sz}px Assistant, Heebo, Arial, sans-serif`;
+  const frame=()=>{ x.fillStyle="#fff"; x.fillRect(0,0,W,H); x.strokeStyle=WO_C.gold; x.lineWidth=5; x.strokeRect(14,14,W-28,H-28); x.lineWidth=1.5; x.strokeRect(24,24,W-48,H-48); };
+  const newPage=()=>{ c=document.createElement("canvas"); c.width=W; c.height=H; x=c.getContext("2d"); x.direction="rtl"; x.textBaseline="alphabetic"; frame(); pages.push(c); y=M; if (pages.length>1){ x.font=F(26,700); x.fillStyle=WO_C.pur; x.textAlign="right"; x.fillText(`הזמנת עבודה מס׳ ${w.num} · המשך`,R,y+10); y+=50; } };
+  const need=h=>{ if (y+h>H-140) newPage(); };
+  const rich=(tokens,xr,maxW,sz,color,lh,boldColor)=>{ x.textAlign="right"; let lines=[[]],lw=0; const sp=()=>{ x.font=F(sz,400); return x.measureText(" ").width; };
+    tokens.forEach(t=>{ x.font=F(sz,t.b?700:400); const tw=/^\s+$/.test(t.t)?sp():x.measureText(t.t).width; if (lw+tw>maxW&&lines[lines.length-1].length&&!/^\s+$/.test(t.t)){ lines.push([]); lw=0; } if (!(lw===0&&/^\s+$/.test(t.t))){ lines[lines.length-1].push({...t,w:tw}); lw+=tw; } });
+    lines.forEach(L=>{ need(lh); let cx=xr; L.forEach(t=>{ x.font=F(sz,t.b?700:400); x.fillStyle=t.b?(boldColor||color):color; if (!/^\s+$/.test(t.t)) x.fillText(t.t,cx,y+sz); cx-=t.w; }); y+=lh; }); };
+  const bar=t=>{ need(100); y+=14; x.fillStyle=WO_C.pur; const h=52; x.beginPath(); x.roundRect?x.roundRect(LFT,y,R-LFT,h,8):x.rect(LFT,y,R-LFT,h); x.fill(); x.fillStyle=WO_C.gold; x.fillRect(R-10,y,10,h);
+    x.fillStyle="#fff"; x.font=F(29,700); x.textAlign="right"; x.fillText(t,R-30,y+36); y+=h+6; };
+  const kv=(k,v,opt={})=>{ x.font=F(28,400); const lines=[]; const maxW=R-LFT-360; let cur=""; String(v||"").split(/\s+/).forEach(wd=>{ const t=cur?cur+" "+wd:wd; if (x.measureText(t).width>maxW&&cur){ lines.push(cur); cur=wd; } else cur=t; }); lines.push(cur);
+    const h=Math.max(50,lines.length*38+14); need(h);
+    if (opt.hi){ x.fillStyle=WO_C.pur; x.fillRect(LFT,y,R-LFT,h); }
+    x.textAlign="right"; x.font=F(28,700); x.fillStyle=opt.hi?"#f2c94c":WO_C.pur; x.fillText(k,R-20,y+35);
+    x.font=F(opt.hi?31:27,opt.hi?800:400); x.fillStyle=opt.hi?"#fff":WO_C.txt; lines.forEach((ln,i)=>x.fillText(ln,R-340,y+35+i*38));
+    if (!opt.hi){ x.strokeStyle=WO_C.line; x.lineWidth=1.5; x.beginPath(); x.moveTo(LFT,y+h); x.lineTo(R,y+h); x.stroke(); } y+=h; };
+  newPage();
+  /* header */
+  if (logo){ x.save(); const s=170; x.beginPath(); x.roundRect?x.roundRect(R-s,y-10,s,s,22):x.rect(R-s,y-10,s,s); x.clip(); x.fillStyle="#f6f0e4"; x.fillRect(R-s,y-10,s,s); const k=Math.min(s/logo.width,s/logo.height)*0.96; x.drawImage(logo,R-s+(s-logo.width*k)/2,y-10+(s-logo.height*k)/2,logo.width*k,logo.height*k); x.restore(); }
+  x.textAlign="right"; x.fillStyle=WO_C.pur; x.font=F(78,800); x.fillText("הזמנת עבודה",R-200,y+70); x.font=F(27,700); x.fillStyle=WO_C.sub; x.fillText("הקהילה של נחמי · קהילה חרדית דיגיטלית",R-200,y+124);
+  const meta=[["תאריך:",woDate(w.date)],["מס׳ הזמנה:",String(w.num)]].concat(w.subject?[["הנדון:",w.subject]]:[]);
+  meta.forEach(([k,v],i)=>{ x.font=F(26,700); const kw=x.measureText(k+" ").width; x.font=F(26,400); const vw=Math.min(330,x.measureText(v).width); const xr=LFT+kw+vw;
+    x.textAlign="right"; x.font=F(26,700); x.fillStyle=WO_C.pur; x.fillText(k,xr,y+8+i*38); x.font=F(26,400); x.fillStyle=WO_C.txt; x.fillText(v,xr-kw,y+8+i*38,330); });
+  y+=170; x.fillStyle=WO_C.gold; x.fillRect(LFT,y,R-LFT,3); y+=20;
+  /* client */
+  bar("פרטי הלקוח"); const cl=w.client;
+  [["שם העסק",cl.biz],["איש קשר",cl.contact],["תפקיד",cl.role],["טלפון",cl.phone],["אימייל",cl.email],["כתובת",cl.address],["ח.פ / ע.מ",cl.taxId]].concat((w.extra||[]).map(e=>[e.k,e.v])).filter(([k,v])=>k&&String(v||"").trim()).forEach(([k,v])=>kv(k,v));
+  /* order */
+  const items=(w.items||[]).filter(s=>String(s).trim());
+  if (String(w.intro||"").trim()||items.length){ bar("מהות ההזמנה"); y+=6;
+    if (String(w.intro||"").trim()) rich(woTokens(w.intro),R-20,R-LFT-40,28,WO_C.txt,41,WO_C.pur);
+    items.forEach(s=>{ need(44); x.fillStyle=WO_C.pur; x.beginPath(); x.arc(R-30,y+20,5,0,7); x.fill(); rich(woTokens(s),R-52,R-LFT-72,28,WO_C.txt,41,WO_C.pur); }); y+=4; }
+  /* schedule */
+  const sc=(w.sched||[]).filter(r=>(r.when||"").trim()||(r.what||"").trim());
+  if (sc.length){ bar("מועדי הפרסום"); need(56); x.fillStyle=WO_C.beige; x.fillRect(LFT,y,R-LFT,48); x.font=F(27,700); x.fillStyle=WO_C.pur; x.textAlign="right"; x.fillText("מועד",R-20,y+34); x.fillText("פירוט",R-340,y+34); y+=48;
+    sc.forEach(r=>kv(r.when,r.what)); }
+  /* payment */
+  bar("תמורה ותנאי תשלום"); const cc=woCalc(w);
+  if (w.vatMode==="none"){ kv("סה\"כ לתשלום",money(cc.total),{hi:1}); }
+  else { kv(w.vatMode==="incl"?"סכום לפני מע\"מ":"סכום ההזמנה",money(cc.base)); kv(`מע"מ (${+w.vatRate||0}%)`,money(cc.vat)); kv("סה\"כ לתשלום",money(cc.total),{hi:1}); }
+  if ((w.payWhen||"").trim()) kv("מועד התשלום",w.payWhen); if ((w.payMethod||"").trim()) kv("אמצעי תשלום",w.payMethod);
+  /* notes */
+  const nt=(w.notes||[]).filter(s=>String(s).trim()); if (nt.length){ bar("הערות"); y+=6; nt.forEach(s=>{ need(44); x.fillStyle=WO_C.pur; x.beginPath(); x.arc(R-30,y+20,5,0,7); x.fill(); rich(woTokens(s),R-52,R-LFT-72,28,WO_C.txt,42,WO_C.pur); }); }
+  /* approval */
+  need(290); bar("אישור הזמנה"); y+=4; rich(woTokens("החתום מטה מאשר את פרטי ההזמנה ואת תנאי התשלום המפורטים לעיל."),R-20,R-LFT-40,27,WO_C.txt,40); y+=48;
+  const signer=(w.signer||cl.contact||"").trim(), colL=LFT+(R-LFT)/2-40;
+  const sig=(xr,rows)=>rows.forEach(([k,v],i)=>{ x.textAlign="right"; x.font=F(28,700); x.fillStyle=WO_C.pur; x.fillText(k,xr,y+i*56); const kw=x.measureText(k+"  ").width;
+    if (v){ x.font=F(28,400); x.fillStyle=WO_C.txt; x.fillText(v,xr-kw,y+i*56); } else { x.strokeStyle="#555"; x.lineWidth=1.5; x.beginPath(); x.moveTo(xr-kw,y+i*56+4); x.lineTo(xr-kw-300,y+i*56+4); x.stroke(); } });
+  sig(R-20,[["הלקוח:",signer],["חתימה:",""],["תאריך:",""]]); sig(colL,[["בשם הקהילה של נחמי:",""],["חתימה:",""],["תאריך:",""]].map((r,i)=>i===0?[r[0]," "]:r)); y+=190;
+  /* footer on every page */
+  pages.forEach((pc,i)=>{ const g=pc.getContext("2d"); g.direction="rtl"; g.fillStyle=WO_C.gold; g.fillRect(LFT,H-118,R-LFT,2); g.font=F(25,400); g.fillStyle=WO_C.sub; g.textAlign="center";
+    g.fillText("בברכה ובהצלחה רבה! · הקהילה של נחמי · חסד · השראה · הטבות",W/2,H-78); if (pages.length>1){ g.font=F(22,400); g.fillText(`עמוד ${i+1} מתוך ${pages.length}`,W/2,H-46); } });
+  return pages; }
+/* tiny PDF writer: one JPEG per A4 page */
+async function woPdf(pages){ const enc=new TextEncoder(), parts=[], offs=[]; let len=0; const put=d=>{ const b=typeof d==="string"?enc.encode(d):d; parts.push(b); len+=b.length; };
+  const jpgs=[]; for (const pc of pages){ const bl=await new Promise(r=>pc.toBlob(r,"image/jpeg",0.9)); jpgs.push(new Uint8Array(await bl.arrayBuffer())); }
+  const n=pages.length, obj=(i,body)=>{ offs[i]=len; put(`${i} 0 obj\n`); body(); put("\nendobj\n"); };
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"); obj(1,()=>put("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>put(`<< /Type /Pages /Count ${n} /Kids [${pages.map((p,i)=>`${3+i*3} 0 R`).join(" ")}] >>`));
+  pages.forEach((pc,i)=>{ const po=3+i*3, co=po+1, io=po+2, cs=`q 595.28 0 0 841.89 0 0 cm /Im${i} Do Q`;
+    obj(po,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im${i} ${io} 0 R >> >> /Contents ${co} 0 R >>`));
+    obj(co,()=>{ put(`<< /Length ${cs.length} >>\nstream\n`); put(cs); put("\nendstream"); });
+    obj(io,()=>{ put(`<< /Type /XObject /Subtype /Image /Width ${pc.width} /Height ${pc.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgs[i].length} >>\nstream\n`); put(jpgs[i]); put("\nendstream"); }); });
+  const total=3+n*3, xref=len; put(`xref\n0 ${total}\n0000000000 65535 f \n`); for (let i=1;i<total;i++) put(String(offs[i]).padStart(10,"0")+" 00000 n \n");
+  put(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`); return new Blob(parts,{type:"application/pdf"}); }
+const woFileBase=w=>`Nechami-Community_Work-Order_${w.num}`;
+$("woShow").onclick=async()=>{ const out=$("woOut"); out.textContent="מכין תצוגה…"; try{ const pg=await woPages(woCur); const box=$("woPrev"); box.innerHTML="";
+  pg.forEach(pc=>{ const im=new Image(); im.src=pc.toDataURL("image/jpeg",0.85); im.alt="תצוגת המסמך"; box.appendChild(im); }); out.textContent=pg.length>1?`✓ ${pg.length} עמודים`:"✓ כך המסמך ייראה"; box.scrollIntoView({behavior:"smooth"}); }catch(e){ out.textContent="⚠️ "+e.message; } };
+$("woPdfBtn").onclick=async()=>{ const out=$("woOut"); out.textContent="מכין PDF…"; try{ woSave(); const pdf=await woPdf(await woPages(woCur)); const f=new File([pdf],woFileBase(woCur)+".pdf",{type:"application/pdf"}); woCur._pdf=f;
+  if (!(await shareFiles([f],out))){ plainDownload(f,f.name); out.textContent="ה-PDF נשמר בתיקיית ההורדות ✓"; } }catch(e){ out.textContent="⚠️ "+e.message; } };
+$("woImgBtn").onclick=async()=>{ const out=$("woOut"); out.textContent="מכין תמונה…"; try{ const pg=await woPages(woCur); const files=[]; for (let i=0;i<pg.length;i++){ const b=await new Promise(r=>pg[i].toBlob(r,"image/jpeg",0.92)); files.push(new File([b],woFileBase(woCur)+(pg.length>1?"_"+(i+1):"")+".jpg",{type:"image/jpeg"})); }
+  if (!(await shareFiles(files,out))){ files.forEach((f,i)=>setTimeout(()=>plainDownload(f,f.name),i*400)); out.textContent="נשמר בתיקיית ההורדות ✓"; } }catch(e){ out.textContent="⚠️ "+e.message; } };
+$("woSavePdf").onclick=async()=>{ const out=$("woOut"); try{ const pdf=await woPdf(await woPages(woCur)); plainDownload(pdf,woFileBase(woCur)+".pdf"); out.textContent="ה-PDF נשמר בתיקיית ההורדות ✓"; }catch(e){ out.textContent="⚠️ "+e.message; } };
+
+appGo(location.hash==="#video"?"video":location.hash==="#daily"?"daily":location.hash==="#rem"?"rem":location.hash==="#nechamit"?"nm":location.hash==="#docs"?"docs":"home");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script></body></html>
