@@ -13,9 +13,17 @@ Everything user-facing is Hebrew. Never put the owner's email address in any fil
 - The browser is the **built-in browser** on the owner's Windows computer (`Claude_Browser` tools). ChatGPT and Grok are signed in there and the sites are allowed. If the computer can't be reached, stop and report.
 
 ## 1. Requests
-- Gmail: search `subject:"בקשה לנחמית" newer_than:90d`. For each message take the JSON after `NECHAMIT-REQUEST:` (join wrapped lines).
+- Gmail: search `NECHAMIT-REQUEST newer_than:120d` (subjects: `בקשה לנחמית:`, `בקשה לתוכן יומי:`, `בקשה לעיצוב תהילים:`). For each message take the JSON after `NECHAMIT-REQUEST:` (join wrapped lines).
   The newest message per `id` wins. Fields: `id, kind, name, text, time, days[7] (0=Sunday…6=Saturday), music (quiet|happy|epic|drums|none), voice (bool), secs, start (YYYY-MM-DD)`.
+- `kind`: `nm_*` = a Nechamit series (the character video, sections 3–4). `morning` / `evening` / `custom` = daily good-morning / good-night / wise-sentence videos
+  (no Nechamit unless asked) – see section 4b. `chapter` = Tehillim page design – see section 4c.
+- If `sample` is true the mail has an attachment (image or video): download it with download_gmail_attachment and keep it as `pool/<id>/sample.*`.
+  **The sample is only a style reference.** Never reuse it, never write on it, never copy its text. Study its look (colors, light, mood, fonts, layout, kind of scenery,
+  kind of motion) and make NEW content in that style.
 - Save all to `pool/requests.json` (`{"requests":[...]}`), without any email address.
+
+## 1b. Shabbat
+Nobody works on Shabbat. When Saturday is in `days`, still make an item dated Saturday – the app delivers it on Friday at the same hour together with Friday's.
 
 ## 2. What to make
 - For each request: target dates = the next 30 days from max(today, start) whose weekday is on in `days` (Israel time).
@@ -74,6 +82,19 @@ d. **Voice + talking** (Nechamit speaks when the request has `voice: true`, and 
 e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<id>/<date>.mp4 [voice.mp3]`
    and a poster: `ffmpeg -ss 2 -i pool/<id>/<date>.mp4 -frames:v 1 -vf scale=360:-1 pool/<id>/<date>.jpg`.
    Look at a contact sheet of the result before publishing. Add the item to `index.json`, delete `pool/src/<id>_<date>.jpg`, commit and push.
+
+## 4b. Good morning / good night / wise sentence (kinds morning, evening, custom)
+- Every day a **new, real wise sentence** that you write (emuna, simcha, chizuk, middot, calm for the night…), short (max ~15 words), correct Hebrew,
+  never repeated (keep `history.lines` in index.json), never copied from the request or the sample. Keep it fitting for a religious (Haredi) women's community.
+- Video: ChatGPT image of a NEW scene in the sample's style (no people's faces unless the sample has them; no text in the image), then Grok animates it
+  (gentle motion, 10–15 s), then compose.py with `kicker` (e.g. "בוקר טוב" / "לילה טוב"), `title` = the sentence, and a `line` card = the sentence again
+  (or a short blessing). Music per request. If `voice` is true, read the sentence with ElevenLabs (voice נחמית) and pass it to compose.py.
+- WhatsApp caption `text`: the sentence + a short blessing.
+
+## 4c. Tehillim page design (kind chapter)
+- Make ONE clean page background in the style of the sample: 1080×1920, same colors/frame/ornaments/feel, with a large empty, calm area for text and NO letters at all
+  (ChatGPT image, then check it has no text; regenerate if it does). Save as `pool/<id>/style.jpg` (JPEG ~85%). The app writes the real chapter on it each day.
+- Nothing else is needed for this kind (the text comes from Sefaria inside the app).
 
 ## 5. Report
 End with a short Hebrew summary: how many videos were added per request and how many days ahead each request is now covered.
