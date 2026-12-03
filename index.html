@@ -242,7 +242,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 74</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 75</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -765,7 +765,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
       <div class="step" data-step="5" hidden>
         <div class="opt-group">
           <span class="label">תוספות (לא חובה)</span>
-          <div class="chips"><button class="chip" id="vCorner" type="button" aria-pressed="true">הלוגו בפינה</button><button class="chip" id="vOutro" type="button" aria-pressed="false">מסך סיום עם הלוגו</button><button class="chip" id="vName" type="button" aria-pressed="false">שם הסגנון בפס למעלה</button><button class="chip" id="vLink" type="button" aria-pressed="false">"כנסו לקישור" עם חיצים</button><button class="chip" id="vSpk" type="button" aria-pressed="false">סמל רמקול בפינה</button><button class="chip" id="vTick2" type="button" aria-pressed="false">באנר רץ למעלה</button><button class="chip" id="vTick" type="button" aria-pressed="false">באנר רץ למטה</button><button class="chip" id="vLinkEnd" type="button" aria-pressed="false">עמוד "כנסו לקישור" בסוף</button></div>
+          <div class="chips"><button class="chip" id="vCorner" type="button" aria-pressed="false">הלוגו בפינה</button><button class="chip" id="vOutro" type="button" aria-pressed="false">מסך סיום עם הלוגו</button><button class="chip" id="vName" type="button" aria-pressed="false">שם הסגנון בפס למעלה</button><button class="chip" id="vLink" type="button" aria-pressed="false">"כנסו לקישור" עם חיצים</button><button class="chip" id="vSpk" type="button" aria-pressed="false">סמל רמקול בפינה</button><button class="chip" id="vTick2" type="button" aria-pressed="false">באנר רץ למעלה</button><button class="chip" id="vTick" type="button" aria-pressed="false">באנר רץ למטה</button><button class="chip" id="vLinkEnd" type="button" aria-pressed="false">עמוד "כנסו לקישור" בסוף</button></div>
         </div>
         <div class="itemPanel" id="vTick2Box" hidden>
           <span class="label" style="margin:0">הבאנר הרץ למעלה</span>
@@ -1477,7 +1477,7 @@ const MUSIC_KINDS=[["none","בלי מוזיקה"],["quiet","שקטה"],["classic
 const VCOLORS={white:"#ffffff",yellow:"#ffe14d",gold:"#f3cf6b",red:"#ff3838",black:"#111111",purple:"#5a1f8f"};
 const VSIZES={s:40,m:54,l:70,xl:92};
 const V={style:"morning", imgs:[], title:"", cap:"", track:0, showName:false,
-  ov:{}, duck:true, duckGap:3, duckLow:.2, deco:false, outro:false, cornerLogo:true, link:false, capT:[], tick2:false, tick2Txt:"", tick2Logo:true, tick2Speed:1, tick2Img:null, tick2Blob:null, tick2Bid:null, tick:false, tickTxt:"הקהילה של נחמי מתחדשת · הסטטוסים במצב אחיד · אם אתם אוהבים סמנו 💚 · אם אתם לא אוהבים סמנו ❤️ ·", tickSpeed:1, linkFrom:0, linkTo:null, linkPos:"bottom", linkEnd:false, linkEndTxt:"", spk:false, font:"assistant", sel:-1, allFx:"auto", step:1, pos:"bottom", size:"l", color:"white", box:"shadow", mode:"lines", end:"", dur:15,
+  ov:{}, duck:true, duckGap:3, duckLow:.2, deco:false, outro:false, cornerLogo:false, link:false, capT:[], tick2:false, tick2Txt:"", tick2Logo:true, tick2Speed:1, tick2Img:null, tick2Blob:null, tick2Bid:null, tick:false, tickTxt:"הקהילה של נחמי מתחדשת · הסטטוסים במצב אחיד · אם אתם אוהבים סמנו 💚 · אם אתם לא אוהבים סמנו ❤️ ·", tickSpeed:1, linkFrom:0, linkTo:null, linkPos:"bottom", linkEnd:false, linkEndTxt:"", spk:false, font:"assistant", sel:-1, allFx:"auto", step:1, pos:"bottom", size:"l", color:"white", box:"shadow", mode:"lines", end:"", dur:15,
   musicKind:"quiet", ownMusic:null, musicName:"", vol:.6, ownMusicBlob:null, ownMusicBid:null, takes:[], voiceIdx:-1, voiceAt:.3, sounds:[], texts:[], rsel:null};
 let actx=null;
 function AC(){ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)(); return actx; }
@@ -3967,7 +3967,7 @@ async function projList(){
     const d=new Date(p.updated), meta=document.createElement("span"); meta.className="note";
     meta.textContent=`${p.count||0} פריטים · ${p.len||0} שניות · עודכן ${d.getDate()}/${d.getMonth()+1} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
     const row=document.createElement("div"); row.className="row";
-    const op=document.createElement("button"); op.type="button"; op.className="btn btn-gold btn-small"; op.textContent=p.id===PJ.cur?"פתוח עכשיו":"פתיחה"; op.disabled=p.id===PJ.cur; op.onclick=()=>projOpen(p.id);
+    const op=document.createElement("button"); op.type="button"; op.className="btn btn-gold btn-small"; op.textContent=p.id===PJ.cur?"▶ המשך עריכה":"פתיחה"; op.onclick=()=>{ if (p.id===PJ.cur&&V.imgs.length){ $("pjPanel").hidden=true; appGo("video"); vBuild(); } else projOpen(p.id); };
     const del=document.createElement("button"); del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent="מחיקה";
     del.onclick=()=>{ if (del.dataset.sure){ projDelete(p.id); } else { del.dataset.sure=1; del.textContent="בטוח? לחצי שוב"; setTimeout(()=>{ delete del.dataset.sure; del.textContent="מחיקה"; },3000); } };
     row.append(op,del); info.append(nm,meta,row); card.append(img,info); box.appendChild(card); });
