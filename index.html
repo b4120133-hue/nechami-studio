@@ -254,7 +254,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 84</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 85</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3553,6 +3553,18 @@ const tkEnded=tk=>!!tk.endDate&&ymd(new Date())>tk.endDate;
 const TK_BASE={start:1,startDate:null,days:[1,1,1,1,1,1,0],time:"08:00",theme:"parch",font:"frank",nikud:true,nums:true,shem:"short",title:"תהילים",footer:"הקהילה של נחמי",offset:0,maxSize:58,top:300,bottom:230,bg:null,color:null,secs:9,lines:"",vtitle:""};
 let TASKS=[]; try{ TASKS=JSON.parse(localStorage.getItem("dailyTasks")||"[]"); }catch(e){ TASKS=[]; }
 try{ const old=localStorage.getItem("dailyTeh"); if (old && !TASKS.length){ TASKS.push(Object.assign({},TK_BASE,JSON.parse(old),{id:"t"+Date.now(),kind:"chapter",name:"תהילים יומי"})); localStorage.removeItem("dailyTeh"); } }catch(e){}
+/* ----- send a task to another phone (Nechami's) as a link ----- */
+function tkTransfer(tk,out){ const c={}; Object.keys(tk).forEach(k=>{ if (!/^_|^sent$|^done/.test(k)) c[k]=tk[k]; });
+  const enc=btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const url=location.origin+location.pathname+"#add="+enc, txt="📲 משימה חדשה לאפליקציה: "+(tk.name||"")+"\nלוחצים על הקישור והיא נכנסת לאפליקציה:";
+  if (navigator.share){ navigator.share({title:"משימה לאפליקציה",text:txt,url}).catch(()=>{}); }
+  else { const a=document.createElement("a"); a.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+url); a.target="_blank"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); }
+  out.textContent="שולחים את הקישור לנחמי (למשל בוואטסאפ). כשהיא לוחצת עליו – המשימה נכנסת אצלה לאפליקציה, עם אותם סרטונים ואותה בקשה. אין צורך לשלוח שוב בקשה ל-Claude."; }
+function tkImport(){ const h=location.hash; if (!h.startsWith("#add=")) return null;
+  try{ let b=h.slice(5).replace(/-/g,"+").replace(/_/g,"/"); while (b.length%4) b+="="; const t=JSON.parse(decodeURIComponent(escape(atob(b))));
+    if (!t||!t.id||!t.kind) return null; const i=TASKS.findIndex(x=>x.id===t.id); if (i>=0) TASKS[i]=Object.assign(TASKS[i],t); else TASKS.push(t); tkSave();
+    try{ history.replaceState(null,"",location.pathname+(isNm(t)?"#nechamit":"#daily")); }catch(e){}
+    setTimeout(()=>{ try{ backToast("✓ נוספה משימה: "+(t.name||"")); }catch(e){} },800); return isNm(t)?"nm":"daily"; }catch(e){ return null; } }
 function tkSave(){ try{ localStorage.setItem("dailyTasks",JSON.stringify(TASKS)); return true; }catch(e){ return false; } }
 let DT=Object.assign({},TK_BASE);
 const TEH_THEMES={parch:{n:"קלף עתיק",bg:["#f6ecd2","#e9d6a8"],ink:"#3a2410",acc:"#9a6a1c",frame:"#b8862b"},plum:{n:"סגול וזהב",bg:["#2a0f45","#140726"],ink:"#fff6e0",acc:"#e8c468",frame:"#e8c468"},
@@ -3692,7 +3704,7 @@ function tkCard(tk){ const card=document.createElement("section"); card.classNam
       mk("✨ עיצוב מיוחד עם Claude","btn btn-ghost btn-small",()=>{ appGo("gfx"); $("gText").value=(tk.vtitle||(tk.kind==="evening"?"ערב טוב":"בוקר טוב"))+"\n"+tkLine(tk); G.anim=true; G.secs=10; gfxFmtUI(); }));
     btns.append(row); }
   const foot=document.createElement("div"); foot.className="row";
-  foot.append(mk("⏰ תזכורת בטלפון","btn btn-ghost btn-small",()=>tkCalendar(tk,out)),mk("⚙ עריכה","btn btn-ghost btn-small",()=>tkWizOpen(tk)),mk("🗑","btn btn-ghost btn-small",()=>{ if (card.dataset.del!=="1"){ card.dataset.del="1"; out.textContent="ללחוץ שוב על 🗑 כדי למחוק את המשימה."; return; } TASKS=TASKS.filter(x=>x!==tk); tkSave(); dailyOpen(); }));
+  foot.append(mk("⏰ תזכורת בטלפון","btn btn-ghost btn-small",()=>tkCalendar(tk,out)),mk("⚙ עריכה","btn btn-ghost btn-small",()=>tkWizOpen(tk)),mk("📲 לטלפון אחר","btn btn-ghost btn-small",()=>tkTransfer(tk,out)),mk("🗑","btn btn-ghost btn-small",()=>{ if (card.dataset.del!=="1"){ card.dataset.del="1"; out.textContent="ללחוץ שוב על 🗑 כדי למחוק את המשימה."; return; } TASKS=TASKS.filter(x=>x!==tk); tkSave(); dailyOpen(); }));
   card.append(head,info,body,btns,foot,out); return card; }
 function dailyOpen(){ const box=$("tkList"); box.innerHTML=""; $("tkWiz").hidden=true; box.hidden=false; $("tkNew").hidden=false; cancelAnimationFrame(twRaf); const nm=TK_MODE==="nm", list=TASKS.filter(t=>isNm(t)===nm);
   $("tkNewTxt").textContent=nm?"סדרה חדשה של נחמית":"משימה חדשה";
@@ -4373,6 +4385,6 @@ $("woImgBtn").onclick=async()=>{ const out=$("woOut"); out.textContent="מכין
   if (!(await shareFiles(files,out))){ files.forEach((f,i)=>setTimeout(()=>plainDownload(f,f.name),i*400)); out.textContent="נשמר בתיקיית ההורדות ✓"; } }catch(e){ out.textContent="⚠️ "+e.message; } };
 $("woSavePdf").onclick=async()=>{ const out=$("woOut"); try{ const pdf=await woPdf(await woPages(woCur)); plainDownload(pdf,woFileBase(woCur)+".pdf"); out.textContent="ה-PDF נשמר בתיקיית ההורדות ✓"; }catch(e){ out.textContent="⚠️ "+e.message; } };
 
-appGo(location.hash==="#video"?"video":location.hash==="#daily"?"daily":location.hash==="#rem"?"rem":location.hash==="#nechamit"?"nm":location.hash==="#docs"?"docs":"home");
+const tkImp=tkImport(); if (tkImp) appGo(tkImp); else appGo(location.hash==="#video"?"video":location.hash==="#daily"?"daily":location.hash==="#rem"?"rem":location.hash==="#nechamit"?"nm":location.hash==="#docs"?"docs":"home");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script></body></html>
