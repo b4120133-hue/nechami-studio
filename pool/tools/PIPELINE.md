@@ -137,6 +137,9 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 - Make ONE clean page background in the style of the sample: 1080×1920, same colors/frame/ornaments/feel, with a large empty, calm area for text and NO letters at all
   (ChatGPT image, then check it has no text; regenerate if it does). Save as `pool/<id>/style.jpg` (JPEG ~85%). The app writes the real chapter on it each day.
 - Nothing else is needed for this kind (the text comes from Sefaria inside the app).
+- If the sample is a whole Tehillim page with ONE VERSE PER ROW and a numbered badge per verse (gold frame, title "תהילים • פרק …", logo at the bottom), the app already draws exactly that:
+  write `pool/<id>/layout.json` = `{"theme":"rows"}` and do NOT make a style.jpg. Other app themes: parch, plum (see TEH_THEMES in index.html).
+- Already done: t1796386833368 → rows (owner's sample, 4 Dec 2026).
 
 ## 5. Report
 End with a short Hebrew summary: how many videos were added per request and how many days ahead each request is now covered.
