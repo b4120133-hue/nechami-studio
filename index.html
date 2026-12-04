@@ -190,7 +190,9 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 .toolbar .stp{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:13px;min-height:58px}
 .toolbar .stp b{font-size:22px;background:none!important;width:auto!important;height:auto!important;box-shadow:none!important}
 #videoView:not([hidden]) ~ * {}
+.wrap{padding-bottom:80px}
 body.hasToolbar .wrap{padding-bottom:96px}
+body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 #vGrid[hidden]{display:none!important}
 .trList{display:flex;flex-direction:column;gap:8px}
 .trItem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;border:1px solid rgba(232,196,104,.25);background:rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;text-align:right}
@@ -212,6 +214,9 @@ body.hasToolbar .wrap{padding-bottom:96px}
 .rmRow.done{opacity:.5}.rmRow.done b{text-decoration:line-through}
 .rmCk{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid #e8c468;background:none;color:#e8c468;font-size:18px;cursor:pointer}
 .rmMid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rmMid small{color:var(--muted)}
+#chgFab{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9000;background:#3b1258;color:#fff6e0;border:2px solid #e8c468;border-radius:24px;padding:9px 14px;font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+#chgSheet textarea{min-height:110px}
+#chgSheet{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;max-height:85vh;overflow:auto}
 .rmPop{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9998;background:#2a1240;border:2px solid #e8c468;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
 .rdSet{display:flex;flex-direction:column;gap:10px}.rdSet>b{font-size:19px;color:var(--gold-hi)}
 .rdItem{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(232,196,104,.35);border-radius:16px;padding:10px;cursor:pointer;font:inherit;color:inherit;text-align:right;width:100%}
@@ -254,7 +259,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 93</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 94</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -317,6 +322,16 @@ body.hasToolbar .wrap{padding-bottom:96px}
       <label class="note" for="rgVol">עוצמה</label><input type="range" id="rgVol" min="10" max="100" step="5">
       <p class="note" style="margin:0">לכל תזכורת בוחרים ניגון כשיוצרים אותה. הוא מתנגן כשמגיע הזמן והאפליקציה פתוחה או ממוזערת, עד שלוחצים ״✓ בוצע״ או ״להזכיר שוב״ (לכל היותר דקה).</p>
     </section>
+  </div>
+  <button id="chgFab" type="button" aria-label="לבקש שינוי מ-Claude">💬 לבקש שינוי</button>
+  <div id="chgSheet" class="rmPop" role="dialog" aria-label="בקשת שינוי" hidden>
+    <span>💬 מה לשנות? <small id="chgWhere"></small></span>
+    <p class="note" style="margin:0">כותבים או אומרים במילים שלך. למשל: ״זה לא הסגנון שלי – אני רוצה רקע בצבע תכלת ואותיות גדולות״.</p>
+    <textarea id="chgText" placeholder="מה לא מתאים ומה כן רוצים…"></textarea>
+    <div class="row"><button class="btn btn-ghost btn-small" id="chgMic" type="button">🎤 להגיד בקול</button><label class="btn btn-ghost btn-small" for="chgFile" style="cursor:pointer">📎 להוסיף דוגמה (תמונה / סרטון)</label><input type="file" id="chgFile" accept="image/*,video/*" hidden></div>
+    <div id="chgPrev" class="row" hidden><img id="chgImg" alt="" style="max-width:90px;max-height:120px;border-radius:8px"><label class="check"><input type="checkbox" id="chgExact" checked> בדיוק לפי הדוגמה הזאת</label><button class="btn btn-ghost btn-small" id="chgDel" type="button">✕</button></div>
+    <div class="row"><button class="btn btn-gold" id="chgSend" type="button">📧 לשלוח ל-Claude</button><button class="btn btn-ghost btn-small" id="chgClose" type="button">סגירה</button></div>
+    <p class="note" id="chgOut" style="margin:0"></p>
   </div>
   <div id="rdPop" class="rmPop" role="alertdialog" aria-label="הודעה חדשה" hidden>
     <span>📬 יש לך הודעה!</span><b id="rdPopTxt"></b>
@@ -3363,6 +3378,7 @@ $("goHome").onclick=async()=>{ if (PJ.cur && V.imgs.length){ clearTimeout(PJ.tim
 function goBack(){ const vis=id=>$(id)&&!$(id).hidden;
   if (vis("rmPop")) return;
   if (vis("rdPop")){ $("rdPopLater").click(); return; }
+  if (vis("chgSheet")){ $("chgSheet").hidden=true; return; }
   if (vis("addMenu")){ $("addMenu").hidden=true; return; }
   if (vis("tkWiz")){ $("twCancel").click(); return; }
   if (vis("videoView")||vis("adsView")){ (async()=>{ await $("goHome").onclick(); $("homeTop").hidden=true; $("homeMain").hidden=false; })(); return; }
@@ -3745,7 +3761,7 @@ function tkCard(tk){ const card=document.createElement("section"); card.classNam
       mk("✨ עיצוב מיוחד עם Claude","btn btn-ghost btn-small",()=>{ appGo("gfx"); $("gText").value=(tk.vtitle||(tk.kind==="evening"?"ערב טוב":"בוקר טוב"))+"\n"+tkLine(tk); G.anim=true; G.secs=10; gfxFmtUI(); }));
     btns.append(row); }
   const foot=document.createElement("div"); foot.className="row";
-  foot.append(mk("⏰ תזכורת בטלפון","btn btn-ghost btn-small",()=>tkCalendar(tk,out)),mk("⚙ עריכה","btn btn-ghost btn-small",()=>tkWizOpen(tk)),mk("📲 לטלפון אחר","btn btn-ghost btn-small",()=>tkTransfer(tk,out)),mk("🗑","btn btn-ghost btn-small",()=>{ if (card.dataset.del!=="1"){ card.dataset.del="1"; out.textContent="ללחוץ שוב על 🗑 כדי למחוק את המשימה."; return; } TASKS=TASKS.filter(x=>x!==tk); tkSave(); dailyOpen(); }));
+  foot.append(mk("⏰ תזכורת בטלפון","btn btn-ghost btn-small",()=>tkCalendar(tk,out)),mk("⚙ עריכה","btn btn-ghost btn-small",()=>tkWizOpen(tk)),mk("📲 לטלפון אחר","btn btn-ghost btn-small",()=>tkTransfer(tk,out)),mk("💬 לבקש שינוי","btn btn-ghost btn-small",()=>chgOpen({where:"task",id:tk.id,name:tk.name,kind:tk.kind})),mk("🗑","btn btn-ghost btn-small",()=>{ if (card.dataset.del!=="1"){ card.dataset.del="1"; out.textContent="ללחוץ שוב על 🗑 כדי למחוק את המשימה."; return; } TASKS=TASKS.filter(x=>x!==tk); tkSave(); dailyOpen(); }));
   card.append(head,info,body,btns,foot,out); return card; }
 function dailyOpen(){ const box=$("tkList"); box.innerHTML=""; $("tkWiz").hidden=true; box.hidden=false; $("tkNew").hidden=false; cancelAnimationFrame(twRaf); const nm=TK_MODE==="nm", list=TASKS.filter(t=>isNm(t)===nm);
   $("tkNewTxt").textContent=nm?"סדרה חדשה של נחמית":"משימה חדשה";
@@ -3904,6 +3920,21 @@ $("twSave").onclick=()=>{ cancelAnimationFrame(twRaf); const t=tkEdit, isNew=t._
 $("tkNew").onclick=()=>tkWizOpen(null);
 $("hDue").onclick=()=>appGo($("hDue").dataset.go||"daily");
 homeBadge(); setInterval(homeBadge,60000);
+/* ----- "ask Claude to change something" – from anywhere in the app ----- */
+let CHG={};
+function chgHere(){ const v=id=>$(id)&&!$(id).hidden; return v("readyView")?["ready","סרטונים מוכנים"]:v("nmView")?["nm","נחמית"]:v("dailyView")?["daily","תוכן יומי"]:v("remView")?["reminders","תזכורות"]:v("docView")?["docs","הפקת מסמכים"]:v("videoView")?["editor","עריכת סרטון"]:v("gfxView")?["graphics","גרפיקה"]:["app","האפליקציה"]; }
+function chgOpen(ctx){ const [w,lbl]=chgHere(); CHG=ctx||{where:w}; $("chgWhere").textContent="· "+(CHG.name?CHG.name:lbl); $("chgText").value=""; $("chgOut").textContent=""; CHG.file=null; $("chgPrev").hidden=true; $("chgFile").value=""; $("chgSend").disabled=false; $("chgSend").textContent="📧 לשלוח ל-Claude"; $("chgSheet").hidden=false; setTimeout(()=>$("chgText").focus(),50); }
+$("chgFab").onclick=()=>chgOpen(null);
+$("chgFile").onchange=async()=>{ const f=$("chgFile").files[0]; if (!f) return; CHG.file=f; $("chgPrev").hidden=false; $("chgOut").textContent="";
+  try{ if (/^video/.test(f.type)){ const c=await sampleCode(f); $("chgImg").src=c?"data:image/jpeg;base64,"+c:""; } else $("chgImg").src=URL.createObjectURL(f); }catch(e){} };
+$("chgDel").onclick=()=>{ CHG.file=null; $("chgPrev").hidden=true; $("chgFile").value=""; }; $("chgClose").onclick=()=>{ $("chgSheet").hidden=true; };
+$("chgMic").onclick=()=>{ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if (!SR){ $("chgOut").textContent="אפשר להשתמש במיקרופון של המקלדת."; return; } const r=new SR(); r.lang="he-IL"; $("chgMic").textContent="🎙️ מקשיב…"; r.onresult=e=>{ const t=$("chgText"); t.value=(t.value.trim()?t.value.trim()+" ":"")+e.results[0][0].transcript; }; r.onend=r.onerror=()=>{ $("chgMic").textContent="🎤 להגיד בקול"; }; try{ r.start(); }catch(e){} };
+$("chgSend").onclick=()=>{ const txt=$("chgText").value.trim(); if (!txt){ $("chgOut").textContent="כותבים או אומרים מה לשנות."; return; } if ($("chgSend").disabled) return;
+  $("chgSend").disabled=true; const [w,lbl]=chgHere(), req={where:CHG.where||w,id:CHG.id||null,name:CHG.name||lbl,kind:CHG.kind||null,text:txt,sample:!!CHG.file,exact:!!(CHG.file&&$("chgExact").checked),at:new Date().toISOString()};
+  const subj="בקשת שינוי ל-Claude: "+(CHG.name||lbl)+(CHG.id?" ["+CHG.id+"]":""), body=`בקשת שינוי מנחמי – ${CHG.name||lbl}:\n\n${txt}${req.sample?(req.exact?"\n📎 מצורפת דוגמה – בדיוק לפי הדוגמה":"\n📎 מצורפת דוגמה לסגנון"):""}\n\nNECHAMIT-CHANGE:${JSON.stringify(req)}`;
+  const go=extra=>{ const a=document.createElement("a"); a.href="mailto:"+NM_MAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body+(extra||"")); a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); };
+  if (CHG.file) sampleCode(CHG.file).then(c=>go(c?"\n\n(קוד התמונה לדוגמה – לא צריך לגעת)\nNECHAMIT-SAMPLE:"+c+":END":"")).catch(()=>go()); else go();
+  $("chgSend").textContent="✓ נשלח – אין צורך ללחוץ שוב"; $("chgOut").textContent="נפתח מייל מוכן – לוחצים שם ״שליחה״. "+poolWhenTxt().replace("והסרטונים הראשונים יופיעו כאן","והתיקון יופיע כאן"); };
 /* ----- all ready videos (every series in this phone + every request Claude knows about) ----- */
 const RD_DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 function rdDate(s){ const [y,m,d]=s.split("-").map(Number); const t=new Date(y,m-1,d); return `יום ${RD_DAYS[t.getDay()]} ${d}.${m}`; }
