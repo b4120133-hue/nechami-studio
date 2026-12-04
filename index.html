@@ -254,7 +254,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 91</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 92</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3687,9 +3687,9 @@ function tkCard(tk){ const card=document.createElement("section"); card.classNam
   else if (tk.kind==="chapter"){ DT=tk; const shab=withShabbat(tk,today); let info0=dtChapterFor(today);
     if (today.getDay()===6&&tk.days[6]) info0={skip:true,ch:(dtChapterFor(today)||{}).ch||1,shab:true};
     const info1=shab?dtChapterFor(new Date(today.getTime()+864e5)):null;
-    if (!info0){ info.textContent="הסדרה מתחילה בתאריך שנבחר."; }
-    else if (info0.shab) info.textContent="הפרק של שבת נשלח כבר ביום שישי. שבת שלום!";
-    else { info.innerHTML=info0.skip&&!info1?`היום לא מעלים (${HEB_DAYS[today.getDay()]}). הבא בתור: <b>פרק ${gem(info0.ch)}</b>`:(info0.skip?"":`היום: <b>פרק ${gem(info0.ch)}</b> (${info0.ch} מתוך 150)`)+(info1?` <b>+ לשבת: פרק ${gem(info1.ch)}</b>`:"");
+    let pre=false; if (!info0){ pre=true; info0={skip:false,ch:(((tk.start||1)-1+(tk.offset||0))%150+150)%150+1}; }
+    if (info0.shab) info.textContent="הפרק של שבת נשלח כבר ביום שישי. שבת שלום!";
+    else { info.innerHTML=info0.skip&&!info1?`היום לא מעלים (${HEB_DAYS[today.getDay()]}). הבא בתור: <b>פרק ${gem(info0.ch)}</b>`:(info0.skip?"":pre?`הסדרה עוד לא התחילה${tk.startDate?" (מתחילה ב-"+tk.startDate.split("-").reverse().join(".")+")":""}. כך ייראה הפרק הראשון: <b>פרק ${gem(info0.ch)}</b>`:`היום: <b>פרק ${gem(info0.ch)}</b> (${info0.ch} מתוך 150)`)+(info1?` <b>+ לשבת: פרק ${gem(info1.ch)}</b>`:"");
       body.className="dtPages"; out.textContent="מכין את הדפים…";
       (async()=>{ try{ DT=tk; try{ const su="pool/"+tk.id+"/style.jpg"; if (await imgOf(su)) tk.styleUrl=su; }catch(e){} R.pages=info0.skip?[]:await tehPages(info0.ch); if (info1){ R.pages=R.pages.concat(await tehPages(info1.ch)); } R.ch=info0.skip&&info1?info1.ch:info0.ch; body.innerHTML=""; R.pages.forEach(p=>{ p.className="dtPage"; body.appendChild(p); }); out.textContent=R.pages.length>1?`✓ מוכן. הפרק ארוך – ${R.pages.length} דפים.`:"✓ מוכן לשליחה."; }
         catch(e){ out.textContent=navigator.onLine===false?"⚠️ אין אינטרנט. בפעם הראשונה צריך אינטרנט כדי להוריד את הפרק.":"⚠️ לא הצלחתי להוריד את הפרק. נסו שוב."; } })(); }
@@ -3703,7 +3703,7 @@ function tkCard(tk){ const card=document.createElement("section"); card.classNam
       if (!smp){ st.textContent="אין דוגמה שמורה. לוחצים ⚙ עריכה ומוסיפים תמונה לדוגמה, ואז שומרים."; return; } poolSend(tk,smp); st.textContent="נפתח מייל מוכן (הכתובת והדוגמה כבר בפנים) – רק לוחצים ״שליחה״. "+poolWhenTxt(); });
     sendLock(tk,ml,"📧 לשלוח ל-Claude את הדוגמה לעיצוב"); btns.append(ml,st);
     (async()=>{ if (await imgOf("pool/"+tk.id+"/style.jpg").catch(()=>null)){ st.textContent="✓ הדף המעוצב לפי הדוגמה שלך מוכן ומשמש לכל הפרקים."; return; }
-      st.textContent=await poolGot(tk.id)?"✓ Claude קיבל את הדוגמה ומכין דף מעוצב. בינתיים הפרקים יוצאים בעיצוב הרגיל.":tk.mailed?"⚠️ הדוגמה עוד לא הגיעה ל-Claude. לוחצים ״📧 לשלוח ל-Claude את הדוגמה לעיצוב״ ושולחים.":"כדי לקבל דף בעיצוב שלך – מוסיפים דוגמה ב-⚙ עריכה ושולחים ל-Claude."; })(); }
+      st.textContent=await poolGot(tk.id)?"✓ Claude קיבל את הדוגמה ומכין דף מעוצב. בינתיים הפרקים יוצאים בעיצוב הרגיל.":tk.mailed?(poolWaiting(tk)?"✓ הדוגמה נשלחה. "+poolWhenTxt(tk.mailed):"⚠️ הדוגמה עוד לא הגיעה ל-Claude. כנראה במייל לא נלחץ ״שליחה״ – לוחצים ״📧 לשלוח שוב״."):"כדי לקבל דף בעיצוב שלך – מוסיפים דוגמה ב-⚙ עריכה ושולחים ל-Claude."; })(); }
   else { const cv=document.createElement("canvas"); cv.width=1080; cv.height=1920; cv.style.cssText="width:100%;max-width:240px;align-self:center;border-radius:14px;display:block;margin:0 auto";
     info.textContent=(c&&!c.today)?`היום לא מעלים (${HEB_DAYS[today.getDay()]}).`:"היום: "+tkLine(tk); body.appendChild(cv); setTimeout(()=>tkPlay(tk,cv),50);
     const sh=mk("📤 שליחה לוואטסאפ","btn btn-wa",async()=>{ if (R.vid&&R.vidDay===ymd(new Date())){ if (await shareFiles([new File([R.vid],stampName(/mp4/.test(R.vid.type)?"mp4":"webm"),{type:R.vid.type.split(";")[0]})],out)){ tk.sent=ymd(new Date()); tkSave(); homeBadge(); } return; }
@@ -3746,8 +3746,11 @@ function poolWhenTxt(from){ const t=poolNextRun(from); if (!t) return ""; const 
 function reqSig(tk){ const b=nmBody(tk,false).split("NECHAMIT-REQUEST:")[1]||""; let h=0; for (let i=0;i<b.length;i++) h=(h*31+b.charCodeAt(i))|0; return String(h); }
 function poolSent(tk){ return !!tk.sentSig&&tk.sentSig===reqSig(tk)&&!tk._resend; }
 /* lock a "send to Claude" button after one press; it reopens only if the request changed, or Claude still has nothing after the next run */
+function poolWaiting(tk){ const nx=poolNextRun(tk.mailed); return !!nx&&Date.now()<nx.getTime()+90*60e3; }
 function sendLock(tk,btn,label){ const lock=()=>{ btn.disabled=true; btn.style.opacity=".75"; btn.textContent="✓ נשלח ל-Claude – אין צורך ללחוץ שוב"; };
-  if (poolSent(tk)){ lock(); (async()=>{ if (await poolGot(tk.id)) return; const nx=poolNextRun(tk.mailed); if (nx&&Date.now()>nx.getTime()+90*60e3){ btn.disabled=false; btn.style.opacity=""; btn.textContent="⚠️ לא הגיע ל-Claude – לשלוח שוב"; btn.dataset.resend="1"; } })(); }
+  if (poolSent(tk)){ lock(); (async()=>{ if (await poolGot(tk.id)) return;
+    if (Date.now()-(tk.mailed||0)>10*60e3){ const re=document.createElement("button"); re.type="button"; re.className="btn btn-ghost btn-small"; re.style.cssText="font-size:13px;opacity:.85"; re.textContent="המייל לא נשלח? לפתוח אותו שוב";
+      re.onclick=()=>{ re.remove(); btn.disabled=false; btn.dataset.resend="1"; btn.onclick(); }; btn.after(re); } const nx=poolNextRun(tk.mailed); if (nx&&Date.now()>nx.getTime()+90*60e3){ btn.disabled=false; btn.style.opacity=""; btn.textContent="⚠️ לא הגיע ל-Claude – לשלוח שוב"; btn.dataset.resend="1"; } })(); }
   else btn.textContent=label;
   const fn=btn.onclick; btn.onclick=async(e)=>{ if (btn.disabled) return; btn.disabled=true; if (btn.dataset.resend) tk._resend=true; try{ fn&&await fn(e); }finally{ btn.disabled=false; } delete tk._resend; delete btn.dataset.resend; if (poolSent(tk)) lock(); }; }
 function poolSend(tk,sample){ if (poolSent(tk)) return false; tk.sentSig=reqSig(tk); tk.mailed=Date.now(); tkSave(); const subj=(tk.kind==="chapter"?"בקשה לעיצוב תהילים: ":isNm(tk)?"בקשה לנחמית: ":"בקשה לתוכן יומי: ")+tk.name+" ["+tk.id+"]", body=nmBody(tk,!!sample);
@@ -3790,7 +3793,7 @@ function nmCardBody(tk,info,body,btns,out,mk){ if (tkEnded(tk)){ info.innerHTML=
   const ml=mk("📧 לשלוח את הבקשה ל-Claude","btn btn-ghost btn-small",()=>{ nmMail(tk); out.textContent="נפתח מייל – לוחצים ״שליחה״. "+poolWhenTxt(); });
   sendLock(tk,ml,"📧 לשלוח את הבקשה ל-Claude"); const row=document.createElement("div"); row.className="row"; row.append(sv,cp,ml); btns.append(sh,row); sh.hidden=true; sv.hidden=true;
   (async()=>{ let j; try{ j=await nmIndex(tk); }catch(e){ const got=await poolGot(tk.id); if (got){ out.textContent="✓ Claude קיבל את הבקשה ומכין את הסרטונים. הם יופיעו כאן ברגע שיהיו מוכנים"+(tk.approve&&tk.approve!=="none"?" – קודם לאישור שלך.":"."); return; }
-      out.textContent=tk.mailed?"⚠️ הבקשה עוד לא הגיעה ל-Claude. אם במייל לא לחצת ״שליחה״ – לוחצים כאן על ״📧 לשלוח את הבקשה ל-Claude״ ושולחים. "+(poolNextRun(tk.mailed)>new Date()?poolWhenTxt(tk.mailed):""):"⏳ הבקשה עוד לא נשלחה ל-Claude. לוחצים ״📧 לשלוח את הבקשה ל-Claude״."; return;
+      out.textContent=tk.mailed?(poolWaiting(tk)?"✓ הבקשה נשלחה. "+poolWhenTxt(tk.mailed):"⚠️ הבקשה עוד לא הגיעה ל-Claude. כנראה במייל לא נלחץ ״שליחה״ – לוחצים ״📧 לשלוח שוב״."):"⏳ הבקשה עוד לא נשלחה ל-Claude. לוחצים ״📧 לשלוח את הבקשה ל-Claude״."; return;
       out.textContent=tk.mailed?"⏳ הבקשה נשלחה. "+(poolNextRun(tk.mailed)>new Date()?poolWhenTxt(tk.mailed):"Claude כבר מכין את הסרטונים – הם יופיעו כאן ברגע שיהיו מוכנים."):"⏳ הבקשה עוד לא נשלחה ל-Claude. לוחצים ״📧 לשלוח את הבקשה ל-Claude״."; return; }
     const pend=(j.items||[]).filter(i=>i.date>=today&&rvPending(tk.id,i)); if (pend.length){ const rb=mk(`👀 ${pend.length} סרטונים מחכים לאישור שלך – לצפייה ואישור`,"btn btn-gold",()=>appGo("ready")); btns.prepend(rb); }
     const items=(j.items||[]).filter(i=>i.date>=today), its=(j.items||[]).filter(i=>i.date===today||(shab&&i.date===tmr)).sort((a,b)=>a.date.localeCompare(b.date)), it=its[0]; ml.hidden=items.length>3;
