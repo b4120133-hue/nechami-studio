@@ -213,11 +213,6 @@ body.hasToolbar .wrap{padding-bottom:96px}
 .rmCk{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid #e8c468;background:none;color:#e8c468;font-size:18px;cursor:pointer}
 .rmMid{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.rmMid small{color:var(--muted)}
 .rmPop{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9998;background:#2a1240;border:2px solid #e8c468;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-.rdSet{display:flex;flex-direction:column;gap:10px}.rdSet>b{font-size:19px;color:var(--gold-hi)}
-.rdItem{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(232,196,104,.35);border-radius:16px;padding:10px;cursor:pointer;font:inherit;color:inherit;text-align:right;width:100%}
-.rdItem img{width:64px;height:114px;object-fit:cover;border-radius:10px;flex:none;background:#000}.rdItem small{color:var(--muted)}
-.rdItem.today{border:2px solid #e8c468;background:rgba(232,196,104,.16)}
-.rdOpen{display:flex;flex-direction:column;gap:8px;align-items:center}
 .rmPop span{color:var(--gold-hi);font-weight:800}.rmPop b{font-size:20px}
 .woRow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;background:rgba(255,255,255,.05);border:1px solid rgba(214,178,94,.25);border-radius:14px;padding:12px 14px;color:inherit;font:inherit;margin:6px 0;cursor:pointer}
 .woRow b{font-size:18px}.woLetter{color:var(--gold-hi);font-weight:800;font-size:15px;margin:12px 4px 2px;border-bottom:1px solid rgba(214,178,94,.3)}
@@ -266,7 +261,6 @@ body.hasToolbar .wrap{padding-bottom:96px}
       <button class="bigBtn alt" id="hDaily" type="button"><span>📅</span>תוכן יומי אוטומטי</button>
       <button class="bigBtn alt" id="hRem" type="button"><span>⏰</span>תזכורות</button>
       <button class="bigBtn alt" id="hNm" type="button"><img src="nechamit.jpg" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top">נחמית</button>
-      <button class="bigBtn alt" id="hReady" type="button"><span>🎞️</span>סרטונים מוכנים</button>
       <button class="bigBtn alt" id="hDocs" type="button"><span>📄</span>הפקת מסמכים</button>
     </div>
     <div id="homeMain" class="homeCol" hidden>
@@ -318,10 +312,6 @@ body.hasToolbar .wrap{padding-bottom:96px}
       <p class="note" style="margin:0">לכל תזכורת בוחרים ניגון כשיוצרים אותה. הוא מתנגן כשמגיע הזמן והאפליקציה פתוחה או ממוזערת, עד שלוחצים ״✓ בוצע״ או ״להזכיר שוב״ (לכל היותר דקה).</p>
     </section>
   </div>
-  <div id="rdPop" class="rmPop" role="alertdialog" aria-label="הודעה חדשה" hidden>
-    <span>📬 יש לך הודעה!</span><b id="rdPopTxt"></b>
-    <div class="row"><button class="btn btn-gold btn-small" id="rdPopGo" type="button">▶️ לצפייה ושליחה</button><button class="btn btn-ghost btn-small" id="rdPopLater" type="button">אחר כך</button></div>
-  </div>
   <div id="rmPop" class="rmPop" role="alertdialog" aria-label="תזכורת" hidden>
     <span>⏰ תזכורת · <small id="rmPopRing"></small></span><b></b>
     <button class="btn btn-ghost btn-small" id="rmPopTap" type="button" hidden>🔔 לחצי לשמוע את הצלצול</button>
@@ -352,12 +342,6 @@ body.hasToolbar .wrap{padding-bottom:96px}
       <div id="woPrev"></div>
     </section>
   </div>
-  <div id="readyView" class="homeCol" hidden>
-    <p class="homeQ">🎞️ כל הסרטונים המוכנים</p>
-    <p class="note" style="text-align:center;margin:0">כל מה ש-Claude כבר הכין, לפי תאריך. לוחצים על סרטון כדי לצפות, לשמור או לשלוח.</p>
-    <p class="note" id="rdOut" aria-live="polite" style="text-align:center"></p>
-    <div id="rdList" class="homeCol" style="padding:0"></div>
-  </div>
   <div id="nmView" class="homeCol" hidden>
     <p class="homeQ">👩 הסרטונים של נחמית</p>
     <p class="note" style="text-align:center;margin:0">כותבים מה רוצים שנחמית תעשה (בוקר, צהריים, ערב) – Claude מכין סרטונים לחודש קדימה, וכל יום הסרטון מחכה כאן מוכן לסטטוס.</p>
@@ -373,7 +357,10 @@ body.hasToolbar .wrap{padding-bottom:96px}
       <div class="chips" id="twKind"></div>
       <div class="row"><label class="note" for="twName">שם</label><input type="text" id="twName" style="flex:1"></div>
       <div class="row"><label class="note" for="twTime">באיזו שעה?</label><input type="time" id="twTime"></div>
-      <span class="note">באילו ימים?</span><div class="chips" id="twDays"></div>
+      <span class="note">🔁 כל כמה זמן?</span><div class="chips" id="twMode"></div>
+      <div id="twDaysBox"><span class="note">באילו ימים?</span><div class="chips" id="twDays"></div></div>
+      <div id="twOnceBox" class="opt-group" hidden><div class="chips" id="twOnceQuick"></div><div class="row"><label class="note" for="twOnceDate">בתאריך</label><input type="date" id="twOnceDate"></div></div>
+      <div id="twRangeBox" class="opt-group" hidden><div class="row"><label class="note" for="twRangeFrom">מתאריך</label><input type="date" id="twRangeFrom"><label class="note" for="twRangeN">כמה ימים</label><input type="number" id="twRangeN" min="1" max="60" inputmode="numeric" style="width:70px"></div><p class="note" id="twRangeTxt" style="margin:0"></p></div>
       <div id="twBgBox" class="opt-group">
       <span class="label" style="margin:0">📷 דוגמה לסגנון (תמונה או סרטון)</span>
       <div class="row"><label class="btn btn-gold btn-small" for="twBg">העלאת דוגמה</label><input class="hidden-input" type="file" id="twBg" accept="image/*,video/*"><button class="btn btn-ghost btn-small" id="twBgRm" type="button" hidden>הסרה</button></div>
@@ -3332,10 +3319,9 @@ $("tabVid").onclick=()=>{ try{ history.replaceState(null,"","#video");}catch(e){
 window.addEventListener("hashchange",()=>{ showTab(location.hash==="#video"?"video":"ads"); });
 
 /* ================= HOME / NAVIGATION ================= */
-function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs"; $("readyView").hidden=where!=="ready";
+function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs";
   if (where==="nm"||where==="daily"){ TK_MODE=where; $(where==="nm"?"nmSlot":"dailyView").appendChild($("dailySlot")); }
   if (where==="nm"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="נחמית – סרטונים מוכנים כל יום"; dailyOpen(); return; }
-  if (where==="ready"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="כל הסרטונים שמוכנים לך"; readyOpen(); return; }
   if (where==="docs"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הזמנות עבודה ומסמכים – מוכנים לשליחה"; docOpen(); return; }
   if (where==="rem"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מקלידים או מדברים – והאפליקציה מזכירה"; remOpen(); return; }
   if (where==="daily"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="תהילים יומי וסרטון בוקר טוב"; dailyOpen(); return; }
@@ -3347,7 +3333,7 @@ function vEmptyUI(){ const empty=!V.imgs.length, vis=!$("videoView").hidden; $("
 $("hEdit").onclick=()=>{ $("homeTop").hidden=true; $("homeMain").hidden=false; };
 $("hBack0").onclick=()=>appGo("home");
 $("hDaily").onclick=()=>appGo("daily");
-$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hReady").onclick=()=>appGo("ready"); $("hDocs").onclick=()=>appGo("docs");
+$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hDocs").onclick=()=>appGo("docs");
 $("hNew").onclick=()=>{ $("homeMain").hidden=true; $("homeNew").hidden=false; };
 $("hOpen").onclick=()=>{ $("homeMain").hidden=true; $("homeList").hidden=false; $("hListSlot").appendChild($("pjList")); projList(); };
 $("hBack1").onclick=$("hBack2").onclick=()=>{ appGo("home"); $("homeTop").hidden=true; $("homeMain").hidden=false; };
@@ -3541,8 +3527,10 @@ const NM_MUSIC=[["quiet","🎻 שקטה"],["happy","🎈 שמחה"],["epic","�
 const NM_MAIL="b4120133"+"@"+"gmail.com";
 const isNm=tk=>/^nm_/.test(tk.kind); const isPool=tk=>/^(nm_|morning$|evening$|custom$)/.test(tk.kind); let TK_MODE="daily";
 /* Shabbat: what is asked for Shabbat comes on Friday, together with Friday's, at the same hour */
-const dayOn=(tk,d)=>{ const w=d.getDay(); return w===6?false:w===5?!!(tk.days[5]||tk.days[6]):!!tk.days[w]; };
-const withShabbat=(tk,d)=>d.getDay()===5&&!!tk.days[6];
+const inRange=(tk,d)=>{ const x=ymd(d); return (!tk.startDate||x>=tk.startDate)&&(!tk.endDate||x<=tk.endDate); };
+const dayOn=(tk,d)=>{ const w=d.getDay(), nx=new Date(d.getTime()+864e5); if (w===6) return false; if (w===5) return (!!tk.days[5]&&inRange(tk,d))||(!!tk.days[6]&&inRange(tk,nx)); return !!tk.days[w]&&inRange(tk,d); };
+const withShabbat=(tk,d)=>d.getDay()===5&&!!tk.days[6]&&inRange(tk,new Date(d.getTime()+864e5));
+const tkEnded=tk=>!!tk.endDate&&ymd(new Date())>tk.endDate;
 const TK_BASE={start:1,startDate:null,days:[1,1,1,1,1,1,0],time:"08:00",theme:"parch",font:"frank",nikud:true,nums:true,shem:"short",title:"תהילים",footer:"הקהילה של נחמי",offset:0,maxSize:58,top:300,bottom:230,bg:null,color:null,secs:9,lines:"",vtitle:""};
 let TASKS=[]; try{ TASKS=JSON.parse(localStorage.getItem("dailyTasks")||"[]"); }catch(e){ TASKS=[]; }
 try{ const old=localStorage.getItem("dailyTeh"); if (old && !TASKS.length){ TASKS.push(Object.assign({},TK_BASE,JSON.parse(old),{id:"t"+Date.now(),kind:"chapter",name:"תהילים יומי"})); localStorage.removeItem("dailyTeh"); } }catch(e){}
@@ -3553,7 +3541,7 @@ const TEH_THEMES={parch:{n:"קלף עתיק",bg:["#f6ecd2","#e9d6a8"],ink:"#3a24
   rose:{n:"ורוד עדין",bg:["#fff1f4","#ffd9e2"],ink:"#4a1f2b",acc:"#c2456b",frame:"#c2456b"},green:{n:"ירוק רענן",bg:["#eef7ec","#d3ebcd"],ink:"#1f3a1a",acc:"#3f7f34",frame:"#3f7f34"}};
 const TEH_FONTS={frank:["Frank Ruhl Libre","700","ספר"],david:["David Libre","700","דוד"],noto:["Noto Serif Hebrew","600","מסורתי"],heebo:["Heebo","500","מודרני"]};
 /* which day number in the series is "date" (counting only the chosen weekdays) */
-function tkCount(tk,date){ const s=new Date((tk.startDate||ymd(new Date()))+"T00:00:00"), d=new Date(ymd(date)+"T00:00:00"); if (d<s) return null;
+function tkCount(tk,date){ const s=new Date((tk.startDate||ymd(new Date()))+"T00:00:00"), d=new Date(ymd(date)+"T00:00:00"); if (d<s) return null; if (tk.endDate&&ymd(date)>tk.endDate) return null;
   let cnt=0; for (let x=new Date(s); x<=d; x.setDate(x.getDate()+1)) if (tk.days[x.getDay()]) cnt++; return {cnt,today:!!tk.days[d.getDay()]}; }
 function dtChapterFor(date){ const c=tkCount(DT,date); if (!c) return null; const k=c.today?c.cnt-1:c.cnt; return {skip:!c.today,ch:((DT.start-1+k+DT.offset)%150+150)%150+1}; }
 function tehClean(t){ t=String(t).replace(/<br\s*\/?>/gi," ").replace(/<[^>]+>/g,"").replace(/&nbsp;|&thinsp;|&#160;/g," ").replace(/&[a-z]+;/g," ");
@@ -3640,7 +3628,9 @@ async function tkVideo(tk,canvas,onProg){ const R=TKR[tk.id]||(TKR[tk.id]={}); i
 async function tkPlay(tk,canvas){ const R=TKR[tk.id]||(TKR[tk.id]={}); cancelAnimationFrame(R.raf); const ctx=canvas.getContext("2d"), line=tkLine(tk), bg=await imgOf(tk.bg), S=tk.secs||9, t0=performance.now();
   const f=()=>{ const t=(performance.now()-t0)/1000; vidFrame(ctx,Math.min(t,S),tk,line,bg); if (t<S) R.raf=requestAnimationFrame(f); }; f(); }
 /* ----- task cards ----- */
-const tkDaysTxt=tk=>{ const on=tk.days.map((v,i)=>v?i:-1).filter(i=>i>=0); if (on.length===7) return "כל יום (של שבת – ביום שישי)"; if (on.join()==="0,1,2,3,4,5") return "א׳–ו׳ (בלי שבת)"; return on.map(i=>HEB_DAYS[i]).join(" ")+(tk.days[6]?" (של שבת – ביום שישי)":""); };
+const dmy=x=>x?x.split("-").reverse().slice(0,2).join("."):"";
+const tkDaysTxt=tk=>{ if (tk.mode==="once") return "רק ב-"+HEB_DAYS[new Date(tk.startDate+"T12:00").getDay()]+" "+dmy(tk.startDate);
+  if (tk.mode==="range") return `רק ${dmy(tk.startDate)}–${dmy(tk.endDate)}`; const on=tk.days.map((v,i)=>v?i:-1).filter(i=>i>=0); if (on.length===7) return "כל יום (של שבת – ביום שישי)"; if (on.join()==="0,1,2,3,4,5") return "א׳–ו׳ (בלי שבת)"; return on.map(i=>HEB_DAYS[i]).join(" ")+(tk.days[6]?" (של שבת – ביום שישי)":""); };
 const tkDue=tk=>{ const n=new Date(); const [h,m]=(tk.time||"08:00").split(":").map(Number); return dayOn(tk,n) && (n.getHours()*60+n.getMinutes()>=h*60+m) && tk.sent!==ymd(n); };
 async function shareFiles(files,st){ if (!navigator.share||!navigator.canShare||!navigator.canShare({files})){ st.textContent="השליחה הישירה לא זמינה כאן. אפשר לשמור ולשלוח מהגלריה."; return false; }
   try{ await navigator.share({files}); st.textContent="נפתח וואטסאפ ✓"; return true; }catch(e){ st.textContent=e&&e.name==="AbortError"?"השליחה בוטלה.":"לא הצלחתי לפתוח את השליחה. נסו שוב."; return false; } }
@@ -3719,11 +3709,11 @@ function poolSend(tk,sample){ const subj=(tk.kind==="chapter"?"בקשה לעיצ
   const a=document.createElement("a"); a.href="mailto:"+NM_MAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body); a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000);
   tk.mailed=Date.now(); tkSave(); }
 function nmMail(tk){ poolSend(tk,tkSamples[tk.id]||null); }
-function nmBody(tk,withSample){ const req={id:tk.id,kind:tk.kind,name:tk.name,text:(tk.kind==="chapter"?"דף תהילים חדש ונקי בסגנון הדוגמה, בלי טקסט (האפליקציה כותבת את הפרק)":(tk.nmText||"").trim()),time:tk.time,days:tk.days,music:tk.nmMusic||"quiet",voice:!!tk.nmVoice,secs:tk.nmSecs||15,start:tk.startDate||ymd(new Date()),sample:!!withSample};
+function nmBody(tk,withSample){ const req={id:tk.id,kind:tk.kind,name:tk.name,text:(tk.kind==="chapter"?"דף תהילים חדש ונקי בסגנון הדוגמה, בלי טקסט (האפליקציה כותבת את הפרק)":(tk.nmText||"").trim()),time:tk.time,days:tk.days,music:tk.nmMusic||"quiet",voice:!!tk.nmVoice,secs:tk.nmSecs||15,start:tk.startDate||ymd(new Date()),end:tk.endDate||null,mode:tk.mode||"repeat",sample:!!withSample};
   return `בקשה מנחמי – ${TK_KINDS[tk.kind][1]}:\n\n${TK_KINDS[tk.kind][0]} ${tk.name}\n${req.text}\n\n⏰ ${tkDaysTxt(tk)} בשעה ${tk.time}\n🎵 מוזיקה: ${(NM_MUSIC.find(m=>m[0]===req.music)||[])[1]}\n🗣️ נחמית מדברת: ${req.voice?"כן":"לא"}\n⏱️ ${req.secs} שניות${withSample?"\n📎 מצורפת דוגמה לסגנון":""}\n\nNECHAMIT-REQUEST:${JSON.stringify(req)}`; }
 const NMP={}; async function nmIndex(tk){ if (NMP[tk.id]&&Date.now()-NMP[tk.id].t<5*60e3) return NMP[tk.id].j;
   const r=await fetch("pool/"+tk.id+"/index.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"}); if (!r.ok) throw new Error("none"); const j=await r.json(); NMP[tk.id]={t:Date.now(),j}; return j; }
-function nmCardBody(tk,info,body,btns,out,mk){ const now=new Date(), today=ymd(now), R=TKR[tk.id]||(TKR[tk.id]={}); const shab=withShabbat(tk,now), tmr=ymd(new Date(now.getTime()+864e5));
+function nmCardBody(tk,info,body,btns,out,mk){ if (tkEnded(tk)){ info.innerHTML=`<span class="note">${(tk.nmText||"").replace(/</g,"&lt;")}</span>`; out.textContent="✓ הסתיים ("+tkDaysTxt(tk)+"). אפשר למחוק עם 🗑 או לשנות תאריך ב-⚙ עריכה."; return; } const now=new Date(), today=ymd(now), R=TKR[tk.id]||(TKR[tk.id]={}); const shab=withShabbat(tk,now), tmr=ymd(new Date(now.getTime()+864e5));
   if (!tkSamples[tk.id]) tx("blobs","readonly",st=>st.get("__sample__"+tk.id)).then(b=>{ if (b) tkSamples[tk.id]=b; }).catch(()=>{});
   info.innerHTML=`<span class="note">${(tk.nmText||"").replace(/</g,"&lt;")}</span>`; out.textContent="בודק אם הסרטון של היום מוכן…";
   const mkV=()=>{ const v=document.createElement("video"); v.controls=true; v.playsInline=true; v.preload="metadata"; v.style.cssText="width:100%;max-width:260px;border-radius:14px;display:block;margin:0 auto"; v.hidden=true; body.appendChild(v); return v; };
@@ -3756,6 +3746,16 @@ function tkWizOpen(tk){ const isNew=!tk; tkEdit=tk?JSON.parse(JSON.stringify(tk)
 function tkWizUI(){ const t=tkEdit, ch=t.kind==="chapter";
   const kb=$("twKind"); kb.innerHTML=""; chipGroup(kb,Object.entries(TK_KINDS).filter(([k])=>/^nm_/.test(k)===(TK_MODE==="nm")).map(([k,v])=>[k,v[0]+" "+v[1]]),k=>t.kind===k,k=>{ const was=t.kind; t.kind=k; if (isPool(t)&&(t.nmText==null||t.nmText===NM_DEFAULT[was])) t.nmText=NM_DEFAULT[k]; if (!t.name||t.name===TK_KINDS[was][1]||t.name==="תהילים יומי") t.name=k==="chapter"?"תהילים יומי":TK_KINDS[k][1]; if (k==="evening"&&t.time==="08:00") t.time="20:00"; if (k!=="evening"&&t.time==="20:00") t.time="08:00"; tkWizUI(); });
   $("twName").value=t.name; $("twTime").value=t.time;
+  const md=t.mode||"repeat"; const mb=$("twMode"); mb.innerHTML="";
+  chipGroup(mb,[["repeat","🔁 חוזר כל שבוע"],["once","1️⃣ רק פעם אחת"],["range","📅 רק כמה ימים"]],k=>md===k,k=>{ t.mode=k; const td=ymd(new Date());
+    if (k==="repeat"){ t.endDate=null; if (!t.startDate||t.startDate<td) t.startDate=td; if (!t.days.some(Boolean)) t.days=[1,1,1,1,1,1,0]; }
+    else if (k==="once"){ t.startDate=t.endDate=(t.startDate&&t.startDate>=td?t.startDate:td); t.days=[1,1,1,1,1,1,1]; }
+    else { t.startDate=t.startDate&&t.startDate>=td?t.startDate:td; const e=new Date(t.startDate+"T12:00"); e.setDate(e.getDate()+2); t.endDate=ymd(e); t.days=[1,1,1,1,1,1,1]; } tkWizUI(); });
+  $("twDaysBox").hidden=md!=="repeat"; $("twOnceBox").hidden=md!=="once"; $("twRangeBox").hidden=md!=="range";
+  if (md==="once"){ $("twOnceDate").value=t.startDate; const q=$("twOnceQuick"); q.innerHTML=""; const opts=[]; const now=new Date();
+    for (let i=0;i<7;i++){ const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i); opts.push([ymd(d),i===0?"היום":i===1?"מחר":(d.getDay()===6?"שבת (נשלח בשישי)":HEB_DAYS[d.getDay()]==="ו׳"?"שישי הקרוב":"יום "+HEB_DAYS[d.getDay()])]); }
+    chipGroup(q,opts,k=>t.startDate===k,k=>{ t.startDate=t.endDate=k; tkWizUI(); }); }
+  if (md==="range"){ $("twRangeFrom").value=t.startDate; const n=Math.round((new Date(t.endDate+"T12:00")-new Date(t.startDate+"T12:00"))/864e5)+1; if (document.activeElement!==$("twRangeN")) $("twRangeN").value=n; $("twRangeTxt").textContent=`מ-${dmy(t.startDate)} עד ${dmy(t.endDate)} (${n} ימים), ואז נגמר לבד.`; }
   const dd=$("twDays"); dd.innerHTML=""; HEB_DAYS.forEach((d,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=d; b.setAttribute("aria-pressed",!!t.days[i]); b.onclick=()=>{ t.days[i]=t.days[i]?0:1; tkWizUI(); }; dd.appendChild(b); });
   $("twBgPic").hidden=!t.bg; if (t.bg) $("twBgPic").src=t.bg; $("twBgRm").hidden=!t.bg;
   const nm=isPool(t); $("twCh").hidden=!ch||nm; $("twVid").hidden=true; $("twNm").hidden=!nm; $("twPrev").hidden=nm; $("twPrevLbl").hidden=nm; $("twBgBox").hidden=isNm(t);
@@ -3783,6 +3783,9 @@ $("twBg").addEventListener("change",async e=>{ const f=e.target.files&&e.target.
   else im=await loadImage(f).catch(()=>null); if (!im) return;
   const c=document.createElement("canvas"); c.width=1080; c.height=1920; const s=Math.max(1080/im.width,1920/im.height); c.getContext("2d").drawImage(im,(1080-im.width*s)/2,(1920-im.height*s)/2,im.width*s,im.height*s);
   tkEdit.bg=c.toDataURL("image/jpeg",.8); tkWizUI(); });
+$("twOnceDate").addEventListener("change",()=>{ const v=$("twOnceDate").value; if (v){ tkEdit.startDate=tkEdit.endDate=v; tkWizUI(); } });
+const twRange=()=>{ const f=$("twRangeFrom").value||ymd(new Date()), n=Math.max(1,Math.min(60,+$("twRangeN").value||1)); const e=new Date(f+"T12:00"); e.setDate(e.getDate()+n-1); tkEdit.startDate=f; tkEdit.endDate=ymd(e); tkWizUI(); };
+$("twRangeFrom").addEventListener("change",twRange); $("twRangeN").addEventListener("input",twRange);
 $("twBgRm").onclick=()=>{ tkEdit.bg=null; tkEdit._sample=null; delete tkSamples[tkEdit.id]; tkWizUI(); };
 $("twCancel").onclick=()=>{ cancelAnimationFrame(twRaf); $("tkList").hidden=false; $("tkNew").hidden=false; dailyOpen(); };
 $("twSave").onclick=()=>{ cancelAnimationFrame(twRaf); const t=tkEdit, isNew=t._new; delete t._new; if (!t.days.some(Boolean)){ $("twOut").textContent="צריך לבחור לפחות יום אחד."; return; }
@@ -3797,51 +3800,6 @@ $("twSave").onclick=()=>{ cancelAnimationFrame(twRaf); const t=tkEdit, isNew=t._
 $("tkNew").onclick=()=>tkWizOpen(null);
 $("hDue").onclick=()=>appGo($("hDue").dataset.go||"daily");
 homeBadge(); setInterval(homeBadge,60000);
-/* ----- all ready videos (every series in this phone + every request Claude knows about) ----- */
-const RD_DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
-function rdDate(s){ const [y,m,d]=s.split("-").map(Number); const t=new Date(y,m-1,d); return `יום ${RD_DAYS[t.getDay()]} ${d}.${m}`; }
-async function rdSets(){ const sets=[], seen=new Set();
-  TASKS.filter(isPool).forEach(t=>{ seen.add(t.id); sets.push({id:t.id,name:t.name||"סדרה",tk:t}); });
-  try{ const r=await fetch("pool/requests.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"}); if (r.ok){ const j=await r.json(); (j.requests||[]).forEach(q=>{ if (q&&q.id&&!seen.has(q.id)){ seen.add(q.id); sets.push({id:q.id,name:String(q.name||"סדרה").replace(/\s+/g," ")}); } }); } }catch(e){}
-  return sets; }
-async function readyOpen(){ const box=$("rdList"), out=$("rdOut"); box.innerHTML=""; out.textContent="טוען את הסרטונים…";
-  const sets=await rdSets(), today=ymd(new Date()); let total=0;
-  for (const st of sets){ let j; try{ j=st.tk?await nmIndex(st.tk):await (await fetch("pool/"+st.id+"/index.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"})).json(); }catch(e){ continue; }
-    const items=(j.items||[]).filter(i=>i.date>=today).sort((a,b)=>a.date.localeCompare(b.date)); if (!items.length) continue; total+=items.length;
-    const sec=document.createElement("section"); sec.className="rdSet"; const h=document.createElement("b"); h.textContent=`${st.name} · ${items.length} סרטונים`; sec.appendChild(h);
-    items.forEach(it=>{ const b=document.createElement("button"); b.type="button"; b.className="rdItem"+(it.date===today?" today":"");
-      const im=document.createElement("img"); im.loading="lazy"; im.alt=""; if (it.poster) im.src="pool/"+st.id+"/"+it.poster;
-      const tx=document.createElement("div"); tx.innerHTML=`<b>${it.date===today?"היום – ":""}${rdDate(it.date)}</b><br>${String(it.title||"").replace(/</g,"&lt;")}<br><small>לחצי לצפייה</small>`;
-      b.append(im,tx); sec.appendChild(b);
-      b.onclick=()=>{ if (b.nextElementSibling&&b.nextElementSibling.classList.contains("rdOpen")){ b.nextElementSibling.remove(); return; }
-        const op=document.createElement("div"); op.className="rdOpen"; const v=document.createElement("video"); v.controls=true; v.playsInline=true; v.autoplay=true; v.src="pool/"+st.id+"/"+it.file; if (it.poster) v.poster="pool/"+st.id+"/"+it.poster; v.style.cssText="width:100%;max-width:300px;border-radius:14px";
-        const st2=document.createElement("p"); st2.className="note"; st2.style.margin="0"; const row=document.createElement("div"); row.className="row";
-        const getF=async()=>new File([await (await fetch(v.src)).blob()],"Nechami-Community_"+it.date+".mp4",{type:"video/mp4"});
-        const wa=document.createElement("button"); wa.type="button"; wa.className="btn btn-wa btn-small"; wa.textContent="📤 שליחה לוואטסאפ"; wa.onclick=async()=>{ st2.textContent="מכין…"; try{ await shareFiles([await getF()],st2); }catch(e){ st2.textContent="לא הצלחתי להוריד. בודקים אינטרנט."; } };
-        const sv=document.createElement("button"); sv.type="button"; sv.className="btn btn-ghost btn-small"; sv.textContent="💾 שמירה"; sv.onclick=async()=>{ try{ plainDownload(await getF(),"Nechami-Community_"+it.date+".mp4"); st2.textContent="נשמר בתיקיית ההורדות ✓"; }catch(e){ st2.textContent="לא הצלחתי להוריד."; } };
-        row.append(wa,sv); op.append(v,row); if (it.text){ const c=document.createElement("button"); c.type="button"; c.className="btn btn-ghost btn-small"; c.textContent="📋 העתקת הטקסט"; c.onclick=async()=>{ try{ await navigator.clipboard.writeText(it.text); st2.textContent="הטקסט הועתק ✓"; }catch(e){} }; row.append(c); }
-        op.append(st2); b.after(op); };
-    });
-    box.appendChild(sec); }
-  out.textContent=total?`מוכנים ${total} סרטונים.`:"עוד אין סרטונים מוכנים. Claude מכין אותם אחרי שהבקשה נשלחת."; }
-/* ----- pop-up when the app is open and today's video is waiting ----- */
-async function rdPopCheck(){ try{ const pop=$("rdPop"); if (!pop||!pop.hidden) return; const now=new Date(), today=ymd(now);
-  let seen=""; try{ seen=localStorage.getItem("rdPopSeen")||""; }catch(e){}
-  const ready=[];
-  for (const tk of TASKS.filter(tkDue)){ if (seen.split(",").includes(tk.id+"@"+today)) continue;
-    if (isPool(tk)){ try{ const j=await nmIndex(tk); if (!(j.items||[]).some(i=>i.date===today)) continue; }catch(e){ continue; } }
-    ready.push(tk); }
-  if (!ready.length) return;
-  $("rdPopTxt").textContent=(ready.length>1?"מוכנים לך היום: ":"מוכן לך היום: ")+ready.map(t=>t.name).join(", ");
-  pop.dataset.ids=ready.map(t=>t.id+"@"+today).join(","); pop.dataset.go=ready.every(isNm)?"nm":"daily"; pop.hidden=false;
-  try{ navigator.vibrate&&navigator.vibrate([250,100,250]); }catch(e){} try{ ringStart("bells",4); }catch(e){} }catch(e){} }
-function rdPopSeen(){ const pop=$("rdPop"); let seen=""; try{ seen=localStorage.getItem("rdPopSeen")||""; }catch(e){}
-  const today=ymd(new Date()); const keep=seen.split(",").filter(x=>x&&x.endsWith("@"+today)).concat((pop.dataset.ids||"").split(",").filter(Boolean));
-  try{ localStorage.setItem("rdPopSeen",[...new Set(keep)].join(",")); }catch(e){} pop.hidden=true; try{ ringStop(); }catch(e){} }
-$("rdPopGo").onclick=()=>{ const go=$("rdPop").dataset.go||"nm"; rdPopSeen(); appGo(go); };
-$("rdPopLater").onclick=()=>rdPopSeen();
-setTimeout(rdPopCheck,1500); setInterval(rdPopCheck,60000);
-document.addEventListener("visibilitychange",()=>{ if (!document.hidden) rdPopCheck(); });
 /* ================= REMINDERS: type or say it, the app understands when, keeps a list, and alerts ================= */
 let REM=[]; try{ REM=JSON.parse(localStorage.getItem("reminders")||"[]"); }catch(e){ REM=[]; }
 const remSave=()=>{ try{ localStorage.setItem("reminders",JSON.stringify(REM)); }catch(e){} };
@@ -3902,7 +3860,7 @@ function remPreview(){ const v=$("rmIn").value.trim(), box=$("rmDraft"); if (!v)
 $("rmIn").addEventListener("input",remPreview);
 $("rmText").addEventListener("input",()=>{ if (remDraft) remDraft.text=$("rmText").value; });
 function remRepUI(){ if (!remDraft) return; const r=remDraft.rule, b=$("rmRep"); b.innerHTML="";
-  chipGroup(b,[["once","חד־פעמי"],["daily","כל יום"],["weekly","כל שבוע"]],k=>(r?r.freq:"once")===k,k=>{ if (k==="once") remDraft.rule=null; else remDraft.rule={freq:k,days:k==="weekly"?[new Date(remDraft.at).getDay()]:null,count:r&&r.count||null,until:r&&r.until||null}; remRepUI(); });
+  chipGroup(b,[["once","1️⃣ רק פעם אחת"],["daily","כל יום"],["weekly","🔁 כל שבוע"],["few","📅 רק כמה ימים"]],k=>(r?(r.freq==="daily"&&r.count&&r.few?"few":r.freq):"once")===k,k=>{ if (k==="once") remDraft.rule=null; else if (k==="few") remDraft.rule={freq:"daily",days:null,count:3,until:null,few:1}; else remDraft.rule={freq:k,days:k==="weekly"?[new Date(remDraft.at).getDay()]:null,count:r&&r.count||null,until:r&&r.until||null}; remRepUI(); });
   $("rmRepMore").hidden=!r; if (r){ if (document.activeElement!==$("rmCount")) $("rmCount").value=r.count||""; const tmp={start:remDraft.at,rule:r}; $("rmUntilTxt").textContent=(r.count||r.until)?remRuleTxt(tmp).replace(/^🔁 /,""):"(עד שמוחקים)"; } }
 $("rmCount").addEventListener("input",()=>{ if (!remDraft||!remDraft.rule) return; const n=+$("rmCount").value; remDraft.rule.count=n>0?n:null; if (n>0) remDraft.rule.until=null; remRepUI(); });
 $("rmWhen").addEventListener("change",()=>{ if (remDraft){ const d=new Date($("rmWhen").value); if (!isNaN(d)){ remDraft.at=d.getTime(); if (remDraft.rule&&remDraft.rule.freq==="weekly") remDraft.rule.days=[d.getDay()]; remRepUI(); } } });

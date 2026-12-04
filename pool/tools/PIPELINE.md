@@ -32,7 +32,8 @@ Everything user-facing is Hebrew. Never put the owner's email address in any fil
 Nobody works on Shabbat. When Saturday is in `days`, still make an item dated Saturday – the app delivers it on Friday at the same hour together with Friday's.
 
 ## 2. What to make
-- For each request: target dates = the next 30 days from max(today, start) whose weekday is on in `days` (Israel time).
+- For each request: target dates = the next 30 days from max(today, start) whose weekday is on in `days` (Israel time), and **never after `end`** when the request has one.
+  `mode`: `repeat` (every week on `days`), `once` (only the single date `start` = `end`), `range` (every day from `start` to `end`). Once/range requests are finished after their last date – make nothing more for them.
 - Missing = target dates that have no item in `pool/<id>/index.json`. Make the **earliest** missing first.
 - Per run make at most ~6 videos overall (spread across requests, earliest dates first).
 - Prune: delete items (and their files) dated more than 3 days ago.
