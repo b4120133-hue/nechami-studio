@@ -254,7 +254,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 87</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 88</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3696,7 +3696,7 @@ function tkCard(tk){ const card=document.createElement("section"); card.classNam
     btns.append(nav);
     const st=document.createElement("p"); st.className="note"; st.style.margin="0";
     const ml=mk("📧 לשלוח ל-Claude את הדוגמה לעיצוב","btn btn-ghost btn-small",async()=>{ let smp=tkSamples[tk.id]||null; if (!smp){ try{ smp=await tx("blobs","readonly",x=>x.get("__sample__"+tk.id)); }catch(e){} }
-      if (!smp){ st.textContent="אין דוגמה שמורה. לוחצים ⚙ עריכה ומוסיפים תמונה לדוגמה, ואז שומרים."; return; } poolSend(tk,smp); st.textContent="נפתח שיתוף – בוחרים ג'ימייל, מדביקים את הכתובת (כבר הועתקה) ולוחצים ״שליחה״. "+poolWhenTxt(); });
+      if (!smp){ st.textContent="אין דוגמה שמורה. לוחצים ⚙ עריכה ומוסיפים תמונה לדוגמה, ואז שומרים."; return; } poolSend(tk,smp); st.textContent="נפתח מייל מוכן (הכתובת והדוגמה כבר בפנים) – רק לוחצים ״שליחה״. "+poolWhenTxt(); });
     sendLock(tk,ml,"📧 לשלוח ל-Claude את הדוגמה לעיצוב"); btns.append(ml,st);
     (async()=>{ if (await imgOf("pool/"+tk.id+"/style.jpg").catch(()=>null)){ st.textContent="✓ הדף המעוצב לפי הדוגמה שלך מוכן ומשמש לכל הפרקים."; return; }
       st.textContent=await poolGot(tk.id)?"✓ Claude קיבל את הדוגמה ומכין דף מעוצב. בינתיים הפרקים יוצאים בעיצוב הרגיל.":tk.mailed?"⚠️ הדוגמה עוד לא הגיעה ל-Claude. לוחצים ״📧 לשלוח ל-Claude את הדוגמה לעיצוב״ ושולחים.":"כדי לקבל דף בעיצוב שלך – מוסיפים דוגמה ב-⚙ עריכה ושולחים ל-Claude."; })(); }
@@ -3747,10 +3747,17 @@ function sendLock(tk,btn,label){ const lock=()=>{ btn.disabled=true; btn.style.o
   else btn.textContent=label;
   const fn=btn.onclick; btn.onclick=(e)=>{ if (btn.disabled) return; if (btn.dataset.resend) tk._resend=true; fn&&fn(e); delete tk._resend; delete btn.dataset.resend; if (poolSent(tk)) lock(); }; }
 function poolSend(tk,sample){ if (poolSent(tk)) return false; tk.sentSig=reqSig(tk); tk.mailed=Date.now(); tkSave(); const subj=(tk.kind==="chapter"?"בקשה לעיצוב תהילים: ":isNm(tk)?"בקשה לנחמית: ":"בקשה לתוכן יומי: ")+tk.name+" ["+tk.id+"]", body=nmBody(tk,!!sample);
-  if (sample&&navigator.share&&navigator.canShare&&navigator.canShare({files:[sample]})){
-    try{ navigator.clipboard&&navigator.clipboard.writeText(NM_MAIL).catch(()=>{}); }catch(e){}
-    navigator.share({files:[sample],title:subj,text:"אל: "+NM_MAIL+"\n"+body}).catch(()=>{}); return true; }
-  const a=document.createElement("a"); a.href="mailto:"+NM_MAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body); a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); return true; }
+  const go=(extra)=>{ const a=document.createElement("a"); a.href="mailto:"+NM_MAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body+(extra||"")); a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); };
+  if (!sample){ go(); return true; }
+  /* the sample goes INSIDE the mail as a small picture code – the address is already filled in, nothing to paste */
+  sampleCode(sample).then(c=>go(c?"\n\n(קוד התמונה לדוגמה – לא צריך לגעת)\nNECHAMIT-SAMPLE:"+c+":END":"")).catch(()=>go()); return true; }
+async function sampleCode(blob){ const url=URL.createObjectURL(blob); try{ let src;
+    if (/^video/.test(blob.type)){ const v=document.createElement("video"); v.muted=true; v.playsInline=true; v.src=url; await new Promise((r,j)=>{ v.onloadeddata=r; v.onerror=j; setTimeout(r,3000); }); try{ v.currentTime=Math.min(1,(v.duration||2)/2); await new Promise(r=>{ v.onseeked=r; setTimeout(r,1500); }); }catch(e){} src=v; }
+    else { const i=new Image(); i.src=url; await i.decode(); src=i; }
+    const W=src.videoWidth||src.naturalWidth, H=src.videoHeight||src.naturalHeight; if (!W||!H) return "";
+    for (const [mx,q] of [[640,.72],[520,.65],[420,.6],[340,.55],[260,.5]]){ const k=Math.min(1,mx/Math.max(W,H)), c=document.createElement("canvas"); c.width=Math.round(W*k); c.height=Math.round(H*k); c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+      const d=c.toDataURL("image/jpeg",q).split(",")[1]; if (d.length<=40000) return d; }
+    return ""; } finally{ URL.revokeObjectURL(url); } }
 function nmMail(tk){ poolSend(tk,tkSamples[tk.id]||null); }
 function nmBody(tk,withSample){ const req={id:tk.id,kind:tk.kind,name:tk.name,text:(tk.kind==="chapter"?"דף תהילים חדש ונקי בסגנון הדוגמה, בלי טקסט (האפליקציה כותבת את הפרק)":(tk.nmText||"").trim()),time:tk.time,days:tk.days,music:tk.nmMusic||"quiet",voice:!!tk.nmVoice,secs:tk.nmSecs||15,start:tk.startDate||ymd(new Date()),end:tk.endDate||null,mode:tk.mode||"repeat",approve:tk.approve||"none",sample:!!withSample};
   return `בקשה מנחמי – ${TK_KINDS[tk.kind][1]}:\n\n${TK_KINDS[tk.kind][0]} ${tk.name}\n${req.text}\n\n⏰ ${tkDaysTxt(tk)} בשעה ${tk.time}\n🎵 מוזיקה: ${(NM_MUSIC.find(m=>m[0]===req.music)||[])[1]}\n🗣️ נחמית מדברת: ${req.voice?"כן":"לא"}\n⏱️ ${req.secs} שניות\n👀 אישור: ${{first:"קודם סרטון אחד לאישור",each:"כל סרטון לאישור",none:"בלי אישור"}[req.approve]}${withSample?"\n📎 מצורפת דוגמה לסגנון":""}\n\nNECHAMIT-REQUEST:${JSON.stringify(req)}`; }
@@ -3854,7 +3861,7 @@ $("twSave").onclick=()=>{ cancelAnimationFrame(twRaf); const t=tkEdit, isNew=t._
   const i=TASKS.findIndex(x=>x.id===t.id); if (i>=0) TASKS[i]=t; else TASKS.push(t); delete TKR[t.id];
   if (!tkSave()){ $("twOut").textContent="⚠️ התמונה גדולה מדי לשמירה. נסו תמונה קטנה יותר."; return; }
   $("tkList").hidden=false; $("tkNew").hidden=false; dailyOpen(); homeBadge();
-  if (mailed){ const st=document.createElement("p"); st.className="note"; st.style.cssText="text-align:center;color:var(--gold-hi)"; st.textContent=(sample?"✓ נשמר. נפתח חלון שיתוף: בוחרים Gmail, ובשורה ״אל״ מדביקים (הכתובת כבר הועתקה) ולוחצים שליחה.":"✓ נשמר. נפתח מייל עם הבקשה ל-Claude – לוחצים שם ״שליחה״.")+" "+poolWhenTxt(); $("tkList").prepend(st); return; }
+  if (mailed){ const st=document.createElement("p"); st.className="note"; st.style.cssText="text-align:center;color:var(--gold-hi)"; st.textContent=(sample?"✓ נשמר. נפתח מייל מוכן – הכתובת והדוגמה כבר בפנים. רק לוחצים ״שליחה״.":"✓ נשמר. נפתח מייל עם הבקשה ל-Claude – לוחצים שם ״שליחה״.")+" "+poolWhenTxt(); $("tkList").prepend(st); return; }
   if (isNew){ const st=document.createElement("p"); st.className="note"; st.style.cssText="text-align:center;color:var(--gold-hi)"; st.textContent="✓ המשימה נשמרה. עכשיו לחצי ״⏰ תזכורת בטלפון״ בכרטיס שלה, כדי שתקפוץ לך תזכורת כל יום בשעה שבחרת."; $("tkList").prepend(st); } };
 $("tkNew").onclick=()=>tkWizOpen(null);
 $("hDue").onclick=()=>appGo($("hDue").dataset.go||"daily");

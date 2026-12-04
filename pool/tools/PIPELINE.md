@@ -23,7 +23,8 @@ Everything user-facing is Hebrew. Never put the owner's email address in any fil
   The newest message per `id` wins. Fields: `id, kind, name, text, time, days[7] (0=Sunday…6=Saturday), music (quiet|happy|epic|drums|none), voice (bool), secs, start (YYYY-MM-DD)`.
 - `kind`: `nm_*` = a Nechamit series (the character video, sections 3–4). `morning` / `evening` / `custom` = daily good-morning / good-night / wise-sentence videos
   (no Nechamit unless asked) – see section 4b. `chapter` = Tehillim page design – see section 4c.
-- If `sample` is true the mail has an attachment (image or video): download it with download_gmail_attachment and keep it as `pool/<id>/sample.*`.
+- If `sample` is true the sample comes in one of two ways: (a) NEW (app v88+): inside the mail body after `NECHAMIT-SAMPLE:` up to `:END` – a base64 JPEG
+  (remove all whitespace/line breaks, decode, save as `pool/<id>/sample.jpg`; a video sample arrives as one still frame); (b) older mails: an attachment – download it with download_gmail_attachment and keep it as `pool/<id>/sample.*`.
   **The sample is only a style reference.** Never reuse it, never write on it, never copy its text. Study its look (colors, light, mood, fonts, layout, kind of scenery,
   kind of motion) and make NEW content in that style.
 - Save all to `pool/requests.json` (`{"requests":[...]}`), without any email address.
