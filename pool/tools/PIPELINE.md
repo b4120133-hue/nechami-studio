@@ -89,6 +89,18 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
    and a poster: `ffmpeg -ss 2 -i pool/<id>/<date>.mp4 -frames:v 1 -vf scale=360:-1 pool/<id>/<date>.jpg`.
    Look at a contact sheet of the result before publishing. Add the item to `index.json`, delete `pool/src/<id>_<date>.jpg`, commit and push.
 
+## 4a. Shabbat items (any item for a Friday or a Shabbat, or a request about שבת)
+- Always add the parasha and the times. Parasha: `pool/tools/parasha.json` (key = the Saturday date; Israel readings 5787 from hebcal).
+  When the table has no entry for that Saturday, WebSearch "hebcal sedrot <next Hebrew year> Israel", WebFetch the hebcal.com/sedrot page from the results and extend the table.
+- Times: `python3 pool/tools/zmanim.py <Friday YYYY-MM-DD>` → candle lighting and Shabbat end for ירושלים, תל אביב, בית שמש (calibrated to the common luach).
+- The closing card uses `"shabbat":{"parasha":"…","cities":[…]}` in spec.json (overlays.js draws the times table), `"card_title":"שבת שלום"`, `"card_secs":7`, and `line` = the greeting.
+- The WhatsApp caption `text` ends with: "📖 פרשת …" and the three cities with "הדלקת נרות / צאת השבת".
+
+## 4-text. Text must never cover Nechamit's face
+- The title band is at the bottom by default (`"title_pos":"bottom"`). Look at the frames: if her face or the main action is low in the picture, use `"title_pos":"top"`.
+- The closing card has its own clean background (never the blurred video), so nothing is written over her.
+- Always check a contact sheet (at least 4 frames incl. the first 4 s) before publishing; redo if any text touches a face.
+
 ## 4b. Good morning / good night / wise sentence (kinds morning, evening, custom)
 - Every day a **new, real wise sentence** that you write (emuna, simcha, chizuk, middot, calm for the night…), short (max ~15 words), correct Hebrew,
   never repeated (keep `history.lines` in index.json), never copied from the request or the sample. Keep it fitting for a religious (Haredi) women's community.
