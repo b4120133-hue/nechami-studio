@@ -249,7 +249,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 77</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 78</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -4088,7 +4088,8 @@ function docOpen(){ $("docTypes").hidden=false; $("docListBox").hidden=true; $("
     i.addEventListener("input",()=>{ const x=docBank(); x[k]=i.value.trim(); try{ localStorage.setItem("docsBank",JSON.stringify(x)); }catch(e){} }); row.append(sp,i); bk.appendChild(row); });
   const nt=document.createElement("p"); nt.className="note"; nt.textContent="נשמר רק בטלפון הזה. מופיע במסמך בחלק התשלום."; bk.appendChild(nt); b.appendChild(bk); }
 const woBankTxt=(bk,sep)=>[[bk.bank&&"בנק "+bk.bank,bk.branch&&"סניף "+bk.branch].filter(Boolean).join(" · "),["חשבון "+bk.account,bk.owner&&"על שם "+bk.owner].filter(Boolean).join(" · ")].filter(Boolean).join(sep||" · ");
-function docBank(){ try{ return JSON.parse(localStorage.getItem("docsBank")||"{}"); }catch(e){ return {}; } }
+const DOC_BANK_DEF={bank:"פועלים 12",branch:"מאה שערים 533",account:"12165",owner:"נחמי ברוינר"};
+function docBank(){ let b=null; try{ b=JSON.parse(localStorage.getItem("docsBank")||"null"); }catch(e){} return b&&b.account?b:Object.assign({},DOC_BANK_DEF,b||{}); }
 function docList(){ $("docTypes").hidden=true; $("docForm").hidden=true; $("docListBox").hidden=false; woListUI(); }
 function woListUI(){ const box=$("woList"), q=($("woSearch").value||"").trim(); box.innerHTML="";
   const list=WO.filter(w=>!q||JSON.stringify(w).includes(q)).sort((a,b)=>woLabel(a).localeCompare(woLabel(b),"he")||(b.updated-a.updated));
