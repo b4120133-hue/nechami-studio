@@ -98,6 +98,15 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 - The closing card uses `"shabbat":{"parasha":"…","cities":[…]}` in spec.json (overlays.js draws the times table), `"card_title":"שבת שלום"`, `"card_secs":7`, and `line` = the greeting.
 - The WhatsApp caption `text` ends with: "📖 פרשת …" and the three cities with "הדלקת נרות / צאת השבת".
 
+## 4a-talk. Nechamit TALKS in every Shabbat video (approved by the owner)
+- She says a short greeting that fits that Shabbat (keep `said` in the item):
+  every Shabbat "שבת שלום!"; + "חנוכה שמח" in Chanukah; Shabbat Mevarchim (the Shabbat before Rosh Chodesh, not before Tishrei) + "ואל תשכחו לברך את חודש <month>!";
+  Rosh Chodesh on that Shabbat + "חודש טוב!"; special Shabbatot (שירה, שקלים, זכור, פרה, החודש, הגדול, חזון, נחמו, שובה) may get a short fitting word. Check the dates (hebcal table / your knowledge); never guess a holiday.
+- How: ChatGPT image (or a clean frame of an earlier clip, logo removed with ffmpeg `delogo`) → Grok 10 s video where she TALKS to the camera and the Hebrew line is in the prompt →
+  ElevenLabs voice "נחמית" with the same line → `voicetrack.py clip.mp4 voice.wav "0-10:take1.mp3,take2.mp3"` → compose.py with music `shabbat`, `"music_gain":0.3`, `"voice_delay":0`.
+- Download the Grok clip from `https://assets.grok.com/users/<user>/generated/<post id>/generated_video.mp4` (fetch with credentials from a grok.com tab; the post id is in the page URL) – it is ~3 MB (≈8 pieces) instead of the HD file.
+- Upgrade: older Shabbat items in a pool that have no `"talk":1` – rebuild them this way, at most 2 per run, earliest first.
+
 ## 4-text. Text must never cover Nechamit's face
 - The title band is at the bottom by default (`"title_pos":"bottom"`). Look at the frames: if her face or the main action is low in the picture, use `"title_pos":"top"`.
 - The closing card has its own clean background (never the blurred video), so nothing is written over her.
