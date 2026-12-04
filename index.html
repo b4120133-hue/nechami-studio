@@ -249,7 +249,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 78</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 79</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3677,6 +3677,13 @@ function homeBadge(){ const due=TASKS.filter(tkDue), b=$("hDue"); if (!b) return
   b.innerHTML=[due.length?`📬 מוכן לך עכשיו: <b>${due.map(t=>t.name).join(", ")}</b>`:"",rem.length?`⏰ תזכורת: <b>${rem.map(r=>r.text.replace(/</g,"&lt;")).join(", ")}</b>`:""].filter(Boolean).join("<br>")+" – לחצי כאן"; }
 /* ----- Nechamit series ----- */
 const tkSamples={};
+/* when Claude's scheduled run will pick a request up: Sun–Thu every 2h 08:07–22:07, Fri 08:07/10:07/12:07, no Shabbat */
+function poolNextRun(from){ const d=new Date(from||Date.now()); for (let k=0;k<9;k++){ const day=new Date(d.getFullYear(),d.getMonth(),d.getDate()+k), w=day.getDay();
+    const hrs=w===6?[]:w===5?[8,10,12]:[8,10,12,14,16,18,20,22]; for (const h of hrs){ const t=new Date(day.getFullYear(),day.getMonth(),day.getDate(),h,7); if (t>d) return t; } } return null; }
+function poolWhenTxt(from){ const t=poolNextRun(from); if (!t) return ""; const n=new Date(), hm=`${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`;
+  const same=(a,b)=>a.toDateString()===b.toDateString(), tm=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+  const day=same(t,n)?"היום":same(t,tm)?"מחר":"ביום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][t.getDay()];
+  return `Claude יתחיל לטפל בבקשה ${day} בשעה ${hm}, והסרטונים הראשונים יופיעו כאן בערך שעה אחרי זה.`; }
 function poolSend(tk,sample){ const subj=(tk.kind==="chapter"?"בקשה לעיצוב תהילים: ":isNm(tk)?"בקשה לנחמית: ":"בקשה לתוכן יומי: ")+tk.name+" ["+tk.id+"]", body=nmBody(tk,!!sample);
   if (sample&&navigator.share&&navigator.canShare&&navigator.canShare({files:[sample]})){
     try{ navigator.clipboard&&navigator.clipboard.writeText(NM_MAIL).catch(()=>{}); }catch(e){}
@@ -3696,9 +3703,9 @@ function nmCardBody(tk,info,body,btns,out,mk){ const now=new Date(), today=ymd(n
   const sh=mk(shab?"📤 שליחה לוואטסאפ (שישי + שבת)":"📤 שליחה לוואטסאפ","btn btn-wa",async()=>{ if (!R.nmFiles||!R.nmFiles.length){ out.textContent="הסרטון עוד נטען…"; return; } if (await shareFiles(R.nmFiles,out)){ tk.sent=today; tkSave(); homeBadge(); } });
   const sv=mk("💾 שמירה לגלריה","btn btn-ghost btn-small",()=>{ (R.nmFiles||[]).forEach((f,i)=>setTimeout(()=>plainDownload(f,f.name),i*400)); if (R.nmFiles) out.textContent="נשמר בתיקיית ההורדות ✓"; });
   const cp=mk("📋 העתקת הטקסט","btn btn-ghost btn-small",async()=>{ try{ await navigator.clipboard.writeText(cap.textContent); out.textContent="הטקסט הועתק ✓"; }catch(e){} }); cp.hidden=true;
-  const ml=mk("📧 לשלוח את הבקשה ל-Claude","btn btn-ghost btn-small",()=>{ nmMail(tk); out.textContent="נפתח מייל – לוחצים ״שליחה״."; });
+  const ml=mk("📧 לשלוח את הבקשה ל-Claude","btn btn-ghost btn-small",()=>{ nmMail(tk); out.textContent="נפתח מייל – לוחצים ״שליחה״. "+poolWhenTxt(); });
   const row=document.createElement("div"); row.className="row"; row.append(sv,cp,ml); btns.append(sh,row); sh.hidden=true; sv.hidden=true;
-  (async()=>{ let j; try{ j=await nmIndex(tk); }catch(e){ out.textContent=tk.mailed?"⏳ Claude מכין את הסרטונים. ברגע שיהיו מוכנים הם יופיעו כאן.":"⏳ הבקשה עוד לא נשלחה ל-Claude. לוחצים ״📧 לשלוח את הבקשה ל-Claude״."; return; }
+  (async()=>{ let j; try{ j=await nmIndex(tk); }catch(e){ out.textContent=tk.mailed?"⏳ הבקשה נשלחה. "+(poolNextRun(tk.mailed)>new Date()?poolWhenTxt(tk.mailed):"Claude כבר מכין את הסרטונים – הם יופיעו כאן ברגע שיהיו מוכנים."):"⏳ הבקשה עוד לא נשלחה ל-Claude. לוחצים ״📧 לשלוח את הבקשה ל-Claude״."; return; }
     const items=(j.items||[]).filter(i=>i.date>=today), its=(j.items||[]).filter(i=>i.date===today||(shab&&i.date===tmr)).sort((a,b)=>a.date.localeCompare(b.date)), it=its[0]; ml.hidden=items.length>3;
     if (now.getDay()===6&&tk.days[6]){ out.textContent="הסרטון של שבת נשלח כבר ביום שישי. שבת שלום!"; return; }
     if (!it){ const nx=items[0]; out.textContent=nx?`היום אין סרטון בסדרה. הבא: ${nx.date.split("-").reverse().join(".")}. מוכנים ${items.length} סרטונים קדימה.`:"⏳ Claude מכין עוד סרטונים."; return; }
@@ -3757,7 +3764,7 @@ $("twSave").onclick=()=>{ cancelAnimationFrame(twRaf); const t=tkEdit, isNew=t._
   const i=TASKS.findIndex(x=>x.id===t.id); if (i>=0) TASKS[i]=t; else TASKS.push(t); delete TKR[t.id];
   if (!tkSave()){ $("twOut").textContent="⚠️ התמונה גדולה מדי לשמירה. נסו תמונה קטנה יותר."; return; }
   $("tkList").hidden=false; $("tkNew").hidden=false; dailyOpen(); homeBadge();
-  if (needMail){ const st=document.createElement("p"); st.className="note"; st.style.cssText="text-align:center;color:var(--gold-hi)"; st.textContent=sample?"✓ נשמר. נפתח חלון שיתוף: בוחרים Gmail, ובשורה ״אל״ מדביקים (הכתובת כבר הועתקה) ולוחצים שליחה.":"✓ נשמר. נפתח מייל עם הבקשה ל-Claude – לוחצים שם ״שליחה״."; $("tkList").prepend(st); return; }
+  if (needMail){ const st=document.createElement("p"); st.className="note"; st.style.cssText="text-align:center;color:var(--gold-hi)"; st.textContent=(sample?"✓ נשמר. נפתח חלון שיתוף: בוחרים Gmail, ובשורה ״אל״ מדביקים (הכתובת כבר הועתקה) ולוחצים שליחה.":"✓ נשמר. נפתח מייל עם הבקשה ל-Claude – לוחצים שם ״שליחה״.")+" "+poolWhenTxt(); $("tkList").prepend(st); return; }
   if (isNew){ const st=document.createElement("p"); st.className="note"; st.style.cssText="text-align:center;color:var(--gold-hi)"; st.textContent="✓ המשימה נשמרה. עכשיו לחצי ״⏰ תזכורת בטלפון״ בכרטיס שלה, כדי שתקפוץ לך תזכורת כל יום בשעה שבחרת."; $("tkList").prepend(st); } };
 $("tkNew").onclick=()=>tkWizOpen(null);
 $("hDue").onclick=()=>appGo($("hDue").dataset.go||"daily");
