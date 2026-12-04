@@ -1,1 +1,25 @@
-{"requests":[]}
+{
+ "requests": [
+  {
+   "id": "nmx8nngfs",
+   "kind": "nm_free",
+   "name": "שבת שלום",
+   "text": "שבת שלום \nחנוכה שמח\nואל תשכחו לברך את החודש\nחודש טבת",
+   "time": "09:49",
+   "days": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "music": "quiet",
+   "voice": false,
+   "secs": 15,
+   "start": "2026-12-05",
+   "sample": false
+  }
+ ]
+}
