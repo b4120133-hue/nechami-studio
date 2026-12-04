@@ -254,7 +254,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 89</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 90</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3373,6 +3373,8 @@ function goBack(){ const vis=id=>$(id)&&!$(id).hidden;
   if (vis("homeList")){ $("hBack2").click(); return; }
   if (vis("homeMain")){ $("hBack0").click(); return; }
   backToast("זה העמוד הראשי 🏠"); }
+window.addEventListener("error",e=>{ try{ backToast("⚠️ תקלה: "+(e.message||"")); }catch(x){} });
+window.addEventListener("unhandledrejection",e=>{ try{ const r=e.reason; if (r&&r.name==="AbortError") return; backToast("⚠️ תקלה: "+((r&&(r.name+" "+r.message))||r)); }catch(x){} });
 function backToast(t){ let b=$("backToast"); if (!b){ b=document.createElement("div"); b.id="backToast"; b.style.cssText="position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,8,30,.92);color:#fff;padding:10px 18px;border-radius:20px;z-index:9999;font-size:15px;pointer-events:none"; document.body.appendChild(b); }
   b.textContent=t; b.hidden=false; clearTimeout(b._t); b._t=setTimeout(()=>b.hidden=true,1600); }
 try{ history.replaceState({nmBase:1},""); history.pushState({nmTrap:1},""); }catch(e){}
@@ -3677,7 +3679,7 @@ function tkCard(tk){ const card=document.createElement("section"); card.classNam
   head.innerHTML=`<b class="dTitle">${TK_KINDS[tk.kind][0]} ${tk.name.replace(/</g,"&lt;")}</b><span class="note">⏰ ${tkDaysTxt(tk)} · ${tk.time}</span>`;
   const info=document.createElement("p"); info.style.margin="0"; const out=document.createElement("p"); out.className="note"; out.setAttribute("aria-live","polite");
   const body=document.createElement("div"); const btns=document.createElement("div"); btns.className="opt-group";
-  const mk=(t,cls,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className=cls; b.textContent=t; b.onclick=fn; return b; };
+  const mk=(t,cls,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className=cls; b.textContent=t; b.onclick=async(e)=>{ try{ out.scrollIntoView({block:"nearest",behavior:"smooth"}); }catch(x){} try{ await fn(e); }catch(err){ out.textContent="⚠️ "+(err&&(err.name+": "+err.message)); try{ backToast("⚠️ "+(err&&err.message)); }catch(x){} } }; return b; };
   const today=new Date(); const c=tkCount(tk,today);
   if (isPool(tk)) nmCardBody(tk,info,body,btns,out,mk);
   else if (tk.kind==="chapter"){ DT=tk; const shab=withShabbat(tk,today); let info0=dtChapterFor(today);
@@ -3745,7 +3747,7 @@ function poolSent(tk){ return !!tk.sentSig&&tk.sentSig===reqSig(tk)&&!tk._resend
 function sendLock(tk,btn,label){ const lock=()=>{ btn.disabled=true; btn.style.opacity=".75"; btn.textContent="✓ נשלח ל-Claude – אין צורך ללחוץ שוב"; };
   if (poolSent(tk)){ lock(); (async()=>{ if (await poolGot(tk.id)) return; const nx=poolNextRun(tk.mailed); if (nx&&Date.now()>nx.getTime()+90*60e3){ btn.disabled=false; btn.style.opacity=""; btn.textContent="⚠️ לא הגיע ל-Claude – לשלוח שוב"; btn.dataset.resend="1"; } })(); }
   else btn.textContent=label;
-  const fn=btn.onclick; btn.onclick=(e)=>{ if (btn.disabled) return; if (btn.dataset.resend) tk._resend=true; fn&&fn(e); delete tk._resend; delete btn.dataset.resend; if (poolSent(tk)) lock(); }; }
+  const fn=btn.onclick; btn.onclick=async(e)=>{ if (btn.disabled) return; btn.disabled=true; if (btn.dataset.resend) tk._resend=true; try{ fn&&await fn(e); }finally{ btn.disabled=false; } delete tk._resend; delete btn.dataset.resend; if (poolSent(tk)) lock(); }; }
 function poolSend(tk,sample){ if (poolSent(tk)) return false; tk.sentSig=reqSig(tk); tk.mailed=Date.now(); tkSave(); const subj=(tk.kind==="chapter"?"בקשה לעיצוב תהילים: ":isNm(tk)?"בקשה לנחמית: ":"בקשה לתוכן יומי: ")+tk.name+" ["+tk.id+"]", body=nmBody(tk,!!sample);
   const go=(extra)=>{ const a=document.createElement("a"); a.href="mailto:"+NM_MAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body+(extra||"")); a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); };
   if (!sample){ go(); return true; }
