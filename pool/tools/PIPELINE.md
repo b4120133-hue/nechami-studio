@@ -6,6 +6,12 @@ This runbook keeps **30 days of ready videos** for every request in `pool/<reque
 
 Everything user-facing is Hebrew. Never put the owner's email address in any file in this repo (it is public).
 
+## 00. Before anything (every run)
+- **Shabbat:** run `python3 pool/tools/shabbat.py`. If it prints `NOT_YET …`, it is still Shabbat: do NOTHING else (no browser, no computer, no mail, no commits) and end the run with one Hebrew line ("עדיין שבת – לא עושים כלום").
+- **One run at a time:** runs are frequent (on Motzei Shabbat every 30 minutes). After pulling the repo, if `pool/lock.json` exists and its `started` time is less than
+  60 minutes ago, another run is still working: stop with one Hebrew line. Otherwise write `pool/lock.json` = `{"started": "<ISO time>"}`, commit and push it,
+  and delete it (commit + push) as the very last step of the run – also when the run fails or has nothing to do.
+
 ## 0. Setup
 - Repo: `b4120133-hue/nechami-studio` (GitHub Pages, public). If it is not at `/home/claude/nechami-studio`, attach it with add_repo (access "push") and clone it there.
 - Always `git pull --rebase --autostash` before committing. Never force-push (another app lives in `kupa/`).
