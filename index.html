@@ -249,7 +249,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 79</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 80</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3677,9 +3677,11 @@ function homeBadge(){ const due=TASKS.filter(tkDue), b=$("hDue"); if (!b) return
   b.innerHTML=[due.length?`📬 מוכן לך עכשיו: <b>${due.map(t=>t.name).join(", ")}</b>`:"",rem.length?`⏰ תזכורת: <b>${rem.map(r=>r.text.replace(/</g,"&lt;")).join(", ")}</b>`:""].filter(Boolean).join("<br>")+" – לחצי כאן"; }
 /* ----- Nechamit series ----- */
 const tkSamples={};
-/* when Claude's scheduled run will pick a request up: Sun–Thu every 2h 08:07–22:07, Fri 08:07/10:07/12:07, no Shabbat */
+/* when Claude's scheduled run picks a request up: Sun–Thu every 2h 08:07–22:07 + 23:15, nights 00:15–03:15 (Sun–Fri), Fri 08:07/10:07/12:07, Motzei Shabbat 23:15 */
 function poolNextRun(from){ const d=new Date(from||Date.now()); for (let k=0;k<9;k++){ const day=new Date(d.getFullYear(),d.getMonth(),d.getDate()+k), w=day.getDay();
-    const hrs=w===6?[]:w===5?[8,10,12]:[8,10,12,14,16,18,20,22]; for (const h of hrs){ const t=new Date(day.getFullYear(),day.getMonth(),day.getDate(),h,7); if (t>d) return t; } } return null; }
+    const night=w<=5?[0,1,2,3]:[], late=(w<=4||w===6)?[23]:[], hrs=w===6?[]:w===5?[8,10,12]:[8,10,12,14,16,18,20,22];
+    const slots=night.map(h=>[h,15]).concat(hrs.map(h=>[h,7]),late.map(h=>[h,15]));
+    for (const [h,m] of slots){ const t=new Date(day.getFullYear(),day.getMonth(),day.getDate(),h,m); if (t>d) return t; } } return null; }
 function poolWhenTxt(from){ const t=poolNextRun(from); if (!t) return ""; const n=new Date(), hm=`${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}`;
   const same=(a,b)=>a.toDateString()===b.toDateString(), tm=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
   const day=same(t,n)?"היום":same(t,tm)?"מחר":"ביום "+["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"][t.getDay()];
