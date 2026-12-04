@@ -7,12 +7,17 @@ D=os.path.dirname(os.path.abspath(__file__))
 clip,specf,style,out=sys.argv[1:5]; voice=sys.argv[5] if len(sys.argv)>5 else None
 spec=json.load(open(specf)); tmp=tempfile.mkdtemp()
 def run(c): subprocess.run(c,check=True)
+if spec.get("skip_start"):
+    ss=float(spec["skip_start"]); cl2=tmp+"/clean.mp4"
+    run(["ffmpeg","-v","error","-y","-ss",str(ss),"-i",clip,"-an","-filter_complex","[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0","-c:v","libx264","-preset","veryfast","-crf","18",cl2]); clip=cl2
 dur=float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",clip],capture_output=True,text=True).stdout)
 hascard=bool(spec.get("need") or spec.get("line") or spec.get("shabbat")); C=float(spec.get("card_secs",5)) if hascard else 0; T=round(dur+C,2)
 env=dict(os.environ); env["NODE_PATH"]=subprocess.run(["npm","root","-g"],capture_output=True,text=True).stdout.strip()
 subprocess.run(["node",D+"/overlays.js",specf,tmp],check=True,env=env)
 musicwav=tmp+"/m.wav"
-if style!="none": run(["python3",D+"/music.py",style,str(T),musicwav])
+mfile=D+"/music/"+style+".m4a"
+if os.path.exists(mfile): run(["ffmpeg","-v","error","-y","-stream_loop","-1","-i",mfile,"-t",str(T),"-ac","2","-ar","44100",musicwav])  # real soundtrack (e.g. "shabbat")
+elif style!="none": run(["python3",D+"/music.py",style,str(T),musicwav])
 inp=["-i",clip,"-loop","1","-t",str(T),"-i",tmp+"/title.png","-loop","1","-t",str(T),"-i",tmp+"/logo.png"]
 fc=[f"[0:v]scale=720:1280,setsar=1,fps=30,format=yuv420p,trim=duration={dur},setpts=PTS-STARTPTS,split=2[v][vl]",
     f"[1:v]fps=30,format=rgba,fade=in:st=0.4:d=0.6:alpha=1,fade=out:st=4.4:d=0.6:alpha=1[t]","[v][t]overlay=0:0:shortest=1[v1]"]
