@@ -254,7 +254,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 90</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 91</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3559,8 +3559,10 @@ try{ const old=localStorage.getItem("dailyTeh"); if (old && !TASKS.length){ TASK
 function tkTransfer(tk,out){ const c={}; Object.keys(tk).forEach(k=>{ if (!/^_|^sent$|^done/.test(k)) c[k]=tk[k]; });
   const enc=btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   const url=location.origin+location.pathname+"#add="+enc, txt="📲 משימה חדשה לאפליקציה: "+(tk.name||"")+"\nלוחצים על הקישור והיא נכנסת לאפליקציה:";
-  out.textContent="פותח את השיתוף…"; if (navigator.share){ navigator.share({title:"משימה לאפליקציה",text:txt,url}).catch(e=>{ if (e&&e.name!=="AbortError"){ const a=document.createElement("a"); a.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+url); a.target="_blank"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); } }); }
-  else { const a=document.createElement("a"); a.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+url); a.target="_blank"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); }
+  const wa=()=>{ location.href="whatsapp://send?text="+encodeURIComponent(txt+"\n"+url); };
+  try{ navigator.clipboard&&navigator.clipboard.writeText(txt+"\n"+url).catch(()=>{}); }catch(e){}
+  if (navigator.share){ navigator.share({text:txt+"\n"+url}).catch(e=>{ if (e&&e.name==="AbortError") return; out.textContent="⚠️ השיתוף לא נפתח ("+e.name+": "+e.message+"). פותח ישר את וואטסאפ… (הקישור גם הועתק – אפשר להדביק אותו בוואטסאפ)"; wa(); }); }
+  else wa();
   out.textContent="שולחים את הקישור לנחמי (למשל בוואטסאפ). כשהיא לוחצת עליו – המשימה נכנסת אצלה לאפליקציה, עם אותם סרטונים ואותה בקשה. אין צורך לשלוח שוב בקשה ל-Claude."; }
 function tkImport(){ const h=location.hash; if (!h.startsWith("#add=")) return null;
   try{ let b=h.slice(5).replace(/-/g,"+").replace(/_/g,"/"); while (b.length%4) b+="="; const t=JSON.parse(decodeURIComponent(escape(atob(b))));
@@ -3666,7 +3668,7 @@ const tkDaysTxt=tk=>{ if (tk.mode==="once") return "רק ב-"+HEB_DAYS[new Date(
   if (tk.mode==="range") return `רק ${dmy(tk.startDate)}–${dmy(tk.endDate)}`; const on=tk.days.map((v,i)=>v?i:-1).filter(i=>i>=0); if (on.length===7) return "כל יום (של שבת – ביום שישי)"; if (on.join()==="0,1,2,3,4,5") return "א׳–ו׳ (בלי שבת)"; return on.map(i=>HEB_DAYS[i]).join(" ")+(tk.days[6]?" (של שבת – ביום שישי)":""); };
 const tkDue=tk=>{ const n=new Date(); const [h,m]=(tk.time||"08:00").split(":").map(Number); return dayOn(tk,n) && (n.getHours()*60+n.getMinutes()>=h*60+m) && tk.sent!==ymd(n); };
 async function shareFiles(files,st){ if (!navigator.share||!navigator.canShare||!navigator.canShare({files})){ st.textContent="השליחה הישירה לא זמינה כאן. אפשר לשמור ולשלוח מהגלריה."; return false; }
-  try{ await navigator.share({files}); st.textContent="נפתח וואטסאפ ✓"; return true; }catch(e){ st.textContent=e&&e.name==="AbortError"?"השליחה בוטלה.":"לא הצלחתי לפתוח את השליחה. נסו שוב."; return false; } }
+  try{ await navigator.share({files}); st.textContent="נפתח וואטסאפ ✓"; return true; }catch(e){ st.textContent=e&&e.name==="AbortError"?"השליחה בוטלה.":"⚠️ השליחה לא נפתחה ("+(e&&e.name)+": "+(e&&e.message)+"). אפשר ״💾 שמירה״ ולשלוח מהגלריה."; try{ backToast("⚠️ "+(e&&e.name)); }catch(x){} return false; } }
 function tkCalendar(tk,st){ const by=["SU","MO","TU","WE","TH","FR"].filter((d,i)=>i===5?(tk.days[5]||tk.days[6]):tk.days[i]).join(","); const [hh,mm]=(tk.time||"08:00").split(":"); const d=new Date(); const now=d.getHours()*60+d.getMinutes(); if (now>=(+hh)*60+(+mm)) d.setDate(d.getDate()+1);
   const f=(dd,h,m)=>`${dd.getFullYear()}${String(dd.getMonth()+1).padStart(2,"0")}${String(dd.getDate()).padStart(2,"0")}T${String(h).padStart(2,"0")}${String(m).padStart(2,"0")}00`;
   const url=location.origin+location.pathname+"#daily", name=`${TK_KINDS[tk.kind][0]} ${tk.name} – מוכן לך!`;
