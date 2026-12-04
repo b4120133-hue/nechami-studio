@@ -254,7 +254,7 @@ body.hasToolbar .wrap{padding-bottom:96px}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 88</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 89</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3557,7 +3557,7 @@ try{ const old=localStorage.getItem("dailyTeh"); if (old && !TASKS.length){ TASK
 function tkTransfer(tk,out){ const c={}; Object.keys(tk).forEach(k=>{ if (!/^_|^sent$|^done/.test(k)) c[k]=tk[k]; });
   const enc=btoa(unescape(encodeURIComponent(JSON.stringify(c)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   const url=location.origin+location.pathname+"#add="+enc, txt="📲 משימה חדשה לאפליקציה: "+(tk.name||"")+"\nלוחצים על הקישור והיא נכנסת לאפליקציה:";
-  if (navigator.share){ navigator.share({title:"משימה לאפליקציה",text:txt,url}).catch(()=>{}); }
+  out.textContent="פותח את השיתוף…"; if (navigator.share){ navigator.share({title:"משימה לאפליקציה",text:txt,url}).catch(e=>{ if (e&&e.name!=="AbortError"){ const a=document.createElement("a"); a.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+url); a.target="_blank"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); } }); }
   else { const a=document.createElement("a"); a.href="https://wa.me/?text="+encodeURIComponent(txt+"\n"+url); a.target="_blank"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); }
   out.textContent="שולחים את הקישור לנחמי (למשל בוואטסאפ). כשהיא לוחצת עליו – המשימה נכנסת אצלה לאפליקציה, עם אותם סרטונים ואותה בקשה. אין צורך לשלוח שוב בקשה ל-Claude."; }
 function tkImport(){ const h=location.hash; if (!h.startsWith("#add=")) return null;
@@ -3689,10 +3689,10 @@ function tkCard(tk){ const card=document.createElement("section"); card.classNam
       body.className="dtPages"; out.textContent="מכין את הדפים…";
       (async()=>{ try{ DT=tk; try{ const su="pool/"+tk.id+"/style.jpg"; if (await imgOf(su)) tk.styleUrl=su; }catch(e){} R.pages=info0.skip?[]:await tehPages(info0.ch); if (info1){ R.pages=R.pages.concat(await tehPages(info1.ch)); } R.ch=info0.skip&&info1?info1.ch:info0.ch; body.innerHTML=""; R.pages.forEach(p=>{ p.className="dtPage"; body.appendChild(p); }); out.textContent=R.pages.length>1?`✓ מוכן. הפרק ארוך – ${R.pages.length} דפים.`:"✓ מוכן לשליחה."; }
         catch(e){ out.textContent=navigator.onLine===false?"⚠️ אין אינטרנט. בפעם הראשונה צריך אינטרנט כדי להוריד את הפרק.":"⚠️ לא הצלחתי להוריד את הפרק. נסו שוב."; } })(); }
-    btns.append(mk("📤 שליחה לוואטסאפ","btn btn-wa",async()=>{ if (!R.pages) return; const bl=await Promise.all(R.pages.map(p=>new Promise(r=>p.toBlob(r,"image/jpeg",.93))));
+    btns.append(mk("📤 שליחה לוואטסאפ","btn btn-wa",async()=>{ if (!R.pages||!R.pages.length){ out.textContent=R.pages?"היום אין פרק לשלוח.":"⏳ הדפים עוד נטענים – עוד רגע לוחצים שוב."; return; } const bl=await Promise.all(R.pages.map(p=>new Promise(r=>p.toBlob(r,"image/jpeg",.93))));
         if (await shareFiles(bl.map((b,i)=>new File([b],`Tehillim_${R.ch}_${i+1}.jpg`,{type:"image/jpeg"})),out)){ tk.sent=ymd(new Date()); tkSave(); homeBadge(); } }));
     const nav=document.createElement("div"); nav.className="row"; nav.append(mk("→ פרק קודם","btn btn-ghost btn-small",()=>{ tk.offset--; tkSave(); dailyOpen(); }),mk("פרק הבא ←","btn btn-ghost btn-small",()=>{ tk.offset++; tkSave(); dailyOpen(); }),
-      mk("💾 שמירה","btn btn-ghost btn-small",async()=>{ if (!R.pages) return; const bl=await Promise.all(R.pages.map(p=>new Promise(r=>p.toBlob(r,"image/jpeg",.93)))); bl.forEach((b,i)=>setTimeout(()=>plainDownload(b,`Tehillim_${R.ch}_${i+1}.jpg`),i*400)); out.textContent="נשמר בתיקיית ההורדות ✓"; }));
+      mk("💾 שמירה","btn btn-ghost btn-small",async()=>{ if (!R.pages||!R.pages.length){ out.textContent="⏳ הדפים עוד נטענים – עוד רגע לוחצים שוב."; return; } const bl=await Promise.all(R.pages.map(p=>new Promise(r=>p.toBlob(r,"image/jpeg",.93)))); bl.forEach((b,i)=>setTimeout(()=>plainDownload(b,`Tehillim_${R.ch}_${i+1}.jpg`),i*400)); out.textContent="נשמר בתיקיית ההורדות ✓"; }));
     btns.append(nav);
     const st=document.createElement("p"); st.className="note"; st.style.margin="0";
     const ml=mk("📧 לשלוח ל-Claude את הדוגמה לעיצוב","btn btn-ghost btn-small",async()=>{ let smp=tkSamples[tk.id]||null; if (!smp){ try{ smp=await tx("blobs","readonly",x=>x.get("__sample__"+tk.id)); }catch(e){} }
