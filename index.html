@@ -259,7 +259,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 95</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 96</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -273,6 +273,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <button class="bigBtn alt" id="hNm" type="button"><img src="nechamit.jpg" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top">נחמית</button>
       <button class="bigBtn alt" id="hReady" type="button"><span>🎞️</span>סרטונים מוכנים</button>
       <button class="bigBtn alt" id="hDocs" type="button"><span>📄</span>הפקת מסמכים</button>
+      <button class="bigBtn alt" id="hLib" type="button"><span>📚</span>הספרייה של נחמי<small>מתכונים, סרטונים, תמונות ופרסומים – משותף לנחמי, ליודי ול-Claude</small></button>
     </div>
     <div id="homeMain" class="homeCol" hidden>
       <button class="bigBtn" id="hNew" type="button"><span>＋</span>פרויקט חדש</button>
@@ -366,6 +367,12 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <p class="note" id="woOut" aria-live="polite"></p>
       <div id="woPrev"></div>
     </section>
+  </div>
+  <div id="libView" class="homeCol" hidden>
+    <p class="homeQ">📚 הספרייה של נחמי</p>
+    <p class="note" style="text-align:center;margin:0">התיקייה בגוגל דרייב שמשותפת לך, ליודי ול-Claude. לוחצים על תיקייה – היא נפתחת בדרייב, ושם אפשר לראות, להעלות (➕) ולהוריד.</p>
+    <div id="libList" class="homeCol" style="padding:0"></div>
+    <p class="note" style="text-align:center;margin:0">💡 מה שתשימי ב״מתכונים״ Claude יכול להפוך לסרטון של נחמית – כותבים ב״🍲 מתכון חדש״: ״מהספרייה: שם המתכון״.</p>
   </div>
   <div id="readyView" class="homeCol" hidden>
     <p class="homeQ">🎞️ כל הסרטונים המוכנים</p>
@@ -3352,9 +3359,10 @@ $("tabVid").onclick=()=>{ try{ history.replaceState(null,"","#video");}catch(e){
 window.addEventListener("hashchange",()=>{ showTab(location.hash==="#video"?"video":"ads"); });
 
 /* ================= HOME / NAVIGATION ================= */
-function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs"; $("readyView").hidden=where!=="ready";
+function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs"; $("readyView").hidden=where!=="ready"; $("libView").hidden=where!=="lib";
   if (where==="nm"||where==="daily"){ TK_MODE=where; $(where==="nm"?"nmSlot":"dailyView").appendChild($("dailySlot")); }
   if (where==="nm"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="נחמית – סרטונים מוכנים כל יום"; dailyOpen(); return; }
+  if (where==="lib"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הספרייה המשותפת בדרייב"; libOpen(); return; }
   if (where==="ready"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="כל הסרטונים שמוכנים לך"; readyOpen(); return; }
   if (where==="docs"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הזמנות עבודה ומסמכים – מוכנים לשליחה"; docOpen(); return; }
   if (where==="rem"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מקלידים או מדברים – והאפליקציה מזכירה"; remOpen(); return; }
@@ -3367,7 +3375,7 @@ function vEmptyUI(){ const empty=!V.imgs.length, vis=!$("videoView").hidden; $("
 $("hEdit").onclick=()=>{ $("homeTop").hidden=true; $("homeMain").hidden=false; };
 $("hBack0").onclick=()=>appGo("home");
 $("hDaily").onclick=()=>appGo("daily");
-$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hReady").onclick=()=>appGo("ready"); $("hDocs").onclick=()=>appGo("docs");
+$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hReady").onclick=()=>appGo("ready"); $("hDocs").onclick=()=>appGo("docs"); $("hLib").onclick=()=>appGo("lib");
 $("hNew").onclick=()=>{ $("homeMain").hidden=true; $("homeNew").hidden=false; };
 $("hOpen").onclick=()=>{ $("homeMain").hidden=true; $("homeList").hidden=false; $("hListSlot").appendChild($("pjList")); projList(); };
 $("hBack1").onclick=$("hBack2").onclick=()=>{ appGo("home"); $("homeTop").hidden=true; $("homeMain").hidden=false; };
@@ -3385,7 +3393,7 @@ function goBack(){ const vis=id=>$(id)&&!$(id).hidden;
   if (vis("videoView")||vis("adsView")){ (async()=>{ await $("goHome").onclick(); $("homeTop").hidden=true; $("homeMain").hidden=false; })(); return; }
   if (vis("docForm")){ $("woBack").click(); return; }
   if (vis("docListBox")){ docOpen(); return; }
-  if (vis("gfxView")||vis("dailyView")||vis("remView")||vis("nmView")||vis("docView")||vis("readyView")){ appGo("home"); return; }
+  if (vis("gfxView")||vis("dailyView")||vis("remView")||vis("nmView")||vis("docView")||vis("readyView")||vis("libView")){ appGo("home"); return; }
   if (vis("homeNew")){ $("hBack1").click(); return; }
   if (vis("homeList")){ $("hBack2").click(); return; }
   if (vis("homeMain")){ $("hBack0").click(); return; }
@@ -3945,6 +3953,17 @@ $("chgSend").onclick=()=>{ const txt=$("chgText").value.trim(); if (!txt){ $("ch
   const go=extra=>{ const a=document.createElement("a"); a.href="mailto:"+NM_MAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body+(extra||"")); a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000); };
   if (CHG.file) sampleCode(CHG.file).then(c=>go(c?"\n\n(קוד התמונה לדוגמה – לא צריך לגעת)\nNECHAMIT-SAMPLE:"+c+":END":"")).catch(()=>go()); else go();
   $("chgSend").textContent="✓ נשלח – אין צורך ללחוץ שוב"; $("chgOut").textContent="נפתח מייל מוכן – לוחצים שם ״שליחה״. "+poolWhenTxt().replace("והסרטונים הראשונים יופיעו כאן","והתיקון יופיע כאן"); };
+/* ----- Nechami's shared Drive library (opens in Google Drive, where both are signed in) ----- */
+const LIB={root:["📚","כל הספרייה","1wbNQCwKWjAFMYGvmqzTgHYWK2jDPR7cz"],groups:[
+  ["🍲 מתכונים","1VoAjHcVa6TRrur8HJuLRgxi_RQFW1VQ2",[["🎂 עוגות ומאפים","1G3c0XyeAdFNNu69u81ZDOcGyJ4Vde8H1"],["🍲 תבשילים ומנות עיקריות","1RPXMvnF3ZgmAhWuIvupUWBm3Mknesq8o"],["🥗 סלטים","16lzqUCXyzjkAeuu70SFJibpJW9ZpTpvQ"],["🍮 קינוחים","1DafSgEXGY8DCtGMhAn36VjS12gbZnFS-"],["🕯️ שבת וחג","1wFRqzOOfHArWZA86O9Y1ezayvpaOIDP_"]]],
+  ["🎬 סרטונים","1i08O92siM5pTZZpupypbjHO2wlyvcVoF",[["👩 סרטוני נחמית","1ZyXXIHZdX_kycOyewjbavdAFwVOOrMEv"],["💪 סרטוני חיזוק","1BMJQUW4UEMCW7KTiUaDWLHTWTQ67TrHu"],["📣 סרטוני פרסום","1OFn2MQVYvOvM9j1ugM-tbNaHtif68z1N"]]],
+  ["🖼️ תמונות","1PBW7Hyb2apweYrnP27_Lvs7ALd4J9srz",[["👨‍👩‍👧 תמונות משפחה","1kAHoyXKf4d0ImnMBAs4oLhYrMGydbnPa"],["🏪 תמונות עסק","1bORCWIxoNYlaqQR0MK3ysla90eo4CTnW"],["📰 תמונות מודעות","1qxEr_hk_872S8TdvUkI0T7QP7W7bJrhu"]]],
+  ["📣 פרסומים","1-drEKbni0Pbl0VVDPjR_eVI3nFAOcjCH",[["🔎 השבת אבידה","1GiVIEbFxjdqlTCZqdSK_blBqsH8UOHH4"],["💍 שידוכים","1souC5dTeyRov2bit2k2z4Y25DWD9mh8a"],["♻️ יד שנייה","1QhLAW2V_OjEGzdtxY7FJ2oNtTTaAiDXc"],["🖼️ תמונות פרסום","1buaQsCHl4QSQcHd6Z2j835jMJRHdFTsr"]]]]};
+function libOpen(){ const box=$("libList"); if (box.dataset.done) return; box.dataset.done=1;
+  const a=(t,id,cls)=>{ const e=document.createElement("a"); e.className=cls; e.href="https://drive.google.com/drive/folders/"+id; e.target="_blank"; e.rel="noopener"; e.textContent=t; e.style.textDecoration="none"; return e; };
+  box.appendChild(a(LIB.root[0]+" "+LIB.root[1],LIB.root[2],"btn btn-gold"));
+  LIB.groups.forEach(([t,id,subs])=>{ const sec=document.createElement("section"); sec.className="rdSet"; sec.appendChild(a(t,id,"btn btn-ghost"));
+    const row=document.createElement("div"); row.className="row"; subs.forEach(([st,sid])=>row.appendChild(a(st,sid,"btn btn-ghost btn-small"))); sec.appendChild(row); box.appendChild(sec); }); }
 /* ----- all ready videos (every series in this phone + every request Claude knows about) ----- */
 const RD_DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 function rdDate(s){ const [y,m,d]=s.split("-").map(Number); const t=new Date(y,m-1,d); return `יום ${RD_DAYS[t.getDay()]} ${d}.${m}`; }
@@ -4483,6 +4502,6 @@ $("woImgBtn").onclick=async()=>{ const out=$("woOut"); out.textContent="מכין
   if (!(await shareFiles(files,out))){ files.forEach((f,i)=>setTimeout(()=>plainDownload(f,f.name),i*400)); out.textContent="נשמר בתיקיית ההורדות ✓"; } }catch(e){ out.textContent="⚠️ "+e.message; } };
 $("woSavePdf").onclick=async()=>{ const out=$("woOut"); try{ const pdf=await woPdf(await woPages(woCur)); plainDownload(pdf,woFileBase(woCur)+".pdf"); out.textContent="ה-PDF נשמר בתיקיית ההורדות ✓"; }catch(e){ out.textContent="⚠️ "+e.message; } };
 
-const tkImp=tkImport(); if (tkImp) appGo(tkImp); else appGo(location.hash==="#video"?"video":location.hash==="#daily"?"daily":location.hash==="#rem"?"rem":location.hash==="#nechamit"?"nm":location.hash==="#docs"?"docs":"home");
+const tkImp=tkImport(); if (tkImp) appGo(tkImp); else appGo(location.hash==="#video"?"video":location.hash==="#daily"?"daily":location.hash==="#rem"?"rem":location.hash==="#nechamit"?"nm":location.hash==="#docs"?"docs":location.hash==="#lib"?"lib":location.hash==="#ready"?"ready":"home");
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script></body></html>

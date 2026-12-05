@@ -194,6 +194,14 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 - Same character + modesty rules (section 3), a new outfit (kitchen-appropriate, apron allowed), no text on her face (4-text). Music: the request's `music`.
 - Item date = the request's `start` (today); if today already passed by the time it is done, still use that date (the app shows it under the request).
 
+## 4L. Nechami's library in Google Drive ("הספרייה של נחמי", folder id 1wbNQCwKWjAFMYGvmqzTgHYWK2jDPR7cz)
+- Shared by the owner with Nechami. Sub-folders: מתכונים (עוגות ומאפים / תבשילים ומנות עיקריות / סלטים / קינוחים / שבת וחג), סרטונים (סרטוני נחמית / סרטוני חיזוק / סרטוני פרסום),
+  תמונות (משפחה / עסק / מודעות), פרסומים (השבת אבידה / שידוכים / יד שנייה / תמונות פרסום). Find a sub-folder id with search_files (`'<root>' in ancestors`).
+- When a request says "מהספרייה" / names a recipe, photo or video that is in the library: search there (title / fullText) and use that file (read_file_content / download_file_content).
+- After publishing a recipe video (4r), if the Drive connector can create a file with the mp4, put a copy in the matching מתכונים sub-folder (by dish type), named "<dish> – נחמית.mp4";
+  a finished Nechamit video may go to סרטונים/סרטוני נחמית the same way. If uploading fails, skip it silently (the app already has the video).
+- Never delete or move her files, never change sharing. Family photos are private: never put them in the public repo unless she asked for that exact photo in a video.
+
 ## 4c. Tehillim page design (kind chapter)
 - Make ONE clean page background in the style of the sample: 1080×1920, same colors/frame/ornaments/feel, with a large empty, calm area for text and NO letters at all
   (ChatGPT image, then check it has no text; regenerate if it does). Save as `pool/<id>/style.jpg` (JPEG ~85%). The app writes the real chapter on it each day.
