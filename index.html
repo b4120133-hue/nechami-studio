@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 98</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 99</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -4052,6 +4052,7 @@ $("libShow").onclick=()=>{ const tp=gToken(); tp.then(()=>libFetch()).catch(e=>{
 function libOpen(){ const box=$("libList"); if (box.dataset.done) return; box.dataset.done=1;
   const a=(t,id,cls)=>{ const e=document.createElement("a"); e.className=cls; e.href="https://drive.google.com/drive/folders/"+id; e.target="_blank"; e.rel="noopener"; e.textContent=t; e.style.textDecoration="none"; return e; };
   box.appendChild(a(LIB.root[0]+" "+LIB.root[1],LIB.root[2],"btn btn-gold"));
+  box.appendChild(a("📥 למיון – מה שהועלה ועוד לא סודר","1kkZ56H5SJ-UrWKVupQ0x9ELdQ9vM6ZeB","btn btn-ghost"));
   LIB.groups.forEach(([t,id,subs])=>{ const sec=document.createElement("section"); sec.className="rdSet"; sec.appendChild(a(t,id,"btn btn-ghost"));
     const row=document.createElement("div"); row.className="row"; subs.forEach(([st,sid])=>row.appendChild(a(st,sid,"btn btn-ghost btn-small"))); sec.appendChild(row); box.appendChild(sec); }); }
 /* ----- all ready videos (every series in this phone + every request Claude knows about) ----- */
