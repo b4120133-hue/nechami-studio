@@ -92,6 +92,30 @@
    "mode": "range",
    "approve": "each",
    "sample": false
+  },
+  {
+   "id": "nmxayep2p",
+   "kind": "nm_free",
+   "name": "לילה טוב",
+   "text": "סרטון כל ערב של לילה טוב אני רוצה סרטון יפה ללילה טוב שיהיה אווירה יפה נעימה פלוס משפט לילה טוב איזה משפט מסכם לכל היום בסדר אורך הסרטון 30 שניות",
+   "time": "23:50",
+   "days": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0
+   ],
+   "music": "quiet",
+   "voice": false,
+   "secs": 30,
+   "start": "2026-12-06",
+   "end": null,
+   "mode": "repeat",
+   "approve": "first",
+   "sample": false
   }
  ]
 }
