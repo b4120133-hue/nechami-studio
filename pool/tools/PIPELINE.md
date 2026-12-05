@@ -117,6 +117,9 @@ c. **Video — Grok** (grok.com/imagine). Push the image to `pool/src/<id>_<date
    ```
    The recording always freezes ~1 s near the start: check frame gaps (`ffprobe -show_entries frame=pts_time`) and cut the clip after the gap
    (`ffmpeg -ss <end of gap> -i x.webm -c:v libx264 -crf 16 -r 30 -an clip.mp4`, usually -ss 1.3–1.5). A 9–10 s clip is fine.
+   **30 s extend clips (Dec 2026):** shot 2 often has no Grok speech (she just works) and shot 3's last seconds may glitch (duplicated floating cards, an object over a face).
+   Check 1 fps from 24 s on, cut before the glitch (`-t 26`), and place the voice lines yourself with ffmpeg `adelay` (shot 2 at ~15.3 s, shot 3 at ~20.3 s) – narration over her working is fine.
+   Scenic (water/leaves) clips come out big (10 s ≈ 14 MB): use the MediaRecorder shrink below.
    **Grok adds things on its own** (e.g. it lit unlit Shabbat candles in a Friday-morning scene, even when told not to). Always zoom on key details
    in several frames; if only part of the clip is wrong, use the good part (≥7 s); otherwise regenerate.
 
