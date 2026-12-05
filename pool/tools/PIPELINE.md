@@ -129,7 +129,9 @@ d. **Voice + talking** (Nechamit speaks when the request has `voice: true`, and 
      Length up to 30 s: first shot 15 s (Video duration menu → 15s), then **Extend** (+10s) for shot 2, then Extend again (+10s; it starts at 0:20 and ends at 0:30,
      overwriting the last 5 s of shot 2 – so shot 2's line must end by ~0:20). Open the duration menu with JS (`[aria-label="Video duration"]` click, then the `menuitemradio`),
      because a scaled viewport hides it. Keep the viewport at "desktop" on grok.com.
-     Click Extend by coordinate (from a screenshot), not by `ref` – a ref click landed on the frame strip and moved the window. Before typing, check the label
+     Click Extend by coordinate (from a screenshot), not by `ref` – a ref click landed on the frame strip and moved the window.
+     If the right-hand panel is cut off in the screenshot (Dec 2026, 1024-wide page in an 800-wide shot), a JS click works:
+     `[...document.querySelectorAll('button')].find(b=>/^Extend/.test(b.innerText)).click()`, then `document.querySelector('[contenteditable=true]').focus()` and type. Before typing, check the label
      (`document.body.innerText.match(/0:\d\d\s*→\s*0:\d\d/)`): it must read `0:15→0:25`, then `0:20→0:30`. Once it read `0:10→0:20` and the result was a 20 s
      clip with shot 2 dropped (still usable: voicetrack `0-10` + `10-20`).
    - **ElevenLabs makes her voice:** elevenlabs.io/app/speech-synthesis/text-to-speech (voice **נחמית** is already selected). Before generating, hook fetch once:
