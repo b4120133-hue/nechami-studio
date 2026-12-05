@@ -6,6 +6,11 @@ This runbook keeps **30 days of ready videos** for every request in `pool/<reque
 
 Everything user-facing is Hebrew. Never put the owner's email address in any file in this repo (it is public).
 
+## Keep this runbook up to date (the owner's standing instruction)
+Claude wrote this runbook and Claude keeps it current. Whenever a run learns something the next run needs (a tool changed, a site behaves
+differently, a workaround, a mistake to avoid), edit this file in the same run, commit and push it ("pool: runbook – …"). Do not ask the owner first;
+just mention the change in one line of the Hebrew summary. Keep it short: replace outdated advice instead of piling on.
+
 ## 00. Before anything (every run)
 - **Shabbat:** run `python3 pool/tools/shabbat.py`. If it prints `NOT_YET …`, it is still Shabbat: do NOTHING else (no browser, no computer, no mail, no commits) and end the run with one Hebrew line ("עדיין שבת – לא עושים כלום").
 - **One run at a time:** runs are frequent (on Motzei Shabbat every 30 minutes). After pulling the repo, if `pool/lock.json` exists and its `started` time is less than
@@ -17,6 +22,9 @@ Everything user-facing is Hebrew. Never put the owner's email address in any fil
 - Always `git pull --rebase --autostash` before committing. Never force-push (another app lives in `kupa/`).
 - Tools are in `pool/tools/`: `compose.py`, `music.py`, `overlays.js`, `grab.py`, `rubik800.woff2`, `logo.png`.
 - The browser is the **built-in browser** on the owner's Windows computer (`Claude_Browser` tools). ChatGPT and Grok are signed in there and the sites are allowed. If the computer can't be reached, stop and report.
+- **Tabs (Dec 2026):** `preview_start` does NOT open a second tab – it reloads the current one and a ChatGPT prompt sent there is lost. For parallel work use
+  `tabs_create`, then `navigate` that tabId. 3 tabs in parallel work well; a 4th new tab sometimes hangs ("timed out") – close it and reuse a finished tab.
+- **Pulling files out:** pull each 600000-char piece with its OWN `javascript_tool` call (several calls in one message are fine). Inside `browser_batch` the result gets cut and the pieces are lost.
 
 ## 1. Requests
 - Gmail: search `NECHAMIT-REQUEST newer_than:120d` (subjects: `בקשה לנחמית:`, `בקשה לתוכן יומי:`, `בקשה לעיצוב תהילים:`). For each message take the JSON after `NECHAMIT-REQUEST:` (join wrapped lines).
@@ -94,6 +102,19 @@ c. **Video — Grok** (grok.com/imagine). Push the image to `pool/src/<id>_<date
    attach it with the same crossOrigin trick (the input accepts image/jpeg…), make sure "Video" mode is on, type an English motion prompt
    (gentle, cheerful, same style, keep faces and clothes consistent, no text), Enter. Wait until a `video` with `src` on assets.grok.com and duration>0.
    `const b=await (await fetch(v.src,{credentials:'include'})).blob();` → base64 into `window.__all` → pieces → `grab.py`. Check frames (contact sheet) before using it.
+   **Dec 2026:** in a background tab the `video` src stays empty – use `https://assets.grok.com/users/<user>/generated/<post id>/generated_video.mp4`
+   (user id: search the page HTML for `assets.grok.com/users/…`; post id from the URL). These files are now 7–15 MB (20–34 pieces). Shrink them in the page first
+   (~5 MB, 12 pieces):
+   ```js
+   const src=await (await fetch(URL_MP4,{credentials:'include'})).blob(); const v=document.createElement('video'); v.muted=true; v.src=URL.createObjectURL(src);
+   v.style.cssText='position:fixed;left:0;top:0;width:200px;opacity:.01;z-index:-1'; document.body.appendChild(v); await new Promise(r=>v.oncanplaythrough=r);
+   const rec=new MediaRecorder(v.captureStream(),{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:4500000}); const ch=[]; rec.ondataavailable=e=>ch.push(e.data);
+   await v.play(); rec.start(); await new Promise(r=>v.onended=r); rec.stop(); await new Promise(r=>rec.onstop=r); /* new Blob(ch) → base64 → window.__all2 */
+   ```
+   The recording always freezes ~1 s near the start: check frame gaps (`ffprobe -show_entries frame=pts_time`) and cut the clip after the gap
+   (`ffmpeg -ss <end of gap> -i x.webm -c:v libx264 -crf 16 -r 30 -an clip.mp4`, usually -ss 1.3–1.5). A 9–10 s clip is fine.
+   **Grok adds things on its own** (e.g. it lit unlit Shabbat candles in a Friday-morning scene, even when told not to). Always zoom on key details
+   in several frames; if only part of the clip is wrong, use the good part (≥7 s); otherwise regenerate.
 
 d. **Voice + talking** (Nechamit speaks when the request has `voice: true`, and for greetings/tips/crafts by default):
    - Write the script per shot in Hebrew. Words ElevenLabs says wrong are written in English letters (e.g. מקטרות → `miktarot`).
@@ -138,6 +159,8 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 - Always check a contact sheet (at least 4 frames incl. the first 4 s) before publishing; redo if any text touches a face.
 
 ## 4b. Good morning / good night / wise sentence (kinds morning, evening, custom)
+- A Friday item of this kind also gets the Shabbat card (4a): `"shabbat":{parasha,cities}`, music `shabbat`, caption with parasha + times. Avoid lit candles in
+  daytime scenes (prefer scenes without candles at all – Grok tends to light them).
 - Every day a **new, real wise sentence** that you write (emuna, simcha, chizuk, middot, calm for the night…), short (max ~15 words), correct Hebrew,
   never repeated (keep `history.lines` in index.json), never copied from the request or the sample. Keep it fitting for a religious (Haredi) women's community.
 - Video: ChatGPT image of a NEW scene in the sample's style (no people's faces unless the sample has them; no text in the image), then Grok animates it
