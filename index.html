@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 99</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 100</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -281,6 +281,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <button class="bigBtn alt" id="hNm" type="button"><img src="nechamit.jpg" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top">נחמית</button>
       <button class="bigBtn alt" id="hReady" type="button"><span>🎞️</span>סרטונים מוכנים</button>
       <button class="bigBtn alt" id="hDocs" type="button"><span>📄</span>הפקת מסמכים</button>
+      <button class="bigBtn" id="hApprove" type="button"><span>✅</span><b id="hApproveTxt" style="font-weight:inherit">סרטונים לאישור</b><small>מה שיודי סיים לערוך – לצפות, לאשר או לבקש תיקון</small></button>
       <button class="bigBtn alt" id="hStats" type="button"><span>📊</span>כניסות לקהילה ומנהל<small>כמה אנשים נכנסו, מה פתחו, וכל הספרייה עם „לפרסם בקהילה”</small></button>
       <button class="bigBtn alt" id="hLib" type="button"><span>📚</span>הספרייה של נחמי<small>מתכונים, סרטונים, תמונות ופרסומים – משותף לנחמי, ליודי ול-Claude</small></button>
     </div>
@@ -376,6 +377,14 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <p class="note" id="woOut" aria-live="polite"></p>
       <div id="woPrev"></div>
     </section>
+  </div>
+  <div id="apView" class="homeCol" hidden>
+    <p class="homeQ">✅ סרטונים לאישור</p>
+    <p class="note" style="text-align:center;margin:0">סרטונים שיודי סיים לערוך. צופים, ואז ״✓ מאשרת״ (בוחרים לאיזו תיקייה, ואם לפרסם בקהילה) או ״✏️ לתקן״.</p>
+    <button class="btn btn-gold" id="apLoad" type="button">🔄 לטעון / לרענן</button>
+    <p class="note" id="apOut" aria-live="polite" style="text-align:center;margin:0"></p>
+    <div id="apList" class="homeCol" style="padding:0"></div>
+    <div id="apFix" class="homeCol" style="padding:0"></div>
   </div>
   <div id="libView" class="homeCol" hidden>
     <p class="homeQ">📚 הספרייה של נחמי</p>
@@ -3372,9 +3381,10 @@ $("tabVid").onclick=()=>{ try{ history.replaceState(null,"","#video");}catch(e){
 window.addEventListener("hashchange",()=>{ showTab(location.hash==="#video"?"video":"ads"); });
 
 /* ================= HOME / NAVIGATION ================= */
-function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs"; $("readyView").hidden=where!=="ready"; $("libView").hidden=where!=="lib";
+function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs"; $("readyView").hidden=where!=="ready"; $("libView").hidden=where!=="lib"; $("apView").hidden=where!=="approve";
   if (where==="nm"||where==="daily"){ TK_MODE=where; $(where==="nm"?"nmSlot":"dailyView").appendChild($("dailySlot")); }
   if (where==="nm"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="נחמית – סרטונים מוכנים כל יום"; dailyOpen(); return; }
+  if (where==="approve"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="סרטונים שמחכים לאישור"; if (GT.tok&&Date.now()<GT.exp) apLoad().catch(()=>{}); return; }
   if (where==="lib"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הספרייה המשותפת בדרייב"; libOpen(); return; }
   if (where==="ready"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="כל הסרטונים שמוכנים לך"; readyOpen(); return; }
   if (where==="docs"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הזמנות עבודה ומסמכים – מוכנים לשליחה"; docOpen(); return; }
@@ -3388,7 +3398,7 @@ function vEmptyUI(){ const empty=!V.imgs.length, vis=!$("videoView").hidden; $("
 $("hEdit").onclick=()=>{ $("homeTop").hidden=true; $("homeMain").hidden=false; };
 $("hBack0").onclick=()=>appGo("home");
 $("hDaily").onclick=()=>appGo("daily");
-$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hReady").onclick=()=>appGo("ready"); $("hDocs").onclick=()=>appGo("docs"); $("hStats").onclick=()=>NMADMIN.open(); $("hLib").onclick=()=>appGo("lib");
+$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hReady").onclick=()=>appGo("ready"); $("hDocs").onclick=()=>appGo("docs"); $("hStats").onclick=()=>NMADMIN.open(); $("hLib").onclick=()=>appGo("lib"); $("hApprove").onclick=()=>appGo("approve");
 $("hNew").onclick=()=>{ $("homeMain").hidden=true; $("homeNew").hidden=false; };
 $("hOpen").onclick=()=>{ $("homeMain").hidden=true; $("homeList").hidden=false; $("hListSlot").appendChild($("pjList")); projList(); };
 $("hBack1").onclick=$("hBack2").onclick=()=>{ appGo("home"); $("homeTop").hidden=true; $("homeMain").hidden=false; };
@@ -3406,7 +3416,7 @@ function goBack(){ const vis=id=>$(id)&&!$(id).hidden;
   if (vis("videoView")||vis("adsView")){ (async()=>{ await $("goHome").onclick(); $("homeTop").hidden=true; $("homeMain").hidden=false; })(); return; }
   if (vis("docForm")){ $("woBack").click(); return; }
   if (vis("docListBox")){ docOpen(); return; }
-  if (vis("gfxView")||vis("dailyView")||vis("remView")||vis("nmView")||vis("docView")||vis("readyView")||vis("libView")){ appGo("home"); return; }
+  if (vis("gfxView")||vis("dailyView")||vis("remView")||vis("nmView")||vis("docView")||vis("readyView")||vis("libView")||vis("apView")){ appGo("home"); return; }
   if (vis("homeNew")){ $("hBack1").click(); return; }
   if (vis("homeList")){ $("hBack2").click(); return; }
   if (vis("homeMain")){ $("hBack0").click(); return; }
@@ -3984,7 +3994,7 @@ function lockShow(){ if (lockState()) { $("lock").hidden=true; return; } $("lock
 $("lockBtn").onclick=()=>{ const o=$("lockOut"); o.textContent="פותח את גוגל…";
   gToken("select_account").then(async t=>{ const u=await (await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+t}})).json(); const h=await sha256(u.email||"");
     if (!OK_H.includes(h)){ o.textContent="החשבון "+(u.email||"")+" לא מורשה להיכנס לסטודיו."; try{ google.accounts.oauth2.revoke(t,()=>{}); }catch(e){} GT.tok=null; return; }
-    try{ localStorage.setItem("studioAuth",JSON.stringify({h,e:u.email,exp:Date.now()+60*864e5})); }catch(e){} o.textContent=""; $("lock").hidden=true; tkSync().catch(()=>{}); }).catch(e=>{ o.textContent=e.message; }); };
+    try{ localStorage.setItem("studioAuth",JSON.stringify({h,e:u.email,exp:Date.now()+60*864e5})); }catch(e){} o.textContent=""; $("lock").hidden=true; tkSync().catch(()=>{}); apCount(); }).catch(e=>{ o.textContent=e.message; }); };
 lockShow();
 async function dApi(path,opt){ const t=await gToken(); const r=await fetch((/^https:/.test(path)?"":DAPI)+path,Object.assign({},opt||{},{headers:Object.assign({Authorization:"Bearer "+t},(opt&&opt.headers)||{})}));
   if (r.status===401){ GT.tok=null; throw new Error("צריך להתחבר שוב לגוגל – לוחצים שוב."); } if (!r.ok) throw new Error("דרייב: "+r.status); return r; }
@@ -4026,6 +4036,48 @@ async function tkSync(){ if (syncing) return; syncing=true; const out=$("syncOut
   }catch(e){ if (out) out.textContent="⚠️ "+e.message; } finally{ syncing=false; } }
 $("syncBtn").onclick=()=>{ const tp=gToken(); tp.then(()=>tkSync()).catch(e=>{ $("syncOut").textContent="⚠️ "+e.message; }); };
 setInterval(()=>{ if (GT.tok&&Date.now()<GT.exp&&!syncing&&(visEl("dailyView")||visEl("nmView"))) tkSync().catch(()=>{}); },120000);
+/* ----- videos Yudi finished (sent from his Claude chat into Drive) wait here for Nechami's OK ----- */
+const APF="1fV1d2_7pbMmXN9kDHQZ52nIK0vXSw2Gy", FIXF="1GF9WtQJxMTcjLRU9-_ENh8eN3LmQBE9C";
+let LIBF=null;
+async function libFolders(){ if (LIBF) return LIBF; const f={}; let q=[LIBROOT], paths={[LIBROOT]:""};
+  while (q.length){ const ch=q.splice(0,25); const r=await (await dApi("/files?pageSize=1000&fields=files(id,name,parents)&q="+encodeURIComponent("("+ch.map(id=>dq(id)+" in parents").join(" or ")+") and mimeType='application/vnd.google-apps.folder' and trashed=false"))).json();
+    (r.files||[]).forEach(x=>{ const p=paths[x.parents[0]]; paths[x.id]=(p?p+" › ":"")+x.name; q.push(x.id); }); }
+  Object.keys(paths).forEach(id=>{ if (id!==LIBROOT&&id!==APF&&id!==FIXF) f[id]=paths[id]; }); return LIBF=f; }
+async function apFiles(folder){ const r=await (await dApi("/files?pageSize=200&orderBy=createdTime desc&fields=files(id,name,mimeType,thumbnailLink,webViewLink,createdTime,description,size)&q="+encodeURIComponent(dq(folder)+" in parents and trashed=false"))).json(); return r.files||[]; }
+async function apCount(){ try{ if (!(GT.tok&&Date.now()<GT.exp)) return; const n=(await apFiles(APF)).length; $("hApproveTxt").textContent=n?`סרטונים לאישור (${n} מחכים!)`:"סרטונים לאישור"; }catch(e){} }
+async function apLoad(){ const out=$("apOut"), box=$("apList"), fixBox=$("apFix"); out.textContent="טוען…";
+  const [files,fix,folders]=await Promise.all([apFiles(APF),apFiles(FIXF),libFolders()]);
+  box.innerHTML=""; out.textContent=files.length?`${files.length} מחכים לאישור`:"✓ אין כרגע סרטונים שמחכים לאישור."; $("hApproveTxt").textContent=files.length?`סרטונים לאישור (${files.length} מחכים!)`:"סרטונים לאישור";
+  const opts=Object.entries(folders).filter(([id,p])=>p.indexOf("›")>0||!Object.values(folders).some(q=>q.startsWith(p+" ›"))).sort((a,b)=>a[1].localeCompare(b[1],"he"));
+  const defId=(opts.find(([id,p])=>/סרטוני פרסום$/.test(p))||opts[0]||[""])[0];
+  files.forEach(f=>{ const card=document.createElement("section"); card.className="rdSet";
+    const h=document.createElement("b"); h.textContent=f.name.replace(/\.[^.]+$/,""); const meta=document.createElement("small"); meta.textContent=" · "+new Date(f.createdTime).toLocaleString("he-IL",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}); h.appendChild(meta);
+    const st=document.createElement("p"); st.className="note"; st.style.margin="0"; const row=document.createElement("div"); row.className="row";
+    const play=document.createElement("button"); play.type="button"; play.className="btn btn-ghost btn-small"; play.textContent="▶ לצפייה";
+    play.onclick=async()=>{ play.disabled=true; play.textContent="טוען…"; try{ const b=await (await dApi("/files/"+f.id+"?alt=media")).blob(); const v=document.createElement(/^image/.test(f.mimeType)?"img":"video"); v.src=URL.createObjectURL(b); if (v.tagName==="VIDEO"){ v.controls=true; v.playsInline=true; v.autoplay=true; } v.style.cssText="width:100%;max-width:320px;border-radius:14px"; card.insertBefore(v,row); play.remove(); }catch(e){ play.disabled=false; play.textContent="▶ לצפייה"; st.textContent="⚠️ "+e.message; } };
+    const ok=document.createElement("button"); ok.type="button"; ok.className="btn btn-gold btn-small"; ok.textContent="✓ מאשרת";
+    const fx=document.createElement("button"); fx.type="button"; fx.className="btn btn-ghost btn-small"; fx.textContent="✏️ לתקן";
+    const okBox=document.createElement("div"); okBox.className="opt-group"; okBox.hidden=true;
+    const sel=document.createElement("select"); opts.forEach(([id,p])=>{ const o=document.createElement("option"); o.value=id; o.textContent=p; if (id===defId) o.selected=true; sel.appendChild(o); });
+    const lab=document.createElement("label"); lab.className="check"; const pc=document.createElement("input"); pc.type="checkbox"; lab.append(pc," 📤 וגם לפרסם בקהילה עכשיו");
+    const go=document.createElement("button"); go.type="button"; go.className="btn btn-gold btn-small"; go.textContent="✓ לאשר ולהעביר";
+    okBox.append(Object.assign(document.createElement("span"),{className:"note",textContent:"לאיזו תיקייה בספרייה?"}),sel,lab,go);
+    const fxBox=document.createElement("div"); fxBox.className="opt-group"; fxBox.hidden=true; const ta=document.createElement("textarea"); ta.placeholder="מה לתקן? למשל: לקצר את הסוף, מוזיקה שקטה יותר, לתקן את המחיר בכיתוב"; ta.style.minHeight="80px";
+    const mic=document.createElement("button"); mic.type="button"; mic.className="btn btn-ghost btn-small"; mic.textContent="🎤 להגיד בקול";
+    mic.onclick=()=>{ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if (!SR){ st.textContent="אפשר להשתמש במיקרופון של המקלדת."; return; } const r=new SR(); r.lang="he-IL"; mic.textContent="🎙️ מקשיב…"; r.onresult=e=>{ ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+e.results[0][0].transcript; }; r.onend=r.onerror=()=>{ mic.textContent="🎤 להגיד בקול"; }; try{ r.start(); }catch(e){} };
+    const send=document.createElement("button"); send.type="button"; send.className="btn btn-gold btn-small"; send.textContent="↩️ להחזיר ליודי לתיקון"; fxBox.append(ta,mic,send);
+    ok.onclick=()=>{ okBox.hidden=!okBox.hidden; fxBox.hidden=true; }; fx.onclick=()=>{ fxBox.hidden=!fxBox.hidden; okBox.hidden=true; if (!fxBox.hidden) ta.focus(); };
+    go.onclick=async()=>{ go.disabled=true; go.textContent="מעביר…"; try{ await dApi("/files/"+f.id+"?addParents="+sel.value+"&removeParents="+APF+"&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({description:"אושר ע״י נחמי "+new Date().toLocaleDateString("he-IL")})});
+        if (pc.checked) await dApi("/files/"+f.id+"/copy?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name,parents:[COMM]})});
+        card.innerHTML=`<b>✓ ${f.name.replace(/</g,"&lt;")}</b><p class="note" style="margin:0">אושר ועבר ל״${sel.options[sel.selectedIndex].text}״${pc.checked?" ופורסם בקהילה":""}.</p>`; apCount(); }catch(e){ go.disabled=false; go.textContent="✓ לאשר ולהעביר"; st.textContent="⚠️ "+e.message; } };
+    send.onclick=async()=>{ if (!ta.value.trim()){ st.textContent="כותבים או אומרים מה לתקן."; return; } send.disabled=true; send.textContent="שולח…";
+      try{ await dApi("/files/"+f.id+"?addParents="+FIXF+"&removeParents="+APF+"&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({description:"לתקן: "+ta.value.trim()})});
+        card.innerHTML=`<b>↩️ ${f.name.replace(/</g,"&lt;")}</b><p class="note" style="margin:0">חזר ליודי לתיקון: ${ta.value.trim().replace(/</g,"&lt;")}</p>`; apCount(); }catch(e){ send.disabled=false; send.textContent="↩️ להחזיר ליודי לתיקון"; st.textContent="⚠️ "+e.message; } };
+    row.append(play,ok,fx); card.append(h,row,okBox,fxBox,st); box.appendChild(card); });
+  fixBox.innerHTML=fix.length?`<p class="homeQ" style="font-size:18px">↩️ חזרו ליודי לתיקון (${fix.length})</p>`:"";
+  fix.forEach(f=>{ const d=document.createElement("div"); d.className="rdItem"; d.style.cursor="default"; d.innerHTML=`<div><b>${f.name.replace(/</g,"&lt;")}</b><br><small>${String(f.description||"").replace(/</g,"&lt;")}</small></div>`; fixBox.appendChild(d); }); }
+$("apLoad").onclick=()=>{ const tp=gToken(); tp.then(()=>apLoad()).catch(e=>{ $("apOut").textContent="⚠️ "+e.message; }); };
+setInterval(apCount,5*60e3);
 /* ----- Nechami's shared Drive library (opens in Google Drive, where both are signed in) ----- */
 const LIB={root:["📚","כל הספרייה","1wbNQCwKWjAFMYGvmqzTgHYWK2jDPR7cz"],groups:[
   ["🍲 מתכונים","1VoAjHcVa6TRrur8HJuLRgxi_RQFW1VQ2",[["🎂 עוגות ומאפים","1G3c0XyeAdFNNu69u81ZDOcGyJ4Vde8H1"],["🍲 תבשילים ומנות עיקריות","1RPXMvnF3ZgmAhWuIvupUWBm3Mknesq8o"],["🥗 סלטים","16lzqUCXyzjkAeuu70SFJibpJW9ZpTpvQ"],["🍮 קינוחים","1DafSgEXGY8DCtGMhAn36VjS12gbZnFS-"],["🕯️ שבת וחג","1wFRqzOOfHArWZA86O9Y1ezayvpaOIDP_"]]],
@@ -4593,7 +4645,7 @@ $("woImgBtn").onclick=async()=>{ const out=$("woOut"); out.textContent="מכין
   if (!(await shareFiles(files,out))){ files.forEach((f,i)=>setTimeout(()=>plainDownload(f,f.name),i*400)); out.textContent="נשמר בתיקיית ההורדות ✓"; } }catch(e){ out.textContent="⚠️ "+e.message; } };
 $("woSavePdf").onclick=async()=>{ const out=$("woOut"); try{ const pdf=await woPdf(await woPages(woCur)); plainDownload(pdf,woFileBase(woCur)+".pdf"); out.textContent="ה-PDF נשמר בתיקיית ההורדות ✓"; }catch(e){ out.textContent="⚠️ "+e.message; } };
 
-const tkImp=tkImport(); if (tkImp) appGo(tkImp); else appGo(location.hash==="#video"?"video":location.hash==="#daily"?"daily":location.hash==="#rem"?"rem":location.hash==="#nechamit"?"nm":location.hash==="#docs"?"docs":location.hash==="#lib"?"lib":location.hash==="#ready"?"ready":"home");
+const tkImp=tkImport(); if (tkImp) appGo(tkImp); else appGo(location.hash==="#video"?"video":location.hash==="#daily"?"daily":location.hash==="#rem"?"rem":location.hash==="#nechamit"?"nm":location.hash==="#docs"?"docs":location.hash==="#lib"?"lib":location.hash==="#approve"?"approve":location.hash==="#ready"?"ready":"home");
 </script>
 <script>window.NMAPP="סטודיו";
 /* ===== Nechami admin core (shared by the community app and the studio) =====
