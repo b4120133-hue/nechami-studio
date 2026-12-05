@@ -168,6 +168,18 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
   (or a short blessing). Music per request. If `voice` is true, read the sentence with ElevenLabs (voice נחמית) and pass it to compose.py.
 - WhatsApp caption `text`: the sentence + a short blessing.
 
+## 4r. Recipe video (kind nm_recipe) – "Nechamit makes this recipe"
+- Usually `mode: once` for today: one video. Treat it as a NEW request and make it FIRST in the run (she is waiting for it).
+- The recipe comes in `text` (pasted recipe, or a link), and/or a sample: a photo of the recipe in the body (`NECHAMIT-SAMPLE:` … `:END`, read it carefully),
+  or a VIDEO attachment (download_gmail_attachment; look at frames + listen if needed). For a link: WebFetch the page (website / YouTube description) and take
+  the real ingredients, amounts and steps. Never invent amounts; if something is unclear, say less rather than guess. Kashrut: keep it kosher (no meat+milk together).
+- Plan: shot 1 (0–15 s) Nechamit in her kitchen shows the ingredients and says what she is making; shot 2 (15–20 s) mixing / cooking; shot 3 (20–30 s) the finished dish,
+  she tastes / serves and smiles. She TALKS in all shots (voice true) – short, warm Hebrew lines (ElevenLabs voice נחמית, 4d).
+- End cards: `card_title` = the dish name, `need` = the full ingredient list WITH amounts (`needT`:"מה צריך"), `how` = the steps in short lines (`howT`:"איך מכינים"),
+  as many cards as needed so everything is readable (card_secs ~4 per card). `text` (WhatsApp caption) = dish name + ingredients + steps, ready to share.
+- Same character + modesty rules (section 3), a new outfit (kitchen-appropriate, apron allowed), no text on her face (4-text). Music: the request's `music`.
+- Item date = the request's `start` (today); if today already passed by the time it is done, still use that date (the app shows it under the request).
+
 ## 4c. Tehillim page design (kind chapter)
 - Make ONE clean page background in the style of the sample: 1080×1920, same colors/frame/ornaments/feel, with a large empty, calm area for text and NO letters at all
   (ChatGPT image, then check it has no text; regenerate if it does). Save as `pool/<id>/style.jpg` (JPEG ~85%). The app writes the real chapter on it each day.
