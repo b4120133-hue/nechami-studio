@@ -26,6 +26,9 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
   `tabs_create`, then `navigate` that tabId. 3 tabs in parallel work well; a 4th new tab sometimes hangs ("timed out") – close it and reuse a finished tab.
 - **Background tabs don't render:** grok.com in a tab that is not in front has no file input (`t is null`) – `tabs_select` the tab before attaching an image or recording a clip.
 - **Pulling files out:** pull each 600000-char piece with its OWN `javascript_tool` call (several calls in one message are fine). Inside `browser_batch` the result gets cut and the pieces are lost.
+  Split evenly (`P=Math.ceil(len/n)`) so no piece is small – a small last piece is dumped into the conversation instead of a file. A 30 s talking Grok clip is ~13 MB (29 pieces of 590000).
+- **ChatGPT tabs share the composer draft (Dec 2026):** typing in two new-chat tabs mixes the prompts. Per tab: attach, click the box, `ctrl+a Delete`, type, Enter – finish sending before typing in another tab.
+  The file input exists only in the tab in front (`tabs_select` first).
 
 ## 1. Requests
 - Gmail: search `NECHAMIT-REQUEST newer_than:120d` (subjects: `בקשה לנחמית:`, `בקשה לתוכן יומי:`, `בקשה לעיצוב תהילים:`). For each message take the JSON after `NECHAMIT-REQUEST:` (join wrapped lines).
@@ -123,12 +126,17 @@ d. **Voice + talking** (Nechamit speaks when the request has `voice: true`, and 
      Length up to 30 s: first shot 15 s (Video duration menu → 15s), then **Extend** (+10s) for shot 2, then Extend again (+10s; it starts at 0:20 and ends at 0:30,
      overwriting the last 5 s of shot 2 – so shot 2's line must end by ~0:20). Open the duration menu with JS (`[aria-label="Video duration"]` click, then the `menuitemradio`),
      because a scaled viewport hides it. Keep the viewport at "desktop" on grok.com.
+     Click Extend by coordinate (from a screenshot), not by `ref` – a ref click landed on the frame strip and moved the window. Before typing, check the label
+     (`document.body.innerText.match(/0:\d\d\s*→\s*0:\d\d/)`): it must read `0:15→0:25`, then `0:20→0:30`. Once it read `0:10→0:20` and the result was a 20 s
+     clip with shot 2 dropped (still usable: voicetrack `0-10` + `10-20`).
    - **ElevenLabs makes her voice:** elevenlabs.io/app/speech-synthesis/text-to-speech (voice **נחמית** is already selected). Before generating, hook fetch once:
      ```js
      if(!window.__fh){ window.__aud=[]; const of=window.fetch; window.fetch=async function(...a){ const r=await of.apply(this,a); try{ const u=String(a[0]&&a[0].url||a[0]);
        if(/stream/.test(u)){ r.clone().arrayBuffer().then(buf=>window.__aud.push({ct:r.headers.get('content-type'),buf})); } }catch(e){} return r; }; window.__fh=1; }
      ```
-     Click the text box, ctrl+a, type the line, click "Generate speech" (it makes 2 takes). After ~7 s return each `audio/*` buffer as base64 pieces, clear `window.__aud`, run `grab.py`.
+     Click ON the text line itself (clicking below it hits "Add speaker" and adds an empty block), ctrl+a, type, `ctrl+Return` generates (2 takes, ~9 s).
+     Do all lines of the run in one `browser_batch` (click/ctrl+a/type/ctrl+Return/wait 9/`javascript_tool` that moves `__aud` into `window.__lib[name]`),
+     then pack everything into one blob (16-byte name + uint32 length + mp3 per take) and pull it once (~2 MB for 24 takes).
    - **Replace Grok's voice:** `python3 pool/tools/voicetrack.py grok.mp4 voice.wav "0-15:s1a.mp3,s1b.mp3" "15-20:s2a.mp3,s2b.mp3" "20-30:s3a.mp3,s3b.mp3"`
      (it finds when Grok's character speaks in each shot and puts Nechamit's take there). Pass `voice.wav` to compose.py with `"voice_delay":0` in the spec.
    - Never use the paid lip-sync tools (Sync / HeyGen etc.) – too expensive.
