@@ -153,7 +153,7 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
   When the table has no entry for that Saturday, WebSearch "hebcal sedrot <next Hebrew year> Israel", WebFetch the hebcal.com/sedrot page from the results and extend the table.
 - Times: `python3 pool/tools/zmanim.py <Friday YYYY-MM-DD>` → candle lighting and Shabbat end for ירושלים, תל אביב, בית שמש (calibrated to the common luach).
 - Music for Shabbat items: `shabbat` (the real soundtrack in pool/tools/music/shabbat.m4a) with `"music_gain":1.0` when there is no voice.
-- The closing card uses `"shabbat":{"parasha":"…","cities":[…]}` in spec.json (overlays.js draws the times table), `"card_title":"שבת שלום"`, `"card_secs":7`, and `line` = the greeting.
+- The closing card uses `"shabbat":{"parasha":"…","cities":[…]}` in spec.json (parasha = the name only, e.g. `"שמות"` – overlays.js adds "פרשת" itself) (overlays.js draws the times table), `"card_title":"שבת שלום"`, `"card_secs":7`, and `line` = the greeting.
 - The WhatsApp caption `text` ends with: "📖 פרשת …" and the three cities with "הדלקת נרות / צאת השבת".
 
 ## 4a-talk. Nechamit TALKS in every Shabbat video (approved by the owner)
