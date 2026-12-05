@@ -24,6 +24,7 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - The browser is the **built-in browser** on the owner's Windows computer (`Claude_Browser` tools). ChatGPT and Grok are signed in there and the sites are allowed. If the computer can't be reached, stop and report.
 - **Tabs (Dec 2026):** `preview_start` does NOT open a second tab – it reloads the current one and a ChatGPT prompt sent there is lost. For parallel work use
   `tabs_create`, then `navigate` that tabId. 3 tabs in parallel work well; a 4th new tab sometimes hangs ("timed out") – close it and reuse a finished tab.
+- **Background tabs don't render:** grok.com in a tab that is not in front has no file input (`t is null`) – `tabs_select` the tab before attaching an image or recording a clip.
 - **Pulling files out:** pull each 600000-char piece with its OWN `javascript_tool` call (several calls in one message are fine). Inside `browser_batch` the result gets cut and the pieces are lost.
 
 ## 1. Requests
