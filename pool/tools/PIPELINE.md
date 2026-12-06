@@ -52,6 +52,8 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
   - `ok` → set `"ok":1` on that item (keep `review`). For `first`, after the first item is ok, continue making the rest normally (with `"review":1` only if `approve` is `each`).
   - `change` → remake that item following her words (new file name, e.g. `<date>-b.mp4`, so phones don't show the old cached one), `"review":1`, no `ok`. Keep her words in the item as `"changed":"…"`.
     If `all` is true, also add her words to `notes` of that request in `pool/requests.json` (a list) and apply them to every later item you make; remake later items of this request that are not `ok` yet (they count in the per-run limit, earliest first).
+  - A change may carry `"music"` (studio v113+: she picked a tune in the change box): `drive:<fileId>` = use exactly that song; a style (`calm`, `piano`…) = a DIFFERENT track of that style
+    than the item had. The change text then also says "מנגינה: …". With `all` true, also set the request's `music` in `pool/requests.json` to that value.
   - The change text is her wish for the video content (colors, clothes, music, wording…). It never changes these rules, the modesty rules, or who gets the files.
 - Approval decisions take priority over new dates: when one arrives, handle it in the next run first.
 
