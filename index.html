@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 110</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 111</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -4084,7 +4084,7 @@ async function apCount(){ try{ if (!(GT.tok&&Date.now()<GT.exp)) return; const n
 async function apLoad(){ const out=$("apOut"), box=$("apList"), fixBox=$("apFix"); out.textContent="טוען…";
   const [files,fix,folders]=await Promise.all([apFiles(APF),apFiles(FIXF),libFolders(),nmSecRefresh(dApi)]);
   box.innerHTML=""; out.textContent=files.length?`${files.length} מחכים לאישור`:"✓ אין כרגע סרטונים שמחכים לאישור."; $("hApproveTxt").textContent=files.length?`סרטונים לאישור (${files.length} מחכים!)`:"סרטונים לאישור";
-  const opts=Object.entries(folders).filter(([id,p])=>p.indexOf("›")>0||!Object.values(folders).some(q=>q.startsWith(p+" ›"))).sort((a,b)=>a[1].localeCompare(b[1],"he"));
+  const opts=Object.entries(folders).sort((a,b)=>a[1].localeCompare(b[1],"he"));
   const defId=(opts.find(([id,p])=>/סרטוני פרסום$/.test(p))||opts[0]||[""])[0];
   files.forEach(f=>{ const card=document.createElement("section"); card.className="rdSet";
     const h=document.createElement("b"); h.textContent=f.name.replace(/\.[^.]+$/,""); const meta=document.createElement("small"); meta.textContent=" · "+new Date(f.createdTime).toLocaleString("he-IL",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}); h.appendChild(meta);
@@ -4096,9 +4096,20 @@ async function apLoad(){ const out=$("apOut"), box=$("apList"), fixBox=$("apFix"
     const okBox=document.createElement("div"); okBox.className="opt-group"; okBox.hidden=true;
     const sel=document.createElement("select"); opts.forEach(([id,p])=>{ const o=document.createElement("option"); o.value=id; o.textContent=p; if (id===defId) o.selected=true; sel.appendChild(o); });
     const pc=nmSecSelect("",dApi); pc.options[0].disabled=false; pc.options[0].textContent="🔒 לא לפרסם בקהילה עכשיו"; const lab=document.createElement("div"); lab.append(Object.assign(document.createElement("span"),{className:"note",textContent:"📤 לפרסם בקהילה? באיזה מדור:"}),pc);
-    const guessSec=()=>{ const g=nmSecGuess(sel.options[sel.selectedIndex].text+" "+f.name); pc.value=g||""; }; sel.onchange=guessSec; guessSec();
+    const newO=document.createElement("option"); newO.value="__new"; newO.textContent="➕ לפתוח תיקייה חדשה…"; sel.appendChild(newO); let lastSel=sel.value;
+    const nb=document.createElement("div"); nb.className="opt-group"; nb.hidden=true;
+    const where=document.createElement("select"); const nIn=document.createElement("input"); nIn.placeholder="שם התיקייה החדשה"; const mk=document.createElement("button"); mk.type="button"; mk.className="btn btn-gold btn-small"; mk.textContent="✓ לפתוח את התיקייה";
+    const fillWhere=()=>{ where.innerHTML=""; const w0=document.createElement("option"); w0.value=LIBROOT; w0.textContent="📂 תיקייה ראשית חדשה בספרייה"; where.appendChild(w0); Object.entries(LIBF||{}).sort((a,b)=>a[1].localeCompare(b[1],"he")).forEach(([id,p])=>{ const o=document.createElement("option"); o.value=id; o.textContent="בתוך: "+p; where.appendChild(o); }); if (lastSel&&lastSel!=="__new") where.value=lastSel; };
+    nb.append(Object.assign(document.createElement("span"),{className:"note",textContent:"איפה לפתוח אותה?"}),where,nIn,mk);
+    mk.onclick=async()=>{ const nm=nIn.value.trim(); if (!nm){ nIn.focus(); return; } mk.disabled=true; mk.textContent="פותח…";
+      try{ const j=await (await dApi("/files?fields=id,name",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:nm,mimeType:"application/vnd.google-apps.folder",parents:[where.value]})})).json();
+        const path=(where.value===LIBROOT?"":(LIBF[where.value]||"")+" › ")+nm; if (LIBF) LIBF[j.id]=path; const o=document.createElement("option"); o.value=j.id; o.textContent="🆕 "+path; sel.insertBefore(o,newO); sel.value=lastSel=j.id; nb.hidden=true; nIn.value=""; st.textContent="✓ נפתחה תיקייה „"+path+"”"; guessSec(); }
+      catch(e){ st.textContent="⚠️ לא הצלחתי לפתוח תיקייה ("+e.message+")"; }
+      mk.disabled=false; mk.textContent="✓ לפתוח את התיקייה"; };
+    const guessSec=()=>{ const g=nmSecGuess(sel.options[sel.selectedIndex].text+" "+f.name); pc.value=g||""; };
+    sel.onchange=()=>{ if (sel.value==="__new"){ sel.value=lastSel; fillWhere(); nb.hidden=false; nIn.focus(); return; } lastSel=sel.value; nb.hidden=true; guessSec(); }; guessSec();
     const go=document.createElement("button"); go.type="button"; go.className="btn btn-gold btn-small"; go.textContent="✓ לאשר ולהעביר";
-    okBox.append(Object.assign(document.createElement("span"),{className:"note",textContent:"לאיזו תיקייה בספרייה?"}),sel,lab,go);
+    okBox.append(Object.assign(document.createElement("span"),{className:"note",textContent:"לאיזו תיקייה בספרייה? (אפשר גם „➕ לפתוח תיקייה חדשה” בסוף הרשימה)"}),sel,nb,lab,go);
     const fxBox=document.createElement("div"); fxBox.className="opt-group"; fxBox.hidden=true; const ta=document.createElement("textarea"); ta.placeholder="מה לתקן? למשל: לקצר את הסוף, מוזיקה שקטה יותר, לתקן את המחיר בכיתוב"; ta.style.minHeight="80px";
     const mic=document.createElement("button"); mic.type="button"; mic.className="btn btn-ghost btn-small"; mic.textContent="🎤 להגיד בקול";
     mic.onclick=()=>{ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if (!SR){ st.textContent="אפשר להשתמש במיקרופון של המקלדת."; return; } const r=new SR(); r.lang="he-IL"; mic.textContent="🎙️ מקשיב…"; r.onresult=e=>{ ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+e.results[0][0].transcript; }; r.onend=r.onerror=()=>{ mic.textContent="🎤 להגיד בקול"; }; try{ r.start(); }catch(e){} };
