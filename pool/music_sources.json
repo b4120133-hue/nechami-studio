@@ -48,6 +48,34 @@
    "source": "https://pixabay.com/music/modern-classical-spring-sunshine-piano-solo-ver-216052/",
    "license": "Pixabay Content License (free use, no attribution)",
    "added": "2026-12-06"
+  },
+  {
+   "style": "upbeat",
+   "title": "Upbeat Folk – folk_tales",
+   "source": "https://pixabay.com/music/folk-upbeat-folk-641001/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06"
+  },
+  {
+   "style": "upbeat",
+   "title": "Acoustic Upbeat – octosound",
+   "source": "https://pixabay.com/music/happy-childrens-tunes-acoustic-upbeat-301015/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06"
+  },
+  {
+   "style": "classic",
+   "title": "Spring (Allegro) – Vivaldi, The Modena Chamber Orchestra",
+   "source": "https://commons.wikimedia.org/wiki/File:The_Modena_Chamber_Orchestra_-_Vivaldi%27s_Spring,_RV_269_-_I._Allegro.ogg",
+   "license": "Public Domain Mark (owner) – Wikimedia Commons",
+   "added": "2026-12-06"
+  },
+  {
+   "style": "classic",
+   "title": "Eine kleine Nachtmusik (Allegro) – Mozart (Musopen)",
+   "source": "https://commons.wikimedia.org/wiki/File:Mozart_K525_Serenade_in_G_Major_1_-_Allegro.ogg",
+   "license": "Public domain – Wikimedia Commons",
+   "added": "2026-12-06"
   }
  ]
 }

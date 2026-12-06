@@ -212,6 +212,7 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 - Request field `music`: one of `happy|calm|classic|piano|upbeat|none`, or `drive:<fileId>` = exactly that song. Old values: quiet→calm, epic/drums→upbeat. Shabbat items → shabbat folder.
 - **Keep the folders stocked:** if a style folder has fewer than 4 tracks, add tracks (max ~4 per run) before making videos: only music you may use freely in videos –
   Pixabay Music (pixabay.com/music, free license, no attribution needed) or public-domain classical recordings (Musopen / Wikimedia Commons, marked Public Domain).
+  Wikimedia Commons (Dec 2026): in a commons.wikimedia.org tab, same-origin `/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=Musopen <work> filetype:audio&prop=imageinfo&iiprop=url|extmetadata` lists PD .ogg files; fetch the upload.wikimedia.org url in the page, then convert with `ffmpeg -af loudnorm=I=-16:TP=-1.5 -b:a 160k` (some recordings are very quiet).
   Choose pleasant, clean tracks that fit the style (classic = Mozart, Vivaldi, Bach, Pachelbel…; calm = soft acoustic/ambient; piano = solo piano). No vocals with words, no church music.
   Get them through the built-in browser (fetch the mp3 in the page → base64 pieces → grab.py), then upload with the Drive connector create_file
   (`base64Content` as `sha256:<hash>:<path>`, `disableConversionToGoogleType` true; the file must be in the session scratchpad folder with a simple name – a path under /home/claude/work was refused) into the style folder, named "<title> – <artist>.mp3". Keep a note of source+license in `pool/music_sources.json`.
@@ -225,7 +226,7 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 - Nothing else is needed for this kind (the text comes from Sefaria inside the app).
 - If the sample is a whole Tehillim page with ONE VERSE PER ROW and a numbered badge per verse (gold frame, title "תהילים • פרק …", logo at the bottom), the app already draws exactly that:
   write `pool/<id>/layout.json` = `{"theme":"rows"}` and do NOT make a style.jpg. Other app themes: parch, plum (see TEH_THEMES in index.html).
-- Already done: t1796386833368 → rows (owner's sample, 4 Dec 2026).
+- Already done: t1796386833368 → rows (owner's sample, 4 Dec 2026). t1796253291757 (her own app task) asked for light purple (6 Dec): made a lavender style.jpg (works for non-rows themes); a light-purple rows theme needs an app change (in app_requests.json).
 
 ## 5. Report
 End with a short Hebrew summary: how many videos were added per request and how many days ahead each request is now covered.
