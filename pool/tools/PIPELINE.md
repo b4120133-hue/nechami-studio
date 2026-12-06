@@ -188,6 +188,8 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
   (gentle motion, 10–15 s), then compose.py with `kicker` (e.g. "בוקר טוב" / "לילה טוב"), `title` = the sentence, and a `line` card = the sentence again
   (or a short blessing). Music per request. If `voice` is true, read the sentence with ElevenLabs (voice נחמית) and pass it to compose.py.
 - WhatsApp caption `text`: the sentence + a short blessing.
+- The sentence must fit THAT date: "שבוע טוב" / Shabbat-light lines only on a Saturday-night item (Sunday is already a weekday). Check the Hebrew date for holidays (e.g. Chanukah).
+- When she asks for a change, apply ALL of her words (e.g. "the sentence doesn't fit AND no Nechamit" = new sentence + no Nechamit), not just part of it.
 
 ## 4r. Recipe video (kind nm_recipe) – "Nechamit makes this recipe"
 - Usually `mode: once` for today: one video. Treat it as a NEW request and make it FIRST in the run (she is waiting for it).
