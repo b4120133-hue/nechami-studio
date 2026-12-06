@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 113</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 114</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -4169,9 +4169,13 @@ async function rdSets(){ const sets=[], seen=new Set();
   try{ const r=await fetch("pool/requests.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"}); if (r.ok){ const j=await r.json(); (j.requests||[]).forEach(q=>{ if (q&&q.id&&!seen.has(q.id)){ seen.add(q.id); sets.push({id:q.id,name:String(q.name||"סדרה").replace(/\s+/g," ")}); } }); } }catch(e){}
   return sets; }
 async function readyOpen(){ const box=$("rdList"), out=$("rdOut"); box.innerHTML=""; out.textContent="טוען את הסרטונים…";
-  const sets=await rdSets(), today=ymd(new Date()); let total=0;
+  const sets=await rdSets(), today=ymd(new Date()); let total=0, hidTot=0;
   for (const st of sets){ let j; try{ j=st.tk?await nmIndex(st.tk):await (await fetch("pool/"+st.id+"/index.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"})).json(); }catch(e){ continue; }
-    const items=(j.items||[]).filter(i=>i.date>=today).sort((a,b)=>a.date.localeCompare(b.date)); if (!items.length) continue; total+=items.length;
+    const all=(j.items||[]).filter(i=>i.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+    /* already handled (saved to the library, or approved) → hidden until its own day comes */
+    const handled=i=>!!(LIBSAVED[st.id+"@"+i.file]||i.ok||RV[st.id+"@"+i.date+"@"+(i.file||"")]==="ok");
+    const items=all.filter(i=>i.date===today||!handled(i)), hid=all.length-items.length; hidTot+=hid;
+    if (!items.length) continue; total+=items.length;
     const sec=document.createElement("section"); sec.className="rdSet"; const h=document.createElement("b"); h.textContent=`${st.name} · ${items.length} סרטונים`; sec.appendChild(h);
     const decs=[], sendB=document.createElement("button"); sendB.type="button"; sendB.className="btn btn-gold"; sendB.hidden=true;
     const sendUI=()=>{ sendB.hidden=!decs.length; sendB.textContent=`📧 לשלוח ל-Claude את ההחלטות (${decs.length})`; };
@@ -4216,7 +4220,7 @@ async function readyOpen(){ const box=$("rdList"), out=$("rdOut"); box.innerHTML
         b.after(op); };
     });
     sec.appendChild(sendB); box.appendChild(sec); }
-  out.textContent=total?`מוכנים ${total} סרטונים.`:"עוד אין סרטונים מוכנים. Claude מכין אותם אחרי שהבקשה נשלחת."; }
+  out.textContent=(total?`מוכנים ${total} סרטונים חדשים.`:(hidTot?"אין סרטונים חדשים.":"עוד אין סרטונים מוכנים. Claude מכין אותם אחרי שהבקשה נשלחת."))+(hidTot?` (${hidTot} שכבר אישרת או שמרת בספרייה מוסתרים – כל אחד יקפוץ שוב ביום שלו.)`:""); }
 /* ----- pop-up when the app is open and today's video is waiting ----- */
 async function rdPopCheck(){ try{ const pop=$("rdPop"); if (!pop||!pop.hidden) return; const now=new Date(), today=ymd(now);
   let seen=""; try{ seen=localStorage.getItem("rdPopSeen")||""; }catch(e){}
