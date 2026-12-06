@@ -115,7 +115,10 @@
    "end": null,
    "mode": "repeat",
    "approve": "first",
-   "sample": false
+   "sample": false,
+   "notes": [
+    "למוצאי שבת המשפט לא מתאים ואני לא רוצה את נחמית בסרטונים של לילה טוב"
+   ]
   }
  ]
 }
