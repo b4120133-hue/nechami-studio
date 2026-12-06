@@ -1,0 +1,25 @@
+{
+ "tracks": [
+  {
+   "style": "happy",
+   "title": "Happy Ukulele – AtlasAudio",
+   "source": "https://pixabay.com/music/happy-childrens-tunes-happy-ukulele-617574/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06"
+  },
+  {
+   "style": "happy",
+   "title": "Happy Ukulele Version 1 – BombinSound",
+   "source": "https://pixabay.com/music/happy-childrens-tunes-happy-ukulele-version-1-537785/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06"
+  },
+  {
+   "style": "happy",
+   "title": "Upbeat Ukulele – Caldena",
+   "source": "https://pixabay.com/music/happy-childrens-tunes-upbeat-ukulele-617550/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06"
+  }
+ ]
+}

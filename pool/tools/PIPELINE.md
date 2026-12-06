@@ -36,7 +36,7 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - `kind`: `nm_*` = a Nechamit series (the character video, sections 3–4). `morning` / `evening` / `custom` = daily good-morning / good-night / wise-sentence videos
   (no Nechamit unless asked) – see section 4b. `chapter` = Tehillim page design – see section 4c.
 - If `sample` is true the sample comes in one of two ways: (a) NEW (app v88+): inside the mail body after `NECHAMIT-SAMPLE:` up to `:END` – a base64 JPEG
-  (remove all whitespace/line breaks, decode, save as `pool/<id>/sample.jpg`; a video sample arrives as one still frame); (b) older mails: an attachment – download it with download_gmail_attachment and keep it as `pool/<id>/sample.*`.
+  (remove all whitespace/line breaks, decode, save as `pool/<id>/sample.jpg` – easiest: after get_thread, regex the base64 out of the session transcript `/root/.claude/projects/**/*.jsonl` (strip `\n`), never retype it; a video sample arrives as one still frame); (b) older mails: an attachment – download it with download_gmail_attachment and keep it as `pool/<id>/sample.*`.
   **The sample is only a style reference.** Never reuse it, never write on it, never copy its text. Study its look (colors, light, mood, fonts, layout, kind of scenery,
   kind of motion) and make NEW content in that style.
 - Save all to `pool/requests.json` (`{"requests":[...]}`), without any email address.
@@ -203,6 +203,7 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 - Never delete or move her files, never change sharing. Family photos are private: never put them in the public repo unless she asked for that exact photo in a video.
 
 ## 4m. Music – REAL music only (the owner hates the old synthesized tunes)
+- Pixabay (Dec 2026): a track page's HTML (same-origin `fetch` from a pixabay.com tab) contains `https://cdn.pixabay.com/download/audio/…mp3`; fetch it in the page (CORS ok). Prefer tracks without "Content ID" on the page.
 - Library: Drive folder "🎵 מוזיקה לסרטונים ולתזכורות" `1kMUklMeWSLq6mIvpGHmrDLa6BPzgVi4V`, one sub-folder per style, named `<style> – …`:
   happy `1vTcW0KNvfqdC2VyTjEbJQomakPmchWI3`, calm `14HCcfoqTXe_SUBdGPXM8c5qS3yjhl6mc`, classic `19ijdm8xKVTQMkoKNf_hXD6qkXzW27HEd`, piano `1X4DSnK1cTJLJLUbTBw7TG-wdf9liZALQ`,
   upbeat `1yIb2DeuBmfFCJfqB9gCEIYFG_puyeXEc`, shabbat `1eaj3WJPWFrqr8GydpgLaHBswWjytyeEb`. Nechami and Yudi may add songs there themselves.
@@ -211,7 +212,7 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
   Pixabay Music (pixabay.com/music, free license, no attribution needed) or public-domain classical recordings (Musopen / Wikimedia Commons, marked Public Domain).
   Choose pleasant, clean tracks that fit the style (classic = Mozart, Vivaldi, Bach, Pachelbel…; calm = soft acoustic/ambient; piano = solo piano). No vocals with words, no church music.
   Get them through the built-in browser (fetch the mp3 in the page → base64 pieces → grab.py), then upload with the Drive connector create_file
-  (`base64Content` as `sha256:<hash>:<path>`, `disableConversionToGoogleType` true) into the style folder, named "<title> – <artist>.mp3". Keep a note of source+license in `pool/music_sources.json`.
+  (`base64Content` as `sha256:<hash>:<path>`, `disableConversionToGoogleType` true; the file must be in the session scratchpad folder with a simple name – a path under /home/claude/work was refused) into the style folder, named "<title> – <artist>.mp3". Keep a note of source+license in `pool/music_sources.json`.
 - **Per video:** download a track from the style folder (download_file_content), pick one NOT used by the last 5 items of that request (`history.music` in index.json – add it), and pass the
   FILE PATH as compose.py's music argument; set `"music_start"` to a nice point (skip a long intro). compose.py fades in/out. `music.py` (synth) only if the folder is empty AND nothing could be fetched – say so in the summary.
 - Reminders in the app can also use these songs (button "🎵 + ניגון מהספרייה") – nothing to do for that.
