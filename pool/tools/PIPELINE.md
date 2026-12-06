@@ -27,6 +27,9 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - **Background tabs don't render:** grok.com in a tab that is not in front has no file input (`t is null`) – `tabs_select` the tab before attaching an image or recording a clip.
 - **Pulling files out:** pull each 600000-char piece with its OWN `javascript_tool` call (several calls in one message are fine). Inside `browser_batch` the result gets cut and the pieces are lost.
   Split evenly (`P=Math.ceil(len/n)`) so no piece is small – a small last piece is dumped into the conversation instead of a file. A 30 s talking Grok clip is ~13 MB (29 pieces of 590000).
+- **Flaky bridge (7 Dec 2026):** "Policy check temporarily unavailable" / screenshot timeouts come in waves – wait 1–2 min (`sleep`) and retry; JS calls usually still work.
+  ChatGPT: if Enter only adds a line break (page still loading), click `[aria-label="Send"]` with JS. When the window isn't drawing, the MediaRecorder shrink records a
+  7 s freeze – check with freezedetect and, if bad, pull Grok's original mp4 instead (10 s ≈ 9.7 MB = 22 pieces of 589800).
 - **ChatGPT tabs share the composer draft (Dec 2026):** typing in two new-chat tabs mixes the prompts. Per tab: attach, click the box, `ctrl+a Delete`, type, Enter – finish sending before typing in another tab.
   The file input exists only in the tab in front (`tabs_select` first).
 
