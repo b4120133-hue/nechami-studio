@@ -76,6 +76,38 @@
    "source": "https://commons.wikimedia.org/wiki/File:Mozart_K525_Serenade_in_G_Major_1_-_Allegro.ogg",
    "license": "Public domain – Wikimedia Commons",
    "added": "2026-12-06"
+  },
+  {
+   "style": "piano",
+   "title": "Gentle Morning Keys – alex-morgan",
+   "source": "https://pixabay.com/music/small-drama-piano-soft-gentle-morning-keys-575879/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06",
+   "note": "first ~50 s (trimmed in the page to save pieces), loudnorm + fade-out"
+  },
+  {
+   "style": "piano",
+   "title": "Piano Solo – Icsilviu",
+   "source": "https://pixabay.com/music/modern-classical-piano-solo-357703/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06",
+   "note": "first ~50 s (trimmed in the page to save pieces), loudnorm + fade-out"
+  },
+  {
+   "style": "calm",
+   "title": "Atmospheric Piano – JonasBlakewood",
+   "source": "https://pixabay.com/music/modern-classical-atmospheric-piano-626966/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06",
+   "note": "first ~50 s (trimmed in the page to save pieces), loudnorm + fade-out"
+  },
+  {
+   "style": "calm",
+   "title": "Ambient Piano – JonasBlakewood",
+   "source": "https://pixabay.com/music/modern-classical-ambient-piano-626965/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06",
+   "note": "first ~50 s (trimmed in the page to save pieces), loudnorm + fade-out"
   }
  ]
 }
