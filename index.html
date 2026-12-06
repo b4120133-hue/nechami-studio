@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 111</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 112</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -4080,10 +4080,11 @@ async function libFolders(){ if (LIBF) return LIBF; const f={}; let q=[LIBROOT],
     (r.files||[]).forEach(x=>{ const p=paths[x.parents[0]]; paths[x.id]=(p?p+" › ":"")+x.name; q.push(x.id); }); }
   Object.keys(paths).forEach(id=>{ if (id!==LIBROOT&&id!==APF&&id!==FIXF) f[id]=paths[id]; }); return LIBF=f; }
 async function apFiles(folder){ const r=await (await dApi("/files?pageSize=200&orderBy=createdTime desc&fields=files(id,name,mimeType,thumbnailLink,webViewLink,createdTime,description,size)&q="+encodeURIComponent(dq(folder)+" in parents and trashed=false"))).json(); return r.files||[]; }
-async function apCount(){ try{ if (!(GT.tok&&Date.now()<GT.exp)) return; const n=(await apFiles(APF)).length; $("hApproveTxt").textContent=n?`סרטונים לאישור (${n} מחכים!)`:"סרטונים לאישור"; }catch(e){} }
+function apTxt(n,fx){ return (n?`סרטונים לאישור (${n} מחכים!)`:"סרטונים לאישור")+(fx?` · ↩️ ${fx} חזרו ליודי לתיקון`:""); }
+async function apCount(){ try{ if (!(GT.tok&&Date.now()<GT.exp)) return; const [a,b]=await Promise.all([apFiles(APF),apFiles(FIXF)]); $("hApproveTxt").textContent=apTxt(a.length,b.length); }catch(e){} }
 async function apLoad(){ const out=$("apOut"), box=$("apList"), fixBox=$("apFix"); out.textContent="טוען…";
   const [files,fix,folders]=await Promise.all([apFiles(APF),apFiles(FIXF),libFolders(),nmSecRefresh(dApi)]);
-  box.innerHTML=""; out.textContent=files.length?`${files.length} מחכים לאישור`:"✓ אין כרגע סרטונים שמחכים לאישור."; $("hApproveTxt").textContent=files.length?`סרטונים לאישור (${files.length} מחכים!)`:"סרטונים לאישור";
+  box.innerHTML=""; out.textContent=files.length?`${files.length} מחכים לאישור`:"✓ אין כרגע סרטונים שמחכים לאישור."; $("hApproveTxt").textContent=apTxt(files.length,fix.length);
   const opts=Object.entries(folders).sort((a,b)=>a[1].localeCompare(b[1],"he"));
   const defId=(opts.find(([id,p])=>/סרטוני פרסום$/.test(p))||opts[0]||[""])[0];
   files.forEach(f=>{ const card=document.createElement("section"); card.className="rdSet";
@@ -4123,7 +4124,7 @@ async function apLoad(){ const out=$("apOut"), box=$("apList"), fixBox=$("apFix"
       try{ await dApi("/files/"+f.id+"?addParents="+FIXF+"&removeParents="+APF+"&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({description:"לתקן: "+ta.value.trim()})}); NMUNDO.push("„"+f.name.replace(/\.[^.]+$/,"")+"” חזר ליודי לתיקון",[{k:"mv",id:f.id,from:APF,to:FIXF}],dApi);
         card.innerHTML=`<b>↩️ ${f.name.replace(/</g,"&lt;")}</b><p class="note" style="margin:0">חזר ליודי לתיקון: ${ta.value.trim().replace(/</g,"&lt;")}</p>`; apCount(); }catch(e){ send.disabled=false; send.textContent="↩️ להחזיר ליודי לתיקון"; st.textContent="⚠️ "+e.message; } };
     row.append(play,ok,fx); card.append(h,row,okBox,fxBox,st); box.appendChild(card); });
-  fixBox.innerHTML=fix.length?`<p class="homeQ" style="font-size:18px">↩️ חזרו ליודי לתיקון (${fix.length})</p>`:"";
+  fixBox.innerHTML=fix.length?`<p class="homeQ" style="font-size:18px">↩️ חזרו ליודי לתיקון (${fix.length})</p><p class="note" style="margin:0">יודי: לכתוב ל-Claude בצ'אט „מה נחמי ביקשה לתקן” – והוא מתקן ושולח שוב לאישור.</p>`:"";
   fix.forEach(f=>{ const d=document.createElement("div"); d.className="rdItem"; d.style.cursor="default"; d.innerHTML=`<div><b>${f.name.replace(/</g,"&lt;")}</b><br><small>${String(f.description||"").replace(/</g,"&lt;")}</small></div>`; fixBox.appendChild(d); }); }
 $("apLoad").onclick=()=>{ const tp=gToken(); tp.then(()=>apLoad()).catch(e=>{ $("apOut").textContent="⚠️ "+e.message; }); };
 setInterval(apCount,5*60e3);
