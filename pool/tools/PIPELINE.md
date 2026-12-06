@@ -204,6 +204,8 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 
 ## 4m. Music – REAL music only (the owner hates the old synthesized tunes)
 - Pixabay (Dec 2026): a track page's HTML (same-origin `fetch` from a pixabay.com tab) contains `https://cdn.pixabay.com/download/audio/…mp3`; fetch it in the page (CORS ok). Prefer tracks without "Content ID" on the page.
+  Check `"Content ID Registered","value":true` in the HTML (the words alone appear on every page). Search pages can be fetched as HTML (`/music/search/<q>/?pagi=2`) – scan many in a background async job (`window.__out`) and poll, because one call times out after 45 s.
+  Most calm/relaxing tracks are Content-ID registered; queries "piano solo", "peaceful", "relaxing piano" gave free ones. Prefer small tracks (≤2.5 MB) – fewer pieces to pull.
 - Library: Drive folder "🎵 מוזיקה לסרטונים ולתזכורות" `1kMUklMeWSLq6mIvpGHmrDLa6BPzgVi4V`, one sub-folder per style, named `<style> – …`:
   happy `1vTcW0KNvfqdC2VyTjEbJQomakPmchWI3`, calm `14HCcfoqTXe_SUBdGPXM8c5qS3yjhl6mc`, classic `19ijdm8xKVTQMkoKNf_hXD6qkXzW27HEd`, piano `1X4DSnK1cTJLJLUbTBw7TG-wdf9liZALQ`,
   upbeat `1yIb2DeuBmfFCJfqB9gCEIYFG_puyeXEc`, shabbat `1eaj3WJPWFrqr8GydpgLaHBswWjytyeEb`. Nechami and Yudi may add songs there themselves.
