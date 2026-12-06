@@ -108,6 +108,38 @@
    "license": "Pixabay Content License (free use, no attribution)",
    "added": "2026-12-06",
    "note": "first ~50 s (trimmed in the page to save pieces), loudnorm + fade-out"
+  },
+  {
+   "style": "classic",
+   "title": "The Harmonious Blacksmith – Handel (Musopen)",
+   "source": "https://commons.wikimedia.org/wiki/File:Handel_-_Suites_for_Harpsichord_-_No.5_in_E_major_-_The_Harmonious_Blacksmith.ogg",
+   "license": "CC0 – Wikimedia Commons",
+   "added": "2026-12-06",
+   "note": "first ~50–60 s (trimmed in the page), loudnorm + fade-out"
+  },
+  {
+   "style": "classic",
+   "title": "Eine kleine Nachtmusik (Romanze) – Mozart",
+   "source": "https://commons.wikimedia.org/wiki/File:Mozart_-_Serenade_No._13_for_strings_in_G_major,_K._525_-_Romanze.ogg",
+   "license": "Public domain – Wikimedia Commons",
+   "added": "2026-12-06",
+   "note": "first ~50–60 s (trimmed in the page), loudnorm + fade-out"
+  },
+  {
+   "style": "happy",
+   "title": "Cheerful Acoustic Melody – Universfield",
+   "source": "https://pixabay.com/music/acoustic-group-cheerful-acoustic-melody-237028/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06",
+   "note": "first ~50–60 s (trimmed in the page), loudnorm + fade-out"
+  },
+  {
+   "style": "upbeat",
+   "title": "Upbeat Acoustic – stockaudios",
+   "source": "https://pixabay.com/music/acoustic-group-upbeat-acoustic-113986/",
+   "license": "Pixabay Content License (free use, no attribution)",
+   "added": "2026-12-06",
+   "note": "first ~50–60 s (trimmed in the page), loudnorm + fade-out"
   }
  ]
 }
