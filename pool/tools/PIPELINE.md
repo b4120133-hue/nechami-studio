@@ -32,7 +32,7 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 
 ## 1. Requests
 - Gmail: search `NECHAMIT-REQUEST newer_than:120d` (subjects: `בקשה לנחמית:`, `בקשה לתוכן יומי:`, `בקשה לעיצוב תהילים:`). For each message take the JSON after `NECHAMIT-REQUEST:` (join wrapped lines).
-  The newest message per `id` wins. Fields: `id, kind, name, text, time, days[7] (0=Sunday…6=Saturday), music (quiet|happy|epic|drums|none), voice (bool), secs, start (YYYY-MM-DD)`.
+  The newest message per `id` wins. Fields: `id, kind, name, text, time, days[7] (0=Sunday…6=Saturday), music (happy|calm|classic|piano|upbeat|none|drive:<fileId>; old: quiet|epic|drums – see 4m), voice (bool), secs, start (YYYY-MM-DD)`.
 - `kind`: `nm_*` = a Nechamit series (the character video, sections 3–4). `morning` / `evening` / `custom` = daily good-morning / good-night / wise-sentence videos
   (no Nechamit unless asked) – see section 4b. `chapter` = Tehillim page design – see section 4c.
 - If `sample` is true the sample comes in one of two ways: (a) NEW (app v88+): inside the mail body after `NECHAMIT-SAMPLE:` up to `:END` – a base64 JPEG
@@ -201,6 +201,20 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 - After publishing a recipe video (4r), if the Drive connector can create a file with the mp4, put a copy in the matching מתכונים sub-folder (by dish type), named "<dish> – נחמית.mp4";
   a finished Nechamit video may go to סרטונים/סרטוני נחמית the same way. If uploading fails, skip it silently (the app already has the video).
 - Never delete or move her files, never change sharing. Family photos are private: never put them in the public repo unless she asked for that exact photo in a video.
+
+## 4m. Music – REAL music only (the owner hates the old synthesized tunes)
+- Library: Drive folder "🎵 מוזיקה לסרטונים ולתזכורות" `1kMUklMeWSLq6mIvpGHmrDLa6BPzgVi4V`, one sub-folder per style, named `<style> – …`:
+  happy `1vTcW0KNvfqdC2VyTjEbJQomakPmchWI3`, calm `14HCcfoqTXe_SUBdGPXM8c5qS3yjhl6mc`, classic `19ijdm8xKVTQMkoKNf_hXD6qkXzW27HEd`, piano `1X4DSnK1cTJLJLUbTBw7TG-wdf9liZALQ`,
+  upbeat `1yIb2DeuBmfFCJfqB9gCEIYFG_puyeXEc`, shabbat `1eaj3WJPWFrqr8GydpgLaHBswWjytyeEb`. Nechami and Yudi may add songs there themselves.
+- Request field `music`: one of `happy|calm|classic|piano|upbeat|none`, or `drive:<fileId>` = exactly that song. Old values: quiet→calm, epic/drums→upbeat. Shabbat items → shabbat folder.
+- **Keep the folders stocked:** if a style folder has fewer than 4 tracks, add tracks (max ~4 per run) before making videos: only music you may use freely in videos –
+  Pixabay Music (pixabay.com/music, free license, no attribution needed) or public-domain classical recordings (Musopen / Wikimedia Commons, marked Public Domain).
+  Choose pleasant, clean tracks that fit the style (classic = Mozart, Vivaldi, Bach, Pachelbel…; calm = soft acoustic/ambient; piano = solo piano). No vocals with words, no church music.
+  Get them through the built-in browser (fetch the mp3 in the page → base64 pieces → grab.py), then upload with the Drive connector create_file
+  (`base64Content` as `sha256:<hash>:<path>`, `disableConversionToGoogleType` true) into the style folder, named "<title> – <artist>.mp3". Keep a note of source+license in `pool/music_sources.json`.
+- **Per video:** download a track from the style folder (download_file_content), pick one NOT used by the last 5 items of that request (`history.music` in index.json – add it), and pass the
+  FILE PATH as compose.py's music argument; set `"music_start"` to a nice point (skip a long intro). compose.py fades in/out. `music.py` (synth) only if the folder is empty AND nothing could be fetched – say so in the summary.
+- Reminders in the app can also use these songs (button "🎵 + ניגון מהספרייה") – nothing to do for that.
 
 ## 4c. Tehillim page design (kind chapter)
 - Make ONE clean page background in the style of the sample: 1080×1920, same colors/frame/ornaments/feel, with a large empty, calm area for text and NO letters at all

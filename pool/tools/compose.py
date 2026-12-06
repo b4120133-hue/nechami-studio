@@ -15,8 +15,10 @@ hascard=bool(spec.get("need") or spec.get("line") or spec.get("shabbat")); C=flo
 env=dict(os.environ); env["NODE_PATH"]=subprocess.run(["npm","root","-g"],capture_output=True,text=True).stdout.strip()
 subprocess.run(["node",D+"/overlays.js",specf,tmp],check=True,env=env)
 musicwav=tmp+"/m.wav"
-mfile=D+"/music/"+style+".m4a"
-if os.path.exists(mfile): run(["ffmpeg","-v","error","-y","-stream_loop","-1","-i",mfile,"-t",str(T),"-ac","2","-ar","44100",musicwav])  # real soundtrack (e.g. "shabbat")
+mfile=style if os.path.isfile(style) else D+"/music/"+style+".m4a"   # a real track: a file path (from the Drive music library) or pool/tools/music/<style>.m4a
+if os.path.exists(mfile):
+    ss=str(spec.get("music_start",0)); fo=max(0.0,T-1.5)
+    run(["ffmpeg","-v","error","-y","-ss",ss,"-stream_loop","-1","-i",mfile,"-t",str(T),"-af",f"afade=t=in:d=0.6,afade=t=out:st={fo}:d=1.5","-ac","2","-ar","44100",musicwav])
 elif style!="none": run(["python3",D+"/music.py",style,str(T),musicwav])
 inp=["-i",clip,"-loop","1","-t",str(T),"-i",tmp+"/title.png","-loop","1","-t",str(T),"-i",tmp+"/logo.png"]
 fc=[f"[0:v]scale=720:1280,setsar=1,fps=30,format=yuv420p,trim=duration={dur},setpts=PTS-STARTPTS,split=2[v][vl]",

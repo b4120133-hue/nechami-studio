@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 103</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 104</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -319,7 +319,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
         <p class="note" id="rmHint" style="margin:0"></p>
         <span class="label" style="margin:0">🔔 איזה ניגון יתנגן? <span class="note" id="rmRingTxt"></span></span>
         <div class="chips" id="rmRing"></div>
-        <label class="btn btn-ghost btn-small" for="rmRingAdd" style="align-self:flex-start">🎶 + ניגון משלי מהטלפון</label><input class="hidden-input" type="file" id="rmRingAdd" accept="audio/*">
+        <div class="row"><label class="btn btn-ghost btn-small" for="rmRingAdd">🎶 + ניגון משלי מהטלפון</label><button class="btn btn-ghost btn-small" type="button" id="rmRingLib">🎵 + ניגון מהספרייה</button></div><div id="rmRingPick" class="opt-group" hidden></div><input class="hidden-input" type="file" id="rmRingAdd" accept="audio/*">
         <button class="btn btn-gold" id="rmSave" type="button" disabled>🔔 קודם בוחרים ניגון או ״בלי ניגון״</button>
       </div>
       <p class="note" id="rmOut" aria-live="polite"></p>
@@ -451,7 +451,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
         <label class="label" for="twNmText" style="margin:0">✍️ מה את רוצה? (כותבים או אומרים במילים שלך)</label>
         <textarea id="twNmText" style="min-height:110px" placeholder="למשל: כל בוקר יצירה חדשה לילדים מחומרים שיש בבית, נחמית יוצרת איתם, מוזיקה שמחה"></textarea>
         <button class="btn btn-ghost btn-small" id="twNmMic" type="button" style="align-self:flex-start">🎤 להגיד בקול</button>
-        <span class="note">מוזיקה</span><div class="chips" id="twNmMusic"></div>
+        <span class="note">מוזיקה</span><div class="chips" id="twNmMusic"></div><p class="note" id="twNmSong" style="margin:0"></p><div id="twNmPick" class="opt-group" hidden></div>
         <label class="check"><input type="checkbox" id="twNmVoice"> <span id="twNmVoiceTxt">🗣️ נחמית מדברת (בקול של נחמית)</span></label>
         <span class="note">אורך הסרטון</span><div class="chips" id="twNmSecs"></div>
         <span class="note">👀 לראות לפני שזה יוצא?</span><div class="chips" id="twNmApr" style="flex-direction:column;align-items:stretch"></div>
@@ -3592,7 +3592,21 @@ const TK_KINDS={chapter:["📖","פרק תהילים יומי"],morning:["☀️
 const NM_DEFAULT={morning:"כל בוקר סרטון בוקר טוב חדש ויפה, בסגנון הדוגמה, עם משפט חכם ומחזק אחר בכל יום.",evening:"כל ערב סרטון לילה טוב רגוע וחדש, בסגנון הדוגמה, עם משפט חכם ומרגיע אחר בכל יום.",
   custom:"כל יום משפט חכם חדש (אמונה, שמחה, חיזוק), מעוצב יפה בסרטון קצר בסגנון הדוגמה.",nm_morning:"כל בוקר נחמית קמה מהמיטה ואומרת בוקר טוב בחיוך, כל יום בבגד אחר ובמשפט אחר.",nm_home:"כל יום טיפ קטן ושימושי לבית (ניקיון, סדר, חיסכון) – נחמית מראה ומסבירה.",
   nm_kitchen:"כל בוקר טיפ קטן ושימושי למטבח – נחמית במטבח מראה ומסבירה.",nm_kids:"כל בוקר יצירה חדשה ופשוטה לילדים – נחמית יוצרת עם הילדים.",nm_recipe:"",nm_free:""};
-const NM_MUSIC=[["quiet","🎻 שקטה"],["happy","🎈 שמחה"],["epic","🥁 רועמת"],["drums","🪘 תופים"],["none","🔇 בלי מוזיקה"]];
+const NM_MUSIC=[["happy","🎈 שמח"],["calm","🌸 נעים ורגוע"],["classic","🎻 קלאסי"],["piano","🎹 פסנתר"],["upbeat","🥁 קצבי"],["pick","🎵 שיר מסוים מהספרייה…"],["none","🔇 בלי מוזיקה"]];
+const NM_MUSIC_OLD={quiet:"calm",epic:"upbeat",drums:"upbeat"};
+/* real music lives in Drive: "🎵 מוזיקה לסרטונים ולתזכורות" (a folder per style); Nechami and Yudi can add songs there */
+const MUSICF="1kMUklMeWSLq6mIvpGHmrDLa6BPzgVi4V";
+async function musicFiles(){ const subs=await (await dApi("/files?pageSize=100&fields=files(id,name)&q="+encodeURIComponent(dq(MUSICF)+" in parents and mimeType='application/vnd.google-apps.folder' and trashed=false"))).json(); const out=[];
+  for (const f of (subs.files||[])){ const r=await (await dApi("/files?pageSize=300&fields=files(id,name,mimeType,size)&q="+encodeURIComponent(dq(f.id)+" in parents and trashed=false and (mimeType contains 'audio/' or mimeType contains 'video/')"))).json(); (r.files||[]).forEach(x=>out.push({id:x.id,name:x.name.replace(/\.[^.]+$/,""),style:f.name.replace(/^\w+\s*–\s*/,""),mime:x.mimeType})); }
+  return out; }
+/* a list of songs with ▶ listen + choose */
+function musicPicker(box,onPick,out){ box.innerHTML=""; box.hidden=false; const st=document.createElement("p"); st.className="note"; st.style.margin="0"; st.textContent="טוען שירים מהספרייה…"; box.appendChild(st); let au=null;
+  gToken().then(()=>musicFiles()).then(list=>{ st.textContent=list.length?"לוחצים ▶ כדי לשמוע, ואז ״✓ זה״":"עוד אין שירים בתיקיית המוזיקה. מוסיפים שירים ב״📚 הספרייה ← 🎵 מוזיקה״, או בוחרים סגנון ו-Claude ימלא.";
+    list.forEach(m=>{ const row=document.createElement("div"); row.className="row"; const nm=document.createElement("span"); nm.style.flex="1"; nm.textContent=m.style+" · "+m.name;
+      const pl=document.createElement("button"); pl.type="button"; pl.className="btn btn-ghost btn-small"; pl.textContent="▶";
+      pl.onclick=async()=>{ if (au){ au.pause(); au=null; pl.textContent="▶"; return; } pl.textContent="…"; try{ const b=await (await dApi("/files/"+m.id+"?alt=media")).blob(); m.blob=b; au=new Audio(URL.createObjectURL(b)); au.play(); pl.textContent="■"; setTimeout(()=>{ if (au){ au.pause(); au=null; } pl.textContent="▶"; },15000); }catch(e){ pl.textContent="▶"; st.textContent="⚠️ "+e.message; } };
+      const ch=document.createElement("button"); ch.type="button"; ch.className="btn btn-gold btn-small"; ch.textContent="✓ זה"; ch.onclick=async()=>{ if (au){ au.pause(); au=null; } ch.disabled=true; try{ await onPick(m); box.hidden=true; }catch(e){ ch.disabled=false; st.textContent="⚠️ "+e.message; } };
+      row.append(nm,pl,ch); box.appendChild(row); }); }).catch(e=>{ st.textContent="⚠️ "+e.message; }); }
 const NM_MAIL="b4120133"+"@"+"gmail.com";
 const isNm=tk=>/^nm_/.test(tk.kind); const isPool=tk=>/^(nm_|morning$|evening$|custom$)/.test(tk.kind); let TK_MODE="daily";
 /* Shabbat: what is asked for Shabbat comes on Friday, together with Friday's, at the same hour */
@@ -3848,8 +3862,8 @@ async function sampleCode(blob,big){ const url=URL.createObjectURL(blob); try{ l
       const d=c.toDataURL("image/jpeg",q).split(",")[1]; if (d.length<=(big?240000:40000)) return d; }
     return ""; } finally{ URL.revokeObjectURL(url); } }
 function nmMail(tk){ poolSend(tk,tkSamples[tk.id]||null); }
-function nmBody(tk,withSample){ const req={id:tk.id,kind:tk.kind,name:tk.name,text:(tk.kind==="chapter"?"דף תהילים חדש ונקי בסגנון הדוגמה, בלי טקסט (האפליקציה כותבת את הפרק)":(tk.nmText||"").trim()),time:tk.time,days:tk.days,music:tk.nmMusic||"quiet",voice:!!tk.nmVoice,secs:tk.nmSecs||15,start:tk.startDate||ymd(new Date()),end:tk.endDate||null,mode:tk.mode||"repeat",approve:tk.approve||"none",sample:!!withSample};
-  return `בקשה מנחמי – ${TK_KINDS[tk.kind][1]}:\n\n${TK_KINDS[tk.kind][0]} ${tk.name}\n${req.text}\n\n⏰ ${tkDaysTxt(tk)} בשעה ${tk.time}\n🎵 מוזיקה: ${(NM_MUSIC.find(m=>m[0]===req.music)||[])[1]}\n🗣️ נחמית מדברת: ${req.voice?"כן":"לא"}\n⏱️ ${req.secs} שניות\n👀 אישור: ${{first:"קודם סרטון אחד לאישור",each:"כל סרטון לאישור",none:"בלי אישור"}[req.approve]}${withSample?"\n📎 מצורפת דוגמה לסגנון":""}\n\nNECHAMIT-REQUEST:${JSON.stringify(req)}`; }
+function nmBody(tk,withSample){ const req={id:tk.id,kind:tk.kind,name:tk.name,text:(tk.kind==="chapter"?"דף תהילים חדש ונקי בסגנון הדוגמה, בלי טקסט (האפליקציה כותבת את הפרק)":(tk.nmText||"").trim()),time:tk.time,days:tk.days,music:(tk.nmMusic==="pick"&&tk.nmMusicFile?"drive:"+tk.nmMusicFile.id:(NM_MUSIC_OLD[tk.nmMusic]||tk.nmMusic||"calm")),musicName:(tk.nmMusic==="pick"&&tk.nmMusicFile?tk.nmMusicFile.name:undefined),voice:!!tk.nmVoice,secs:tk.nmSecs||15,start:tk.startDate||ymd(new Date()),end:tk.endDate||null,mode:tk.mode||"repeat",approve:tk.approve||"none",sample:!!withSample};
+  return `בקשה מנחמי – ${TK_KINDS[tk.kind][1]}:\n\n${TK_KINDS[tk.kind][0]} ${tk.name}\n${req.text}\n\n⏰ ${tkDaysTxt(tk)} בשעה ${tk.time}\n🎵 מוזיקה: ${req.musicName?"🎵 "+req.musicName:(NM_MUSIC.find(m=>m[0]===req.music)||[])[1]}\n🗣️ נחמית מדברת: ${req.voice?"כן":"לא"}\n⏱️ ${req.secs} שניות\n👀 אישור: ${{first:"קודם סרטון אחד לאישור",each:"כל סרטון לאישור",none:"בלי אישור"}[req.approve]}${withSample?"\n📎 מצורפת דוגמה לסגנון":""}\n\nNECHAMIT-REQUEST:${JSON.stringify(req)}`; }
 /* ----- approvals: Nechami sees videos before they go out ----- */
 let RV={}; try{ RV=JSON.parse(localStorage.getItem("nmReview")||"{}"); }catch(e){ RV={}; }
 const rvSave=()=>{ try{ localStorage.setItem("nmReview",JSON.stringify(RV)); }catch(e){} };
@@ -3919,7 +3933,9 @@ function tkWizUI(){ const t=tkEdit, ch=t.kind==="chapter";
   $("twNmText").placeholder=rc?"מדביקים כאן את המתכון, או קישור למתכון / לסרטון ברשת. אפשר להוסיף: ״בלי אגוזים״, ״לשבת״…":"למשל: כל בוקר יצירה חדשה לילדים מחומרים שיש בבית, נחמית יוצרת איתם, מוזיקה שמחה";
   $("twNmVoiceTxt").textContent=isNm(t)?"🗣️ נחמית מדברת (בקול של נחמית)":"🗣️ קריינות של המשפט (בקול של נחמית)";
   if (nm){ cancelAnimationFrame(twRaf); if (t.nmText==null) t.nmText=NM_DEFAULT[t.kind]||""; $("twNmText").value=t.nmText; $("twNmVoice").checked=!!t.nmVoice;
-    const mb=$("twNmMusic"); mb.innerHTML=""; chipGroup(mb,NM_MUSIC,k=>(t.nmMusic||"quiet")===k,k=>{ t.nmMusic=k; tkWizUI(); });
+    const mb=$("twNmMusic"); mb.innerHTML=""; const cur=NM_MUSIC_OLD[t.nmMusic]||t.nmMusic||"calm";
+    chipGroup(mb,NM_MUSIC,k=>cur===k,k=>{ t.nmMusic=k; if (k==="pick") musicPicker($("twNmPick"),async m=>{ t.nmMusicFile={id:m.id,name:m.name}; tkWizUI(); },$("twOut")); else $("twNmPick").hidden=true; tkWizUI(); });
+    $("twNmSong").textContent=cur==="pick"?(t.nmMusicFile?"🎵 נבחר: "+t.nmMusicFile.name:"⬅ בוחרים שיר מהרשימה"):"כל סרטון מקבל שיר אחר מהסגנון הזה (מתיקיית המוזיקה בספרייה).";
     const sb=$("twNmSecs"); sb.innerHTML=""; chipGroup(sb,[["10","10 שניות"],["15","15 שניות"],["20","20 שניות"],["30","30 שניות"]],k=>(t.nmSecs||15)===+k,k=>{ t.nmSecs=+k; tkWizUI(); });
     if (!t.approve) t.approve="first"; const ab=$("twNmApr"); ab.innerHTML=""; chipGroup(ab,[["first","👀 קודם סרטון אחד לאישור שלי – ואז ממשיכים לכל השאר"],["each","✅ כל סרטון מחכה לאישור שלי לפני שהוא יוצא"],["none","⚡ בלי אישור – ישר מוכן"]],k=>t.approve===k,k=>{ t.approve=k; tkWizUI(); }); return; }
   if (ch){ $("twStart").value=t.start; $("twStartDate").value=t.startDate; $("twNikud").checked=t.nikud; $("twNums").checked=t.nums; $("twShem").checked=t.shem==="short"; $("twTitle").value=t.title; $("twFooter").value=t.footer; $("twTop").value=t.top; $("twBottom").value=t.bottom; $("twMax").value=t.maxSize;
@@ -4327,6 +4343,7 @@ function remRingUI(){ const b=$("rmRing"); if (!b||!remDraft) return; b.innerHTM
   chipGroup(b,ringList(),k=>remDraft.ring===k,k=>{ remDraft.ring=k; remRingUI(); if (k!=="none") ringStart(k,6); else ringStop(); });
   const ok=!!remDraft.ring && ringList().some(x=>x[0]===remDraft.ring); $("rmSave").disabled=!ok; $("rmSave").textContent=ok?`✓ שמירת התזכורת · ${ringName(remDraft.ring)}`:"🔔 קודם בוחרים ניגון או ״בלי ניגון״";
   $("rmRingTxt").textContent=ok?"נבחר: "+ringName(remDraft.ring):"⬅ חובה לבחור: ניגון, או ״בלי ניגון – רק התראה״"; $("rmRingTxt").classList.toggle("warn",!ok); }
+$("rmRingLib").onclick=()=>musicPicker($("rmRingPick"),async m=>{ const b=m.blob||await (await dApi("/files/"+m.id+"?alt=media")).blob(); const k=await ringAdd(new File([b],m.name+".mp3",{type:b.type||"audio/mpeg"})); if (remDraft){ remDraft.ring=k; remRingUI(); } ringStart(k,6); },$("rmOut"));
 $("rmRingAdd").addEventListener("change",async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if (!f||!remDraft) return; try{ remDraft.ring=await ringAdd(f); remRingUI(); ringStart(remDraft.ring,8); }catch(err){ $("rmOut").textContent="לא הצלחתי לשמור את הניגון."; } });
 /* alert while the app is open / in the background */
 function remAskNotify(){ try{ if (window.Notification && Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
