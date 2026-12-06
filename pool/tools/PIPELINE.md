@@ -115,7 +115,7 @@ c. **Video — Grok** (grok.com/imagine). Push the image to `pool/src/<id>_<date
    const rec=new MediaRecorder(v.captureStream(),{mimeType:'video/webm;codecs=vp9',videoBitsPerSecond:4500000}); const ch=[]; rec.ondataavailable=e=>ch.push(e.data);
    await v.play(); rec.start(); await new Promise(r=>v.onended=r); rec.stop(); await new Promise(r=>rec.onstop=r); /* new Blob(ch) → base64 → window.__all2 */
    ```
-   The recording always freezes ~1 s near the start: check frame gaps (`ffprobe -show_entries frame=pts_time`) and cut the clip after the gap
+   The recording always freezes ~1 s near the start: find it with `ffmpeg -i x.webm -vf freezedetect=n=0.001:d=0.4 -f null -` (frame gaps don't always show it) and cut the clip after it
    (`ffmpeg -ss <end of gap> -i x.webm -c:v libx264 -crf 16 -r 30 -an clip.mp4`, usually -ss 1.3–1.5). A 9–10 s clip is fine.
    **30 s extend clips (Dec 2026):** shot 2 often has no Grok speech (she just works) and shot 3's last seconds may glitch (duplicated floating cards, an object over a face).
    Check 1 fps from 24 s on, cut before the glitch (`-t 26`), and place the voice lines yourself with ffmpeg `adelay` (shot 2 at ~15.3 s, shot 3 at ~20.3 s) – narration over her working is fine.
