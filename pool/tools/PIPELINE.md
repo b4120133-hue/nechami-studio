@@ -145,6 +145,10 @@ d. **Voice + talking** (Nechamit speaks when the request has `voice: true`, and 
    - **Replace Grok's voice:** `python3 pool/tools/voicetrack.py grok.mp4 voice.wav "0-15:s1a.mp3,s1b.mp3" "15-20:s2a.mp3,s2b.mp3" "20-30:s3a.mp3,s3b.mp3"`
      (it finds when Grok's character speaks in each shot and puts Nechamit's take there). Pass `voice.wav` to compose.py with `"voice_delay":0` in the spec.
    - Never use the paid lip-sync tools (Sync / HeyGen etc.) – too expensive.
+   - **Subtitles (4d-subs):** Nechami asked for a caption of everything Nechamit says (nmxaqs5iw, 6 Dec; apply to every talking video unless a request says otherwise).
+     After compose.py: `python3 pool/tools/subs.py <date>.mp4 subs.json <date>-b.mp4` with `[{"t0","t1","text"}]`, pieces ≤ ~45 chars. Timing: loudness of the voice band
+     (`-af highpass=f=300,lowpass=f=3000`, 0.1 s RMS; voice ≥ 66 dB, music sits ~60–64) – split a merged span between lines by text length. Store the FULL line text in `said`
+     (the ElevenLabs History tab lists every past line if it was lost). Subtitles sit bottom-right of the logo; check a contact sheet at each subtitle's midpoint.
 
 e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<id>/<date>.mp4 [voice.mp3]`
    and a poster: `ffmpeg -ss 2 -i pool/<id>/<date>.mp4 -frames:v 1 -vf scale=360:-1 pool/<id>/<date>.jpg`.
