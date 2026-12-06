@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 112</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 113</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -4197,15 +4197,21 @@ async function readyOpen(){ const box=$("rdList"), out=$("rdOut"); box.innerHTML
           const okB=document.createElement("button"); okB.type="button"; okB.className="btn btn-gold btn-small"; okB.textContent="✓ מאשרת";
           const chB=document.createElement("button"); chB.type="button"; chB.className="btn btn-ghost btn-small"; chB.textContent="✏️ לשנות";
           const box=document.createElement("div"); box.className="opt-group"; box.hidden=true; box.style.width="100%";
-          const ta=document.createElement("textarea"); ta.placeholder="מה לשנות? למשל: שהשמלה תהיה כחולה, מוזיקה שמחה יותר, לקצר את הכיתוב"; ta.style.minHeight="80px";
+          const ta=document.createElement("textarea"); ta.placeholder="מה לשנות? למשל: שהשמלה תהיה כחולה, לקצר את הכיתוב (מנגינה בוחרים למטה)"; ta.style.minHeight="80px";
           const mic=document.createElement("button"); mic.type="button"; mic.className="btn btn-ghost btn-small"; mic.textContent="🎤 להגיד בקול";
           mic.onclick=()=>{ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if (!SR){ st2.textContent="אפשר להשתמש במיקרופון של המקלדת."; return; } const r=new SR(); r.lang="he-IL"; mic.textContent="🎙️ מקשיב…"; r.onresult=e=>{ ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+e.results[0][0].transcript; }; r.onend=r.onerror=()=>{ mic.textContent="🎤 להגיד בקול"; }; try{ r.start(); }catch(e){} };
           const lab=document.createElement("label"); lab.className="check"; const cb=document.createElement("input"); cb.type="checkbox"; lab.append(cb," לשנות ככה גם בכל הסרטונים הבאים בסדרה");
           const done=document.createElement("button"); done.type="button"; done.className="btn btn-gold btn-small"; done.textContent="✓ שמירת השינוי";
-          box.append(ta,mic,lab,done);
+          let mus=null; const mT=document.createElement("p"); mT.className="note"; mT.style.margin="6px 0 0"; mT.textContent="🎵 להחליף מנגינה? (לא חובה)";
+          const mChips=document.createElement("div"); mChips.className="chips"; const mPick=document.createElement("div"); mPick.hidden=true; const mSel=document.createElement("p"); mSel.className="note"; mSel.style.margin="0";
+          const mUI=()=>{ chipGroup(mChips,NM_MUSIC,k=>mus&&mus.k===k,k=>{ if (k==="pick"){ mus={k}; mUI(); musicPicker(mPick,async m=>{ mus={k:"pick",id:m.id,name:m.name}; mSel.textContent="✓ נבחר: "+m.name; mUI(); },st2); } else { mus=(mus&&mus.k===k)?null:{k,name:(NM_MUSIC.find(x=>x[0]===k)||[,""])[1]}; mPick.hidden=true; mSel.textContent=mus?"✓ נבחר סגנון: "+mus.name:""; mUI(); } }); };
+          mUI(); box.append(ta,mic,mT,mChips,mPick,mSel,lab,done);
           const mark=(d)=>{ const k=decs.findIndex(x=>x.date===it.date); if (k>=0) decs.splice(k,1); decs.push(d); sendUI(); ar.hidden=true; box.hidden=true; st2.textContent=d.ok?"✓ סומן כמאושר. בסוף לוחצים ״📧 לשלוח ל-Claude את ההחלטות״ למטה.":"✏️ השינוי נשמר. בסוף לוחצים ״📧 לשלוח ל-Claude את ההחלטות״ למטה."; };
           okB.onclick=()=>mark({date:it.date,file:it.file||"",ok:true}); chB.onclick=()=>{ box.hidden=!box.hidden; if (!box.hidden) ta.focus(); };
-          done.onclick=()=>{ if (!ta.value.trim()){ st2.textContent="כותבים מה לשנות."; return; } mark({date:it.date,file:it.file||"",change:ta.value.trim(),all:cb.checked}); };
+          done.onclick=()=>{ if (mus&&mus.k==="pick"&&!mus.id){ st2.textContent="בוחרים שיר מהרשימה (או סגנון אחר)."; return; }
+            const mtxt=mus?(mus.id?`מנגינה: השיר „${mus.name}” מהספרייה [drive:${mus.id}]`:`מנגינה: סגנון ${mus.name} [${mus.k}] – שיר אחר מהקודם`):"";
+            const txt=[ta.value.trim(),mtxt].filter(Boolean).join("\n"); if (!txt){ st2.textContent="כותבים מה לשנות, או בוחרים מנגינה."; return; }
+            const d={date:it.date,file:it.file||"",change:txt,all:cb.checked}; if (mus) d.music=mus.id?"drive:"+mus.id:mus.k; mark(d); };
           ar.append(okB,chB); op.append(ar,box); }
         b.after(op); };
     });
