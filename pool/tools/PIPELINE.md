@@ -72,6 +72,20 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 ## 1b. Shabbat
 Nobody works on Shabbat. When Saturday is in `days`, still make an item dated Saturday – the app delivers it on Friday at the same hour together with Friday's.
 
+## 1d. New requests from the studio (📨 בקשה חדשה מ-Claude) – Nechami (or Yudi) asks for anything
+- They live in Google Drive: folder `📨 בקשות ל-Claude` inside the library root (1wbNQCwKWjAFMYGvmqzTgHYWK2jDPR7cz).
+  Each request is a sub-folder `<date time> – <first words>` holding `request.json` (`{id, at, text, link, files:[names], status:"new"}`) and the attached files.
+  Find them with the Drive connector (search folders under it, read request.json, download attachments).
+- `pool/answers.json` = `{ "<id>": {status, answer, files:[...]} }` is how the app shows the answer. A request whose id is not in it (or is "working") is open.
+- Do the request like any other job (video with Nechamit, edit a video, design an image, cut, add music…). Respect every rule in this file (Shabbat, privacy, no paid lip-sync…).
+- Answer: put the finished file(s) in `pool/answers/<id>/` (≤ 40 MB each; videos sized for WhatsApp) and set
+  `answers.json[id] = {"status":"done","answer":"<one or two short Hebrew sentences – what you made>","files":["<name>.mp4",…]}`.
+  While working on a long one: `{"status":"working","answer":"<when it will be ready>"}`. If something is unclear: `{"status":"question","answer":"<one short question in Hebrew>"}`
+  – her reply will come as a new request.
+- Family / private photos never go to the public repo: then put the result in the library folder `✅ לאישור` (send-to-nechami-approval skill) and answer
+  `{"status":"done","answer":"מוכן – מחכה לך ב„סרטונים לאישור”"}` with no files.
+- Never delete or move her request folders.
+
 ## 2. What to make
 - For each request: target dates = the next 30 days from max(today, start) whose weekday is on in `days` (Israel time), and **never after `end`** when the request has one.
   `mode`: `repeat` (every week on `days`), `once` (only the single date `start` = `end`), `range` (every day from `start` to `end`). Once/range requests are finished after their last date – make nothing more for them.

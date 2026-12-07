@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 129</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 130</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -276,6 +276,8 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <div id="homeTop" class="homeCol">
       <button class="dueBar" id="hDue" type="button" hidden></button>
       <button class="dueBar" id="hStDue" type="button" hidden></button>
+      <button class="dueBar" id="hReqDone" type="button" hidden></button>
+      <button class="bigBtn" id="hReq" type="button"><span>📨</span>בקשה חדשה מ-Claude<small>תמונה, קישור, סרטון – כותבים או אומרים מה רוצים, ומקבלים תשובה כשזה מוכן</small></button>
       <button class="bigBtn" id="hEdit" type="button"><span>🎬</span>עריכות: סרטונים, תמונות ומודעות</button>
       <button class="bigBtn alt" id="hDaily" type="button"><span>📅</span>תוכן יומי אוטומטי</button>
       <button class="bigBtn alt" id="hRem" type="button"><span>⏰</span>תזכורות</button>
@@ -397,6 +399,22 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <div id="libFiles" class="homeCol" style="padding:0"></div>
     <div id="libList" class="homeCol" style="padding:0"></div>
     <p class="note" style="text-align:center;margin:0">💡 מה שתשימי ב״מתכונים״ Claude יכול להפוך לסרטון של נחמית – כותבים ב״🍲 מתכון חדש״: ״מהספרייה: שם המתכון״.</p>
+  </div>
+  <div id="reqView" class="homeCol" hidden>
+    <p class="homeQ">📨 בקשה חדשה מ-Claude</p>
+    <div class="opt-group" style="display:grid;gap:10px">
+      <b>1. מצרפים מה שרוצים (לא חובה)</b>
+      <label class="btn btn-ghost" for="rqFiles" style="text-align:center;cursor:pointer">📎 תמונה / סרטון / קובץ</label><input class="hidden-input" type="file" id="rqFiles" multiple>
+      <div id="rqList" class="row"></div>
+      <input id="rqLink" type="url" inputmode="url" placeholder="🔗 קישור (אם יש) – מדביקים כאן" style="min-height:48px;font:inherit;font-size:17px;border-radius:14px;padding:10px 12px;border:1.5px solid rgba(201,162,74,.7);background:#12051f;color:#fff;width:100%;box-sizing:border-box">
+      <b>2. כותבים או אומרים את כל הבקשה</b>
+      <textarea id="rqText" rows="5" placeholder="למשל: תעשה לי מזה סרטון של נחמית שמסבירה את המתכון, דקה, עם מוזיקה שמחה"></textarea>
+      <button class="btn btn-ghost" id="rqMic" type="button">🎤 להגיד בקול</button>
+      <button class="btn btn-gold" id="rqSend" type="button" style="font-size:21px">📨 לשלוח ל-Claude</button>
+      <p class="note" id="rqOut" aria-live="polite" style="margin:0;text-align:center"></p>
+    </div>
+    <p class="homeQ" style="font-size:20px">הבקשות שלי</p>
+    <div id="rqMine" class="homeCol" style="padding:0"></div>
   </div>
   <div id="statusView" class="homeCol" hidden>
     <p class="homeQ">📱 להעלאה לסטטוס</p>
@@ -3481,11 +3499,12 @@ $("tabVid").onclick=()=>{ try{ history.replaceState(null,"","#video");}catch(e){
 window.addEventListener("hashchange",()=>{ showTab(location.hash==="#video"?"video":"ads"); });
 
 /* ================= HOME / NAVIGATION ================= */
-function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs"; $("readyView").hidden=where!=="ready"; $("statusView").hidden=where!=="status"; $("libView").hidden=where!=="lib"; $("apView").hidden=where!=="approve";
+function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs"; $("readyView").hidden=where!=="ready"; $("statusView").hidden=where!=="status"; $("reqView").hidden=where!=="req"; $("libView").hidden=where!=="lib"; $("apView").hidden=where!=="approve";
   if (where==="nm"||where==="daily"){ TK_MODE=where; $(where==="nm"?"nmSlot":"dailyView").appendChild($("dailySlot")); }
   if (where==="nm"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="נחמית – סרטונים מוכנים כל יום"; dailyOpen(); return; }
   if (where==="approve"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="סרטונים שמחכים לאישור"; if (GT.tok&&Date.now()<GT.exp) apLoad().catch(()=>{}); return; }
   if (where==="lib"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הספרייה המשותפת בדרייב"; libOpen(); return; }
+  if (where==="req"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מבקשים – ומקבלים תשובה כשזה מוכן"; rqOpen(); return; }
   if (where==="status"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מאגר הסטטוס – לפי הסדר"; stOpen(); return; }
   if (where==="ready"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="כל הסרטונים שמוכנים לך"; readyOpen(); return; }
   if (where==="docs"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הזמנות עבודה ומסמכים – מוכנים לשליחה"; docOpen(); return; }
@@ -3499,7 +3518,7 @@ function vEmptyUI(){ const empty=!V.imgs.length, vis=!$("videoView").hidden; $("
 $("hEdit").onclick=()=>{ $("homeTop").hidden=true; $("homeMain").hidden=false; };
 $("hBack0").onclick=()=>appGo("home");
 $("hDaily").onclick=()=>appGo("daily");
-$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hReady").onclick=()=>appGo("ready"); $("hStatus").onclick=()=>appGo("status"); $("hStDue").onclick=()=>appGo("status"); $("hDocs").onclick=()=>appGo("docs"); $("hStats").onclick=()=>NMADMIN.open(); $("hLib").onclick=()=>appGo("lib"); $("hApprove").onclick=()=>appGo("approve");
+$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hReq").onclick=()=>appGo("req"); $("hReqDone").onclick=()=>appGo("req"); $("hReady").onclick=()=>appGo("ready"); $("hStatus").onclick=()=>appGo("status"); $("hStDue").onclick=()=>appGo("status"); $("hDocs").onclick=()=>appGo("docs"); $("hStats").onclick=()=>NMADMIN.open(); $("hLib").onclick=()=>appGo("lib"); $("hApprove").onclick=()=>appGo("approve");
 $("hNew").onclick=()=>{ $("homeMain").hidden=true; $("homeNew").hidden=false; };
 $("hOpen").onclick=()=>{ $("homeMain").hidden=true; $("homeList").hidden=false; $("hListSlot").appendChild($("pjList")); projList(); };
 $("hBack1").onclick=$("hBack2").onclick=()=>{ appGo("home"); $("homeTop").hidden=true; $("homeMain").hidden=false; };
@@ -4146,6 +4165,58 @@ function pubBtn(src,out){ const w=document.createElement("span"); w.style.cssTex
     b.hidden=true; w.append(sel,go); out.textContent="לאיזה מדור בקהילה? בחרתי את המתאים – אפשר לשנות.";
     go.onclick=()=>{ if (!sel.value){ out.textContent="בוחרים מדור."; sel.focus(); return; } sel.disabled=true; commPublish(src,go,out,sel.value); }; };
   return w; }
+/* ===== 📨 requests to Claude: saved in Drive ("📨 בקשות ל-Claude/<date – words>/request.json + attachments");
+   the scheduled run does them and answers in pool/answers.json (+ result files in pool/answers/<id>/) – the app shows "✓ מוכן" ===== */
+const RQNAME="📨 בקשות ל-Claude"; let RQF=null, RQFILES=[];
+async function rqFolder(){ if (RQF) return RQF; const q="name='"+RQNAME+"' and "+dq(LIBROOT)+" in parents and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  const r=await (await dApi("/files?fields=files(id)&q="+encodeURIComponent(q))).json(); if (r.files&&r.files.length) return RQF=r.files[0].id;
+  return RQF=(await (await dApi("/files?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:RQNAME,mimeType:"application/vnd.google-apps.folder",parents:[LIBROOT]})})).json()).id; }
+/* big files: resumable upload (works for videos of any size) */
+async function rqUpload(blob,name,parent,onProg){ const t=await gToken();
+  const r=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":blob.type||"application/octet-stream"},body:JSON.stringify({name,parents:[parent]})});
+  if (!r.ok) throw new Error("upload "+r.status); const loc=r.headers.get("Location");
+  return await new Promise((res,rej)=>{ const x=new XMLHttpRequest(); x.open("PUT",loc); x.upload.onprogress=e=>{ if (e.lengthComputable&&onProg) onProg(e.loaded/e.total); };
+    x.onload=()=>{ try{ x.status<300?res(JSON.parse(x.responseText)):rej(new Error("upload "+x.status)); }catch(e){ rej(e); } }; x.onerror=()=>rej(new Error("network")); x.send(blob); }); }
+function rqMineL(){ try{ return JSON.parse(localStorage.getItem("rqMine")||"[]"); }catch(e){ return []; } }
+async function rqAnswers(){ try{ return await (await fetch("pool/answers.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"})).json(); }catch(e){ return {}; } }
+function rqFilesUI(){ const b=$("rqList"); b.innerHTML=""; RQFILES.forEach((f,i)=>{ const c=document.createElement("button"); c.type="button"; c.className="btn btn-ghost btn-small"; c.textContent=(/^image/.test(f.type)?"🖼️ ":/^video/.test(f.type)?"🎞️ ":"📄 ")+f.name.slice(0,24)+" ✕"; c.title="להסיר"; c.onclick=()=>{ RQFILES.splice(i,1); rqFilesUI(); }; b.appendChild(c); }); }
+$("rqFiles").addEventListener("change",e=>{ RQFILES=RQFILES.concat([...e.target.files]); e.target.value=""; rqFilesUI(); });
+let RQSR=null;
+$("rqMic").onclick=()=>{ if (RQSR){ try{ RQSR.stop(); }catch(e){} return; } const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if (!SR){ $("rqOut").textContent="אפשר ללחוץ על המיקרופון שבמקלדת ולדבר."; $("rqText").focus(); return; }
+  const r=new SR(); RQSR=r; r.lang="he-IL"; r.continuous=true; r.interimResults=false; $("rqMic").textContent="🔴 מקשיבה… (ללחוץ לסיום)";
+  r.onresult=e=>{ for (let i=e.resultIndex;i<e.results.length;i++) if (e.results[i].isFinal){ const t=$("rqText"); t.value=(t.value?t.value.trim()+" ":"")+e.results[i][0].transcript; } };
+  r.onerror=e=>{ $("rqOut").textContent=e.error==="not-allowed"?"צריך לאשר מיקרופון – או ללחוץ על המיקרופון שבמקלדת.":""; };
+  r.onend=()=>{ RQSR=null; $("rqMic").textContent="🎤 להגיד בקול"; }; try{ r.start(); }catch(e){ RQSR=null; } };
+$("rqSend").onclick=async()=>{ const txt=$("rqText").value.trim(), link=$("rqLink").value.trim(), out=$("rqOut"), b=$("rqSend");
+  if (!txt&&!RQFILES.length&&!link){ out.textContent="כותבים או אומרים מה רוצים (ואפשר לצרף)."; return; } if (b.disabled) return; b.disabled=true;
+  try{ await gToken(); const parent=await rqFolder(), now=new Date(), id="r"+now.getTime().toString(36);
+    const nm=ymd(now)+" "+String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0")+" – "+(txt||link||RQFILES[0].name).replace(/[\\/\n]/g," ").slice(0,40);
+    const fo=(await (await dApi("/files?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:nm,mimeType:"application/vnd.google-apps.folder",parents:[parent]})})).json()).id;
+    const names=[]; for (let i=0;i<RQFILES.length;i++){ const f=RQFILES[i]; await rqUpload(f,f.name,fo,p=>{ out.textContent=`מעלה ${i+1} מתוך ${RQFILES.length}… ${Math.round(p*100)}%`; }); names.push(f.name); }
+    const req={id,at:now.toISOString(),from:"סטודיו",text:txt,link,files:names,status:"new"};
+    await rqUpload(new Blob([JSON.stringify(req,null,1)],{type:"application/json"}),"request.json",fo);
+    const L=rqMineL(); L.unshift({id,at:req.at,text:txt||link||names.join(", "),folder:fo}); try{ localStorage.setItem("rqMine",JSON.stringify(L.slice(0,50))); }catch(e){}
+    $("rqText").value=""; $("rqLink").value=""; RQFILES=[]; rqFilesUI(); out.textContent="✓ נשלח ל-Claude! כשזה יהיה מוכן – זה יופיע כאן למטה וגם יקפוץ במסך הבית."; rqOpen(true); }
+  catch(e){ out.textContent="⚠️ לא נשלח: "+e.message+" – אפשר לנסות שוב."; } b.disabled=false; };
+async function rqOpen(keepMsg){ if (!keepMsg) $("rqOut").textContent=""; const box=$("rqMine"), A=await rqAnswers(), L=rqMineL(); box.innerHTML=L.length?"":'<p class="note" style="text-align:center">עוד לא שלחת בקשות.</p>';
+  let SEEN={}; try{ SEEN=JSON.parse(localStorage.getItem("rqSeen")||"{}"); }catch(e){}
+  L.forEach(r=>{ const a=A[r.id]||{}, done=a.status==="done", card=document.createElement("div"); card.className="rdItem"; card.style.cssText="cursor:default;flex-direction:column;align-items:stretch;gap:6px"+(done&&!SEEN[r.id]?";border-color:#f3d58a;box-shadow:0 0 0 2px rgba(243,213,138,.5)":"");
+    const d=new Date(r.at); card.innerHTML=`<small>${d.toLocaleDateString("he-IL")} ${d.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})} · ${done?"✓ מוכן!":a.status==="question"?"❓ יש שאלה אלייך":a.status==="working"?"⏳ Claude עובד על זה":"⏳ נשלח – מחכה לתור"}</small><b>${String(r.text).replace(/</g,"&lt;").slice(0,160)}</b>`+(a.answer?`<p class="note" style="margin:0;white-space:pre-wrap">${String(a.answer).replace(/</g,"&lt;")}</p>`:"");
+    (a.files||[]).forEach(p=>{ const u="pool/answers/"+r.id+"/"+p, st=document.createElement("p"); st.className="note"; st.style.margin="0";
+      if (/\.(mp4|webm|mov)$/i.test(p)){ const v=document.createElement("video"); v.src=u; v.controls=true; v.playsInline=true; v.preload="metadata"; v.style.cssText="width:100%;max-height:60vh;border-radius:12px;background:#000"; card.appendChild(v); }
+      else if (/\.(jpe?g|png|webp|gif)$/i.test(p)){ const im=document.createElement("img"); im.src=u; im.alt=""; im.style.cssText="width:100%;border-radius:12px"; card.appendChild(im); }
+      else { const l=document.createElement("a"); l.href=u; l.target="_blank"; l.rel="noopener"; l.className="btn btn-ghost btn-small"; l.textContent="📄 "+p; card.appendChild(l); }
+      const row=document.createElement("div"); row.className="row"; const src={key:"rq:"+r.id+":"+p,name:p,url:u,hint:r.text};
+      const wa=document.createElement("button"); wa.type="button"; wa.className="btn btn-gold btn-small"; wa.textContent="📤 לשלוח לוואטסאפ";
+      wa.onclick=async()=>{ if (!wa._f){ wa.textContent="מכין…"; try{ const bl=await (await fetch(u)).blob(); wa._f=bl; wa.textContent="📤 לשלוח עכשיו"; }catch(e){ wa.textContent="⚠️"; } return; } shareBlob(wa._f,p,st); };
+      row.append(wa,libSaveBtn(src,st),pubBtn(src,st),statusBtn(src,st)); card.append(row,st); });
+    if (done&&!SEEN[r.id]){ SEEN[r.id]=1; }
+    box.appendChild(card); });
+  try{ localStorage.setItem("rqSeen",JSON.stringify(SEEN)); }catch(e){} rqCheck(); }
+async function rqCheck(){ const L=rqMineL(); if (!L.length){ $("hReqDone").hidden=true; return; } const A=await rqAnswers(); let SEEN={}; try{ SEEN=JSON.parse(localStorage.getItem("rqSeen")||"{}"); }catch(e){}
+  const ready=L.filter(r=>A[r.id]&&(A[r.id].status==="done"||A[r.id].status==="question")&&!SEEN[r.id]); const b=$("hReqDone"); b.hidden=!ready.length;
+  if (ready.length) b.textContent=(ready.some(r=>A[r.id].status==="question")?"❓ ל-Claude יש שאלה על הבקשה שלך":"📨 מה שביקשת מוכן!")+" – לחצי כאן"; }
+setTimeout(rqCheck,3000); setInterval(rqCheck,180000); document.addEventListener("visibilitychange",()=>{ if (!document.hidden) rqCheck(); });
 /* ===== 📱 status queue (the shared module NMSTATUS keeps it in Drive) ===== */
 function statusBtn(src,out){ const b=document.createElement("button"); b.type="button"; b.className="btn btn-ghost btn-small"; b.textContent="📱 לסטטוס";
   b.onclick=async()=>{ try{ await gToken(); }catch(e){ out.textContent="⚠️ "+e.message; return; }
