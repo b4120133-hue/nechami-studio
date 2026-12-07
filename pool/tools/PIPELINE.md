@@ -156,6 +156,7 @@ d. **Voice + talking** (Nechamit speaks when the request has `voice: true`, and 
      (the ElevenLabs History tab lists every past line if it was lost). Subtitles sit bottom-right of the logo; check a contact sheet at each subtitle's midpoint.
 
 e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<id>/<date>.mp4 [voice.mp3]`
+   (Yudi, 7 Dec: the sentence must stay on screen long enough to read – compose.py keeps the title box from 0.4 s until ~1 s before the closing card. Don't shorten that, and don't make the video longer for it.)
    and a poster: `ffmpeg -ss 2 -i pool/<id>/<date>.mp4 -frames:v 1 -vf scale=360:-1 pool/<id>/<date>.jpg`.
    Look at a contact sheet of the result before publishing. Add the item to `index.json`, delete `pool/src/<id>_<date>.jpg`, commit and push.
 

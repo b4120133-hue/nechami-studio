@@ -22,7 +22,7 @@ if os.path.exists(mfile):
 elif style!="none": run(["python3",D+"/music.py",style,str(T),musicwav])
 inp=["-i",clip,"-loop","1","-t",str(T),"-i",tmp+"/title.png","-loop","1","-t",str(T),"-i",tmp+"/logo.png"]
 fc=[f"[0:v]scale=720:1280,setsar=1,fps=30,format=yuv420p,trim=duration={dur},setpts=PTS-STARTPTS,split=2[v][vl]",
-    f"[1:v]fps=30,format=rgba,fade=in:st=0.4:d=0.6:alpha=1,fade=out:st=4.4:d=0.6:alpha=1[t]","[v][t]overlay=0:0:shortest=1[v1]"]
+    f"[1:v]fps=30,format=rgba,fade=in:st=0.4:d=0.6:alpha=1,fade=out:st={max(4.4,dur-1.1)}:d=0.6:alpha=1[t]","[v][t]overlay=0:0:shortest=1[v1]"]
 n=3
 if hascard:
     inp+=["-loop","1","-t",str(C+1),"-i",tmp+"/card.png","-loop","1","-t",str(C+1),"-i",tmp+"/cardbg.png"]
