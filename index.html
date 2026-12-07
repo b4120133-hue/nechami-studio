@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 123</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 124</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -275,11 +275,13 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
   <section id="home" class="home" aria-label="מסך פתיחה">
     <div id="homeTop" class="homeCol">
       <button class="dueBar" id="hDue" type="button" hidden></button>
+      <button class="dueBar" id="hStDue" type="button" hidden></button>
       <button class="bigBtn" id="hEdit" type="button"><span>🎬</span>עריכות: סרטונים, תמונות ומודעות</button>
       <button class="bigBtn alt" id="hDaily" type="button"><span>📅</span>תוכן יומי אוטומטי</button>
       <button class="bigBtn alt" id="hRem" type="button"><span>⏰</span>תזכורות</button>
       <button class="bigBtn alt" id="hNm" type="button"><img src="nechamit.jpg" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:top">נחמית</button>
       <button class="bigBtn alt" id="hReady" type="button"><span>🎞️</span>סרטונים מוכנים</button>
+      <button class="bigBtn alt" id="hStatus" type="button"><span>📱</span><b id="hStatusTxt" style="font-weight:inherit">להעלאה לסטטוס</b><small>מה שצריך לעלות לסטטוס – לפי הסדר, עם תזכורת</small></button>
       <button class="bigBtn alt" id="hDocs" type="button"><span>📄</span>הפקת מסמכים</button>
       <button class="bigBtn" id="hApprove" type="button"><span>✅</span><b id="hApproveTxt" style="font-weight:inherit">סרטונים לאישור</b><small>מה שיודי סיים לערוך – לצפות, לאשר או לבקש תיקון</small></button>
       <button class="bigBtn alt" id="hStats" type="button"><span>📊</span>כניסות לקהילה ומנהל<small>כמה אנשים נכנסו, מה פתחו, וכל הספרייה עם „לפרסם בקהילה”</small></button>
@@ -395,6 +397,13 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <div id="libFiles" class="homeCol" style="padding:0"></div>
     <div id="libList" class="homeCol" style="padding:0"></div>
     <p class="note" style="text-align:center;margin:0">💡 מה שתשימי ב״מתכונים״ Claude יכול להפוך לסרטון של נחמית – כותבים ב״🍲 מתכון חדש״: ״מהספרייה: שם המתכון״.</p>
+  </div>
+  <div id="statusView" class="homeCol" hidden>
+    <p class="homeQ">📱 להעלאה לסטטוס</p>
+    <p class="note" style="text-align:center;margin:0">כל מה שמחכה לעלות לסטטוס, לפי הסדר – הקרוב ביותר ראשון. כשמגיע הזמן זה קופץ. אחרי שמעלים, זה יוצא מהרשימה (או עובר לפעם הבאה, אם זה חוזר).</p>
+    <label class="btn btn-ghost" for="stFile" style="text-align:center;cursor:pointer">➕ להוסיף סרטון מהטלפון</label><input class="hidden-input" type="file" id="stFile" accept="video/*,image/*">
+    <p class="note" id="stOut" aria-live="polite" style="text-align:center"></p>
+    <div id="stList" class="homeCol" style="padding:0"></div>
   </div>
   <div id="readyView" class="homeCol" hidden>
     <p class="homeQ">🎞️ כל הסרטונים המוכנים</p>
@@ -917,7 +926,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
           <p class="note" id="vshareNote">שולח את הסרטון ישר לוואטסאפ, בלי לשמור קובץ בטלפון. בוואטסאפ אפשר לסמן כמה אנשים ביחד וגם "הסטטוס שלי".</p>
           <button class="btn btn-ghost" id="vshareOther" type="button">✉️ שליחה במייל או באפליקציה אחרת</button>
           <button class="btn btn-gold" id="vsaveAll" type="button">💾 שמירת הסרטון לטלפון</button>
-          <div class="row" style="justify-content:center"><button class="btn btn-ghost" id="vtoLib" type="button">📚 לשמור בספרייה</button><button class="btn btn-ghost" id="vtoPub" type="button">🌐 לפרסם בקהילה</button></div>
+          <div class="row" style="justify-content:center"><button class="btn btn-ghost" id="vtoLib" type="button">📚 לשמור בספרייה</button><button class="btn btn-ghost" id="vtoPub" type="button">🌐 לפרסם בקהילה</button><button class="btn btn-ghost" id="vtoSt" type="button">📱 לסטטוס</button></div>
           <div id="vdest" class="opt-group" hidden></div><p class="note" id="vdestOut" style="margin:0"></p>
           <p class="note" id="vsaveNote">יוצר את הסרטון הסופי ושומר אותו בתיקיית ההורדות בשם שמתחיל ב־Nechami-Community. היצירה לוקחת כאורך הסרטון, לא לצאת מהמסך בזמן הזה.</p>
         </div>
@@ -3217,16 +3226,24 @@ async function vRun(record,opts){ opts=opts||{}; const silent=!!opts.silent; con
       try{ if (!m.srcNode){ m.srcNode=ac.createMediaElementSource(m.el); m.gain=ac.createGain(); m.srcNode.connect(m.gain); }
         m.gain.disconnect(); m.gain.gain.value=(silent||m.mute)?0:(m.vol==null?1:m.vol); route(m.gain); m.el.muted=false; }catch(e){ m.el.muted=true; } });
     if (dest) tracks.push(...dest.stream.getAudioTracks()); }
-  let rec=null; const parts=[]; const sigAtStart=record?vSig():null, editsAtStart=vEdits;
+  let rec=null, vbr=4e6; const parts=[]; const sigAtStart=record?vSig():null, editsAtStart=vEdits;
   if (record){
     /* keep the file under ~40MB: the phone refuses to hand bigger files to WhatsApp ("לא הצלחתי לפתוח את השליחה") */
-    const vbr=Math.round(Math.max(0.7e6,Math.min(5e6,(40*8*1048576)/Math.max(1,T)-160e3)));
+    vbr=Math.round(Math.max(0.7e6,Math.min(5e6,(40*8*1048576)/Math.max(1,T)-160e3)));
     try{ rec=new MediaRecorder(new MediaStream(tracks), mime?{mimeType:mime,videoBitsPerSecond:vbr,audioBitsPerSecond:128e3}:{videoBitsPerSecond:vbr,audioBitsPerSecond:128e3}); }
     catch(e){ st.textContent="לא הצלחתי להתחיל את היצירה במכשיר הזה."; srcs.forEach(s=>{try{s.stop();}catch(_){}}); vEndUI(); return; }
     rec.ondataavailable=e=>{ if (e.data&&e.data.size) parts.push(e.data); };
   }
+  /* WhatsApp status takes up to 90 s: in "split" mode the same run records part 1, part 2… one after the other */
+  const SPL=record&&opts.split?opts.split:0; let segCur=null, segNext=SPL; const segDone=[];
+  const segMk=()=>{ const r=new MediaRecorder(new MediaStream(tracks), mime?{mimeType:mime,videoBitsPerSecond:vbr,audioBitsPerSecond:128e3}:{videoBitsPerSecond:vbr,audioBitsPerSecond:128e3}), pp=[];
+    r.ondataavailable=e=>{ if (e.data&&e.data.size) pp.push(e.data); }; const done=new Promise(z=>{ r.onstop=()=>z(new Blob(pp,{type:r.mimeType||mime||"video/webm"})); }); return {r,done}; };
+  if (SPL){ rec=null; segCur=segMk(); }
   const finish=()=>{ srcs.forEach(s=>{ try{s.stop();}catch(e){} }); V.sounds.forEach(sd=>{ sd.el.pause(); try{ if (sd.gain){ sd.gain.gain.cancelScheduledValues(0); sd.gain.gain.value=sd.vol==null?1:sd.vol; sd.gain.disconnect(); sd.gain.connect(AC().destination); } }catch(e){} }); { const tk=voiceTake(); if (tk){ tk.el.pause(); try{ if (tk.gain) tk.gain.disconnect(); tk.gain.connect(AC().destination); }catch(e){} } } vRunning=false; vPauseClips(); $("tlHead").hidden=true;
     const stoppedAt=vStopFlag?vNowT:null; if (!vStopFlag && !opts.hold){ TL.scrub=null; }
+    if (SPL){ segCur.r.stop(); segDone.push(segCur.done); (async()=>{ const bl=await Promise.all(segDone); tracks.forEach(t=>t.stop());
+        if (vStopFlag){ vEndUI(); st.textContent="היצירה הופסקה."; vPreview(); return; } st.textContent="מסיים את החלקים…";
+        const fixed=[]; for (const b of bl) fixed.push(await fixMp4(b)); vEndUI(); vPreview(); vPartsShow(fixed); })(); return; }
     if (!record){ vEndUI(); st.textContent=""; if (stoppedAt!=null){ scrubTo(stoppedAt); st.textContent=`⏸ נעצר בשנייה ${stoppedAt.toFixed(1)}. אפשר לכוונן עם הכפתורים ולגזור.`; } else vPreview(); if (opts.onDone) opts.onDone(); return; }
     rec.onstop=async()=>{ tracks.forEach(t=>t.stop());
       if (vStopFlag){ vEndUI(); if (stoppedAt!=null){ scrubTo(stoppedAt); st.textContent=`⏸ נעצר בשנייה ${stoppedAt.toFixed(1)}. אפשר לכוונן עם הכפתורים ולגזור.`; } else { st.textContent="היצירה הופסקה."; vPreview(); } return; }
@@ -3237,9 +3254,10 @@ async function vRun(record,opts){ opts=opts||{}; const silent=!!opts.silent; con
     rec.stop(); };
   const startPerf=performance.now()+(ac?(t0a-ac.currentTime)*1000:0)-from*1000; if (opts.onStart) opts.onStart(startPerf);
   vRunning=true;
-  if (rec) rec.start(250);
+  if (rec) rec.start(250); if (segCur) segCur.r.start(250);
   const loop=()=>{ const t=Math.max(0,(performance.now()-startPerf)/1000); vNowT=Math.min(t,T); if (opts.until && t>=opts.until && !vStopFlag){ vStopFlag=true; }
     vFrame(vctx,Math.min(t,T-.001),chunks); $("vbarFill").style.width=Math.min(100,t/T*100)+"%";
+    if (SPL && t>=segNext && t<T-1 && !vStopFlag){ const old=segCur; segCur=segMk(); segCur.r.start(250); old.r.stop(); segDone.push(old.done); segNext+=SPL; }
     V.sounds.forEach(sd=>{ const want=sd.in+(t-sd.at)*(sd.rate||1); if (sd.el.playbackRate!==(sd.rate||1)){ sd.el.playbackRate=sd.rate||1; sd.el.preservesPitch=true; }
       if (t>=sd.at && want<sd.out-.02 && t<T && !vStopFlag){ if (sd.el.paused){ try{ sd.el.currentTime=want; }catch(e){} sd.el.play().catch(()=>{}); } else if (Math.abs(sd.el.currentTime-want)>.3){ try{ sd.el.currentTime=want; }catch(e){} } }
       else if (!sd.el.paused) sd.el.pause(); });
@@ -3278,10 +3296,11 @@ let vAutoSave=false, vAutoShare=false, vAutoDest=null;
 function vDestOpen(kind){ const box=$("vdest"), out=$("vdestOut"); box.hidden=false; box.innerHTML="";
   const nm=(($("vtitle")&&$("vtitle").value.trim())||"סרטון ערוך")+" – "+new Date().toLocaleDateString("he-IL").replace(/\//g,".")+(/mp4/.test(vBlob.type)?".mp4":".webm");
   const src={key:"ed:"+vBlobSig+":"+vBlob.size,name:nm.replace(/[\\/]/g," "),url:vURL,hint:($("vtitle")&&$("vtitle").value)||""};
+  if (kind==="st"){ box.hidden=true; gToken().then(()=>NMSTATUS.add({blob:vBlob,name:nm,dur:vTotal()},dApi,()=>stCheck())).catch(e=>{ out.textContent="⚠️ "+e.message; }); return; }
   const el=kind==="lib"?libSaveBtn(src,out):pubBtn(src,out); box.appendChild(el); const b=el.querySelector("button"); if (b&&!b.disabled) b.click();
   box.scrollIntoView({block:"center",behavior:"smooth"}); }
 const vDest=kind=>{ if (vBusy) return; if (vFresh()){ vDestOpen(kind); return; } vAutoDest=kind; $("vposter").scrollIntoView({block:"start",behavior:"smooth"}); vRun(true,{mute:true,label:"מכין את הסרטון (בשקט)… "}); };
-$("vtoLib").onclick=()=>vDest("lib"); $("vtoPub").onclick=()=>vDest("pub");
+$("vtoLib").onclick=()=>vDest("lib"); $("vtoPub").onclick=()=>vDest("pub"); $("vtoSt").onclick=()=>vDest("st");
 $("vQuickWA").onclick=()=>$("vshareAll").click();
 /* why does the video go on after the last clip? show what runs past it, and cut it all in one tap */
 function vTailList(){ const end=vSum(), L=[]; if (!V.imgs.length) return L; const f=x=>x.toFixed(1);
@@ -3309,7 +3328,26 @@ function vSendSheet(){ let sh=$("vSendNow"); if (!sh){ sh=document.createElement
     sh.innerHTML='<div style="background:#2e1350;border:1.5px solid #c9a24a;border-radius:20px;padding:22px 18px;max-width:420px;width:100%;text-align:center;display:grid;gap:12px"><b style="font-size:22px;color:#f3d58a">✓ הסרטון מוכן!</b><button class="btn btn-gold" type="button" style="font-size:22px;padding:18px">📤 לשלוח לוואטסאפ</button><button class="btn btn-ghost btn-small" type="button">לא עכשיו</button></div>';
     document.body.appendChild(sh); const [go,no]=sh.querySelectorAll("button"); no.onclick=()=>sh.hidden=true;
     go.onclick=()=>{ sh.hidden=true; vShareNow(); }; }
+  const box=sh.firstElementChild; let stB=box.querySelector(".stq");
+  if (vTotal()>91){ if (!stB){ stB=document.createElement("button"); stB.type="button"; stB.className="btn btn-ghost stq"; box.insertBefore(stB,box.lastElementChild);
+      stB.onclick=()=>{ sh.hidden=true; vDestOpen("st"); }; }
+    const n=Math.ceil(vTotal()/90); stB.textContent=`📱 לסטטוס? (לחלק ל־${n} חלקים של דקה וחצי ולתזמן)`; stB.hidden=false; }
+  else { if (!stB){ stB=document.createElement("button"); stB.type="button"; stB.className="btn btn-ghost stq"; box.insertBefore(stB,box.lastElementChild); stB.onclick=()=>{ sh.hidden=true; vDestOpen("st"); }; } stB.textContent="📱 להכניס למאגר הסטטוס (עם תזמון)"; stB.hidden=false; }
   sh.hidden=false; }
+function vStatusParts(){ if (vBusy) return; $("vposter").scrollIntoView({block:"start",behavior:"smooth"}); vRun(true,{mute:true,split:90,label:"מכין חלקים לסטטוס (בשקט)… "}); }
+function vPartsShow(bl){ let sh=$("vParts"); if (!sh){ sh=document.createElement("div"); sh.id="vParts"; sh.setAttribute("role","dialog"); sh.setAttribute("aria-label","חלקים לסטטוס");
+    sh.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(20,8,35,.72);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto"; document.body.appendChild(sh); }
+  const nm=(($("vtitle")&&$("vtitle").value.trim())||"סרטון").replace(/[\\/:*?"<>|]/g," ").slice(0,40), ext=b=>/mp4/.test(b.type)?"mp4":"webm";
+  const files=bl.map((b,i)=>new File([b],`${nm} – חלק ${i+1}.${ext(b)}`,{type:(b.type||"").split(";")[0]||"video/mp4"}));
+  sh.innerHTML='<div style="background:#2e1350;border:1.5px solid #c9a24a;border-radius:20px;padding:20px 16px;max-width:440px;width:100%;text-align:center;display:grid;gap:10px"></div>'; const box=sh.firstElementChild;
+  const h=document.createElement("b"); h.style.cssText="font-size:21px;color:#f3d58a"; h.textContent=`✓ ${files.length} חלקים מוכנים לסטטוס`; const note=document.createElement("p"); note.style.cssText="margin:0;color:#e9dcf7;font-size:14px"; note.textContent="בוואטסאפ בוחרים „הסטטוס שלי”. כל חלק עד דקה וחצי, לפי הסדר.";
+  const out=document.createElement("small"); out.style.color="#f3d58a"; box.append(h,note);
+  const all=document.createElement("button"); all.type="button"; all.className="btn btn-gold"; all.style.fontSize="19px"; all.textContent=`📤 לשלוח את כל ${files.length} החלקים`; box.appendChild(all);
+  all.onclick=async()=>{ const tot=files.reduce((a,f)=>a+f.size,0); if (tot>49.5*1048576||!navigator.canShare||!navigator.canShare({files})){ out.textContent="יחד הם גדולים מדי לשליחה אחת – שולחים אחד־אחד למטה."; return; }
+    try{ await navigator.share({files}); out.textContent="✓ נפתח וואטסאפ"; }catch(e){ out.textContent=e&&e.name==="AbortError"?"בוטל.":"לא נפתח ("+(e&&e.name||"")+") – שולחים אחד־אחד למטה."; } };
+  files.forEach((f,i)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn btn-ghost"; b.textContent=`📤 חלק ${i+1} (${(f.size/1048576).toFixed(0)}MB)`;
+    b.onclick=async()=>{ try{ await navigator.share({files:[f]}); b.textContent=`✓ חלק ${i+1} נשלח`; }catch(e){ out.textContent=e&&e.name==="AbortError"?"בוטל.":"לא נפתח ("+(e&&e.name||"")+")"; } }; box.appendChild(b); });
+  const cl=document.createElement("button"); cl.type="button"; cl.className="btn btn-ghost btn-small"; cl.textContent="סגירה"; cl.onclick=()=>sh.hidden=true; box.append(out,cl); sh.hidden=false; }
 function vShareNow(){ if (!vBlob) return; shareBlob(vBlob,stampName(/mp4/.test(vBlob.type)?"mp4":"webm"),$("vstatus")).then(ok=>{ if (ok===false) vShareFallback(); }); }
 function vShareFallback(){ vSendSheet(); const sh=$("vSendNow"), box=sh.firstElementChild;
   const why=`(קוד: ${shareBlob.lastErr||"אין שליחה בדפדפן"} · ${vBlob?(vBlob.type||"?").split(";")[0]+" · "+(vBlob.size/1048576).toFixed(1)+"MB":""})`;
@@ -3443,11 +3481,12 @@ $("tabVid").onclick=()=>{ try{ history.replaceState(null,"","#video");}catch(e){
 window.addEventListener("hashchange",()=>{ showTab(location.hash==="#video"?"video":"ads"); });
 
 /* ================= HOME / NAVIGATION ================= */
-function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs"; $("readyView").hidden=where!=="ready"; $("libView").hidden=where!=="lib"; $("apView").hidden=where!=="approve";
+function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where==="home"; $("gfxView").hidden=where!=="gfx"; $("dailyView").hidden=where!=="daily"; $("remView").hidden=where!=="rem"; $("nmView").hidden=where!=="nm"; $("docView").hidden=where!=="docs"; $("readyView").hidden=where!=="ready"; $("statusView").hidden=where!=="status"; $("libView").hidden=where!=="lib"; $("apView").hidden=where!=="approve";
   if (where==="nm"||where==="daily"){ TK_MODE=where; $(where==="nm"?"nmSlot":"dailyView").appendChild($("dailySlot")); }
   if (where==="nm"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="נחמית – סרטונים מוכנים כל יום"; dailyOpen(); return; }
   if (where==="approve"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="סרטונים שמחכים לאישור"; if (GT.tok&&Date.now()<GT.exp) apLoad().catch(()=>{}); return; }
   if (where==="lib"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הספרייה המשותפת בדרייב"; libOpen(); return; }
+  if (where==="status"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מאגר הסטטוס – לפי הסדר"; stOpen(); return; }
   if (where==="ready"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="כל הסרטונים שמוכנים לך"; readyOpen(); return; }
   if (where==="docs"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הזמנות עבודה ומסמכים – מוכנים לשליחה"; docOpen(); return; }
   if (where==="rem"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מקלידים או מדברים – והאפליקציה מזכירה"; remOpen(); return; }
@@ -3460,7 +3499,7 @@ function vEmptyUI(){ const empty=!V.imgs.length, vis=!$("videoView").hidden; $("
 $("hEdit").onclick=()=>{ $("homeTop").hidden=true; $("homeMain").hidden=false; };
 $("hBack0").onclick=()=>appGo("home");
 $("hDaily").onclick=()=>appGo("daily");
-$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hReady").onclick=()=>appGo("ready"); $("hDocs").onclick=()=>appGo("docs"); $("hStats").onclick=()=>NMADMIN.open(); $("hLib").onclick=()=>appGo("lib"); $("hApprove").onclick=()=>appGo("approve");
+$("hRem").onclick=()=>appGo("rem"); $("hNm").onclick=()=>appGo("nm"); $("hReady").onclick=()=>appGo("ready"); $("hStatus").onclick=()=>appGo("status"); $("hStDue").onclick=()=>appGo("status"); $("hDocs").onclick=()=>appGo("docs"); $("hStats").onclick=()=>NMADMIN.open(); $("hLib").onclick=()=>appGo("lib"); $("hApprove").onclick=()=>appGo("approve");
 $("hNew").onclick=()=>{ $("homeMain").hidden=true; $("homeNew").hidden=false; };
 $("hOpen").onclick=()=>{ $("homeMain").hidden=true; $("homeList").hidden=false; $("hListSlot").appendChild($("pjList")); projList(); };
 $("hBack1").onclick=$("hBack2").onclick=()=>{ appGo("home"); $("homeTop").hidden=true; $("homeMain").hidden=false; };
@@ -4107,6 +4146,65 @@ function pubBtn(src,out){ const w=document.createElement("span"); w.style.cssTex
     b.hidden=true; w.append(sel,go); out.textContent="לאיזה מדור בקהילה? בחרתי את המתאים – אפשר לשנות.";
     go.onclick=()=>{ if (!sel.value){ out.textContent="בוחרים מדור."; sel.focus(); return; } sel.disabled=true; commPublish(src,go,out,sel.value); }; };
   return w; }
+/* ===== 📱 status queue (the shared module NMSTATUS keeps it in Drive) ===== */
+function statusBtn(src,out){ const b=document.createElement("button"); b.type="button"; b.className="btn btn-ghost btn-small"; b.textContent="📱 לסטטוס";
+  b.onclick=async()=>{ try{ await gToken(); }catch(e){ out.textContent="⚠️ "+e.message; return; }
+    let s2=src; if (src.url&&!src.blob){ out.textContent="מכין…"; try{ s2={...src,blob:await (await fetch(src.url)).blob()}; }catch(e){ out.textContent="⚠️ לא הצלחתי לקרוא את הסרטון"; return; } out.textContent=""; }
+    NMSTATUS.add(s2,dApi,()=>{ stCheck(); }); };
+  return b; }
+let STDUE=[];
+async function stCheck(){ if (!(GT.tok&&Date.now()<GT.exp)) return; try{ const L=await NMSTATUS.list(dApi), now=new Date(), g={};
+    L.forEach(f=>{ const p=f.appProperties; (g[p.grp]=g[p.grp]||[]).push(f); });
+    const groups=Object.values(g), due=groups.filter(x=>NMSTATUS.parse(x[0].appProperties.at)<=now);
+    STDUE=due; $("hStatusTxt").textContent=groups.length?`להעלאה לסטטוס (${groups.length})`+(due.length?` · ⏰ ${due.length} עכשיו!`:""):"להעלאה לסטטוס";
+    const b=$("hStDue"); b.hidden=!due.length; if (due.length) b.textContent="📱 הגיע הזמן להעלות לסטטוס: "+due.map(x=>x[0].appProperties.title).join(", ")+" – לחצי כאן";
+  }catch(e){} }
+setTimeout(stCheck,4000); setInterval(stCheck,120000); document.addEventListener("visibilitychange",()=>{ if (!document.hidden) stCheck(); });
+$("stFile").addEventListener("change",async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if (!f) return; try{ await gToken(); }catch(x){ $("stOut").textContent="⚠️ "+x.message; return; }
+  NMSTATUS.add({blob:f,name:f.name},dApi,()=>stOpen()); });
+async function stOpen(){ const box=$("stList"), out=$("stOut"); box.innerHTML=""; out.textContent="טוען…";
+  try{ await gToken(); }catch(e){ out.textContent="⚠️ "+e.message; return; }
+  let L; try{ L=await NMSTATUS.list(dApi); }catch(e){ out.textContent="⚠️ "+e.message; return; }
+  const g={}, order=[]; L.forEach(f=>{ const p=f.appProperties; if (!g[p.grp]){ g[p.grp]=[]; order.push(p.grp); } g[p.grp].push(f); });
+  const now=new Date(); out.textContent=order.length?`${order.length} בתור.`:"המאגר ריק. מוסיפים מכל מקום עם „📱 לסטטוס”.";
+  order.forEach(k=>{ const fs=g[k].sort((a,b)=>(+a.appProperties.part)-(+b.appProperties.part)), p=fs[0].appProperties, due=NMSTATUS.parse(p.at)<=now;
+    const card=document.createElement("div"); card.className="rdItem"; card.style.cssText="cursor:default;align-items:flex-start"+(due?";border-color:#f3d58a;box-shadow:0 0 0 2px rgba(243,213,138,.5)":"");
+    if (fs[0].thumbnailLink){ const im=document.createElement("img"); im.src=fs[0].thumbnailLink; im.alt=""; im.referrerPolicy="no-referrer"; im.style.cssText="width:64px;height:64px;object-fit:cover;border-radius:10px"; card.appendChild(im); }
+    const tx=document.createElement("div"); tx.style.cssText="flex:1;display:grid;gap:6px"; tx.innerHTML=`<b>${due?"⏰ ":""}${String(p.title).replace(/</g,"&lt;")}${fs.length>1?` (${fs.length} חלקים)`:""}</b><small>${NMSTATUS.when(p)}${due?" · הגיע הזמן!":""}</small>`;
+    const st=document.createElement("p"); st.className="note"; st.style.margin="0"; const row=document.createElement("div"); row.className="row";
+    const up=document.createElement("button"); up.type="button"; up.className="btn btn-gold btn-small"; up.textContent="📤 להעלות עכשיו";
+    up.onclick=async()=>{ up.disabled=true; st.textContent="מכין את הסרטון…"; try{ const files=[]; for (const f of fs){ const bl=await (await dApi("/files/"+f.id+"?alt=media")).blob(); files.push(new File([bl],f.name,{type:f.mimeType||"video/mp4"})); }
+        st.textContent=""; stSend(files,fs,p,()=>stOpen()); }catch(e){ st.textContent="⚠️ "+e.message; } up.disabled=false; };
+    const ok=document.createElement("button"); ok.type="button"; ok.className="btn btn-ghost btn-small"; ok.textContent="✓ כבר העליתי";
+    ok.onclick=async()=>{ ok.disabled=true; const ops=await NMSTATUS.done(dApi,fs); NMUNDO.push("„"+p.title+"” סומן כהועלה"+(p.rep==="once"?" ויצא מהמאגר":" – עבר לפעם הבאה"),ops,dApi); stOpen(); stCheck(); };
+    const tm=document.createElement("button"); tm.type="button"; tm.className="btn btn-ghost btn-small"; tm.textContent="🕒 לשנות זמן"; tm.onclick=()=>stTime(fs,p);
+    const del=document.createElement("button"); del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent="🗑️ להוציא";
+    del.onclick=async()=>{ if (!del.dataset.sure){ del.dataset.sure=1; del.textContent="בטוח? ללחוץ שוב"; return; } const ops=[]; for (const f of fs){ await dApi("/files/"+f.id+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})}); ops.push({k:"untrash",id:f.id}); }
+      NMUNDO.push("„"+p.title+"” יצא ממאגר הסטטוס",ops,dApi); stOpen(); stCheck(); };
+    const cal=document.createElement("a"); cal.className="btn btn-ghost btn-small"; cal.href=NMSTATUS.cal(p.title,p); cal.target="_blank"; cal.rel="noopener"; cal.textContent="📅 יומן"; cal.style.textDecoration="none";
+    row.append(up,ok,tm,cal,del); tx.append(row,st); card.appendChild(tx); box.appendChild(card); }); }
+/* the phone opens WhatsApp only right after a tap – so after the file is fetched: one big button */
+function stSend(files,fs,p,after){ const sh=NMSTATUS.sheet(), box=sh.firstElementChild, S=NMSTATUS.styles, tot=files.reduce((a,f)=>a+f.size,0);
+  box.innerHTML=`<b style="font-size:21px;color:#f3d58a;text-align:center">📱 ${String(p.title).replace(/</g,"&lt;")}</b><p style="margin:0;text-align:center">בוואטסאפ בוחרים „הסטטוס שלי”.${files.length>1?" החלקים לפי הסדר.":""}</p>`;
+  const o=document.createElement("small"); o.style.cssText="text-align:center;color:#f3d58a";
+  const done=async()=>{ const ops=await NMSTATUS.done(dApi,fs); NMUNDO.push("„"+p.title+"” הועלה לסטטוס"+(p.rep==="once"?" ויצא מהמאגר":" – עבר לפעם הבאה"),ops,dApi); stCheck(); if (after) after(); };
+  const share=async(list,btn)=>{ try{ await navigator.share({files:list}); return true; }catch(e){ o.textContent=e&&e.name==="AbortError"?"בוטל.":"לא נפתח ("+(e&&e.name||"")+")"; return false; } };
+  if (files.length===1||tot<49.5*1048576){ const b=document.createElement("button"); b.type="button"; b.style.cssText=S.GOLD+"font-size:20px"; b.textContent=files.length>1?`📤 לשלוח את כל ${files.length} החלקים`:"📤 לשלוח לוואטסאפ"; box.appendChild(b);
+    b.onclick=async()=>{ if (await share(files)){ sh.hidden=true; await done(); } }; }
+  if (files.length>1){ let sent=0; files.forEach((f,i)=>{ const b=document.createElement("button"); b.type="button"; b.style.cssText=S.GHOST; b.textContent=`📤 חלק ${i+1}`; box.appendChild(b);
+      b.onclick=async()=>{ if (await share([f])){ b.textContent=`✓ חלק ${i+1} נשלח`; b.disabled=true; if (++sent===files.length){ sh.hidden=true; await done(); } } }; }); }
+  const x=document.createElement("button"); x.type="button"; x.style.cssText=S.GHOST; x.textContent="סגירה"; x.onclick=()=>sh.hidden=true; box.append(o,x); }
+function stTime(fs,p){ const sh=NMSTATUS.sheet(), box=sh.firstElementChild, S=NMSTATUS.styles, d=NMSTATUS.parse(p.at), pad=n=>String(n).padStart(2,"0");
+  box.innerHTML=`<b style="font-size:20px;color:#f3d58a;text-align:center">🕒 מתי להעלות?</b>
+   <label>יום<input class="d" type="date" style="${S.INP}width:100%;box-sizing:border-box" value="${p.at.slice(0,10)}"></label>
+   <div style="display:flex;gap:8px"><label style="flex:1">שעה<select class="h" style="${S.INP}width:100%">${Array.from({length:24},(_,h)=>`<option value="${h}"${h===d.getHours()?" selected":""}>${pad(h)}</option>`).join("")}</select></label>
+   <label style="flex:1">דקות<select class="m" style="${S.INP}width:100%">${[0,5,10,15,20,25,30,35,40,45,50,55].map(m=>`<option value="${m}"${m===d.getMinutes()?" selected":""}>${pad(m)}</option>`).join("")}</select></label></div>
+   <label>כמה פעמים?<select class="r" style="${S.INP}width:100%"><option value="once">פעם אחת</option><option value="day">כל יום באותה שעה</option><option value="week">כל שבוע באותו יום ושעה</option></select></label>
+   <button type="button" class="ok" style="${S.GOLD}">✓ לשמור</button><button type="button" class="x" style="${S.GHOST}">ביטול</button>`;
+  box.querySelector(".r").value=p.rep||"once"; box.querySelector(".x").onclick=()=>sh.hidden=true;
+  box.querySelector(".ok").onclick=async()=>{ const at=box.querySelector(".d").value+"T"+pad(+box.querySelector(".h").value)+":"+pad(+box.querySelector(".m").value), rep=box.querySelector(".r").value, ops=[];
+    for (const f of fs){ await dApi("/files/"+f.id+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{at,rep}})}); ops.push({k:"stat",id:f.id,at:p.at}); }
+    NMUNDO.push("„"+p.title+"” – זמן חדש: "+NMSTATUS.when({at,rep}),ops,dApi); sh.hidden=true; stOpen(); stCheck(); }; }
 /* save a ready video into a chosen library folder – without publishing it */
 let LIBSAVED={}; try{ LIBSAVED=JSON.parse(localStorage.getItem("libSaved")||"{}"); }catch(e){}
 function libSaveBtn(src,out){ const w=document.createElement("span"); w.style.cssText="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%";
@@ -4208,7 +4306,7 @@ async function libFetch(){ const out=$("libOut"), box=$("libFiles"); out.textCon
   while (q.length){ const chunk=q.splice(0,25); const r=await (await dApi("/files?pageSize=1000&fields=files(id,name,parents)&q="+encodeURIComponent("("+chunk.map(id=>dq(id)+" in parents").join(" or ")+") and mimeType='application/vnd.google-apps.folder' and trashed=false"))).json();
     (r.files||[]).forEach(f=>{ const p=folders[f.parents[0]]; folders[f.id]={name:f.name,path:(p&&p.path?p.path+" › ":"")+f.name}; q.push(f.id); }); }
   const ids=Object.keys(folders); let files=[];
-  for (let i=0;i<ids.length;i+=25){ let pt=""; do{ const r=await (await dApi("/files?pageSize=1000&orderBy=createdTime desc&fields=nextPageToken,files(id,name,mimeType,thumbnailLink,webViewLink,parents,createdTime,description)"+(pt?"&pageToken="+pt:"")+"&q="+encodeURIComponent("("+ids.slice(i,i+25).map(id=>dq(id)+" in parents").join(" or ")+") and mimeType!='application/vnd.google-apps.folder' and trashed=false"))).json(); files=files.concat(r.files||[]); pt=r.nextPageToken||""; }while(pt); }
+  for (let i=0;i<ids.length;i+=25){ let pt=""; do{ const r=await (await dApi("/files?pageSize=1000&orderBy=createdTime desc&fields=nextPageToken,files(id,name,mimeType,thumbnailLink,webViewLink,parents,createdTime,description,videoMediaMetadata)"+(pt?"&pageToken="+pt:"")+"&q="+encodeURIComponent("("+ids.slice(i,i+25).map(id=>dq(id)+" in parents").join(" or ")+") and mimeType!='application/vnd.google-apps.folder' and trashed=false"))).json(); files=files.concat(r.files||[]); pt=r.nextPageToken||""; }while(pt); }
   files.sort((a,b)=>(b.createdTime||"").localeCompare(a.createdTime||""));
   box.innerHTML=""; out.textContent=files.length?`${files.length} קבצים, החדשים למעלה. „📤 לפרסם בקהילה” – רק מה שלוחצים עליו יוצא לציבור.`:"עוד לא הועלה כלום לספרייה.";
   files.forEach(f=>{ const path=(folders[f.parents&&f.parents[0]]||{}).path||"", loose=!path||path.indexOf("›")<0, nm=((f.description||"").match(/^name:(.+)$/m)||[])[1]||f.name.replace(/\.[^.]+$/,"");
@@ -4218,7 +4316,7 @@ async function libFetch(){ const out=$("libOut"), box=$("libFiles"); out.textCon
     const st=document.createElement("p"); st.className="note"; st.style.margin="0"; const row=document.createElement("div"); row.className="row";
     const a=document.createElement("a"); a.className="btn btn-ghost btn-small"; a.href=f.webViewLink; a.target="_blank"; a.rel="noopener"; a.textContent="פתיחה"; a.style.textDecoration="none"; row.appendChild(a);
     row.appendChild(NMLIB.moveBtn(f,dApi,p2=>{ tx.querySelector("small").textContent=p2+" · הועבר עכשיו"; },"btn btn-ghost btn-small"));
-    if (/^(video|image)\//.test(f.mimeType)) row.appendChild(pubBtn({key:"d:"+f.id,name:f.name,fileId:f.id,hint:path+" "+nm},st));
+    if (/^(video|image)\//.test(f.mimeType)){ row.appendChild(pubBtn({key:"d:"+f.id,name:f.name,fileId:f.id,hint:path+" "+nm},st)); row.appendChild(statusBtn({fileId:f.id,name:nm+"."+(f.name.split(".").pop()),durMs:f.videoMediaMetadata&&+f.videoMediaMetadata.durationMillis},st)); }
     tx.append(row,st); card.appendChild(tx); box.appendChild(card); }); }
 $("undoShow").onclick=()=>{ const box=$("undoBox"); box.innerHTML=""; const l=NMUNDO.list(); if (!l.length){ box.innerHTML='<p class="note">עוד אין פעולות לבטל.</p>'; return; }
   l.forEach(rec=>{ const d=document.createElement("div"); d.className="rdItem"; d.style.cursor="default"; const t=document.createElement("div"); t.style.flex="1"; t.innerHTML=`<b>${rec.label.replace(/</g,"&lt;")}</b><br><small>${new Date(rec.at).toLocaleString("he-IL",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}</small>`;
@@ -4264,7 +4362,7 @@ async function readyOpen(){ poolSeenToday(); const box=$("rdList"), out=$("rdOut
         const wa=document.createElement("button"); wa.type="button"; wa.className="btn btn-wa btn-small"; wa.textContent="📤 שליחה לוואטסאפ"; wa.onclick=async()=>{ st2.textContent="מכין…"; try{ await shareFiles([await getF()],st2); }catch(e){ st2.textContent="לא הצלחתי להוריד. בודקים אינטרנט."; } };
         const sv=document.createElement("button"); sv.type="button"; sv.className="btn btn-ghost btn-small"; sv.textContent="💾 שמירה"; sv.onclick=async()=>{ try{ plainDownload(await getF(),"Nechami-Community_"+it.date+".mp4"); st2.textContent="נשמר בתיקיית ההורדות ✓"; }catch(e){ st2.textContent="לא הצלחתי להוריד."; } };
         const srcL={key:st.id+"@"+it.file,hint:st.name,name:((it.title||st.name)+" – "+it.date.split("-").reverse().join(".")).replace(/[\\/]/g," ")+".mp4",url:v.src};
-        row.append(wa,sv,pubBtn({key:st.id+"@"+it.file,hint:(isNm(st)?"נחמית ":"")+(st.kind==="nm_recipe"?"מתכון ":"")+(st.kind==="morning"||st.kind==="evening"||st.kind==="custom"?"חיזוק ":"")+st.name,name:((it.title||st.name)+" – "+it.date.split("-").reverse().join(".")).replace(/[\\/]/g," ")+".mp4",url:v.src},st2),libSaveBtn(srcL,st2)); op.append(v,row); if (it.text){ const c=document.createElement("button"); c.type="button"; c.className="btn btn-ghost btn-small"; c.textContent="📋 העתקת הטקסט"; c.onclick=async()=>{ try{ await navigator.clipboard.writeText(it.text); st2.textContent="הטקסט הועתק ✓"; }catch(e){} }; row.append(c); }
+        row.append(wa,sv,pubBtn({key:st.id+"@"+it.file,hint:(isNm(st)?"נחמית ":"")+(st.kind==="nm_recipe"?"מתכון ":"")+(st.kind==="morning"||st.kind==="evening"||st.kind==="custom"?"חיזוק ":"")+st.name,name:((it.title||st.name)+" – "+it.date.split("-").reverse().join(".")).replace(/[\\/]/g," ")+".mp4",url:v.src},st2),libSaveBtn(srcL,st2),statusBtn(srcL,st2)); op.append(v,row); if (it.text){ const c=document.createElement("button"); c.type="button"; c.className="btn btn-ghost btn-small"; c.textContent="📋 העתקת הטקסט"; c.onclick=async()=>{ try{ await navigator.clipboard.writeText(it.text); st2.textContent="הטקסט הועתק ✓"; }catch(e){} }; row.append(c); }
         op.append(st2);
         if (rvPending(st.id,it)){ const ar=document.createElement("div"); ar.className="row";
           const okB=document.createElement("button"); okB.type="button"; okB.className="btn btn-gold btn-small"; okB.textContent="✓ מאשרת";
@@ -4973,6 +5071,91 @@ async function libUpload(api,blob,name,folder){ var bd="nmb"+Date.now(), meta=JS
   var body=new Blob(["--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+meta+"\r\n--"+bd+"\r\nContent-Type: "+(blob.type||"application/octet-stream")+"\r\n\r\n",blob,"\r\n--"+bd+"--"]);
   return (await (await api("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body:body})).json()); }
 window.NMLIB={select:libSelect,upload:libUpload,tree:libTree};
+/* ===================== 📱 STATUS QUEUE – videos waiting to go up to the WhatsApp status =====================
+   Kept in the library folder "📱 להעלאה לסטטוס" (shared by Nechami and Yudi). Every file carries appProperties:
+   nmst=1, at="YYYY-MM-DDTHH:MM" (local), rep=once|day|week, grp (same id for the parts of one video), part, parts, title. */
+var STF=null, STNAME="📱 להעלאה לסטטוס";
+async function stFolder(api){ if (STF) return STF;
+  var q="name='"+STNAME+"' and "+dq(LIBROOT)+" in parents and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  var r=await (await api("/files?fields=files(id)&q="+encodeURIComponent(q))).json();
+  if (r.files&&r.files.length) return STF=r.files[0].id;
+  var f=await (await api("/files?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:STNAME,mimeType:"application/vnd.google-apps.folder",parents:[LIBROOT]})})).json(); return STF=f.id; }
+async function stList(api){ var fo=await stFolder(api); var r=await (await api("/files?pageSize=500&fields=files(id,name,mimeType,size,appProperties,thumbnailLink,videoMediaMetadata)&q="+encodeURIComponent(dq(fo)+" in parents and trashed=false"))).json();
+  return (r.files||[]).filter(function(f){ return f.appProperties&&f.appProperties.nmst; }).sort(function(x,y){ var a=x.appProperties, b=y.appProperties; return (a.at+(a.grp||"")+String(a.part||0).padStart(3,"0")).localeCompare(b.at+(b.grp||"")+String(b.part||0).padStart(3,"0")); }); }
+var pad2=function(n){ return String(n).padStart(2,"0"); };
+function stLocal(d){ return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate())+"T"+pad2(d.getHours())+":"+pad2(d.getMinutes()); }
+function stParse(s){ var m=String(s).match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):new Date(); }
+function stNext(p){ var d=stParse(p.at), now=new Date(), step=p.rep==="week"?7:1; do{ d.setDate(d.getDate()+step); }while(d<=now); return stLocal(d); }
+var DAYS=["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+function stWhen(p){ var d=stParse(p.at), t=new Date(); t.setHours(0,0,0,0); var dd=new Date(d); dd.setHours(0,0,0,0); var diff=Math.round((dd-t)/864e5);
+  var day=diff===0?"היום":diff===1?"מחר":diff===-1?"אתמול":"יום "+DAYS[d.getDay()]+" "+d.getDate()+"."+(d.getMonth()+1);
+  return day+" בשעה "+pad2(d.getHours())+":"+pad2(d.getMinutes())+(p.rep==="day"?" · כל יום":p.rep==="week"?" · כל שבוע ביום "+DAYS[d.getDay()]:""); }
+/* Google Calendar reminder (opens the calendar app – she taps save, and it rings) */
+function stCal(title,p){ var d=stParse(p.at), e=new Date(d.getTime()+10*60e3), f=function(x){ return x.getFullYear()+pad2(x.getMonth()+1)+pad2(x.getDate())+"T"+pad2(x.getHours())+pad2(x.getMinutes())+"00"; };
+  var u="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("📱 להעלות לסטטוס: "+title)+"&dates="+f(d)+"/"+f(e)+"&ctz=Asia/Jerusalem&details="+encodeURIComponent("הסרטון מחכה בסטודיו של נחמי ← 📱 להעלאה לסטטוס");
+  if (p.rep==="day") u+="&recur="+encodeURIComponent("RRULE:FREQ=DAILY"); if (p.rep==="week") u+="&recur="+encodeURIComponent("RRULE:FREQ=WEEKLY"); return u; }
+/* cut a long video into parts of `secs` seconds (plays it once, quietly, and records part after part) */
+function stDur(blob){ return new Promise(function(res){ var v=document.createElement("video"); v.preload="metadata"; v.muted=true; v.src=URL.createObjectURL(blob);
+  v.onloadedmetadata=function(){ if (isFinite(v.duration)) return res(v.duration); v.currentTime=1e9; v.ontimeupdate=function(){ v.ontimeupdate=null; res(v.duration); }; }; v.onerror=function(){ res(0); }; }); }
+async function stSplit(blob,secs,onProg){ var dur=await stDur(blob); if (!(dur>secs+1)) return [blob];
+  var v=document.createElement("video"); v.playsInline=true; v.src=URL.createObjectURL(blob); v.style.cssText="position:fixed;width:2px;height:2px;opacity:0;pointer-events:none"; document.body.appendChild(v);
+  await new Promise(function(z){ v.oncanplay=z; v.load(); });
+  var ac=new (window.AudioContext||window.webkitAudioContext)(), src=ac.createMediaElementSource(v), dst=ac.createMediaStreamDestination(); src.connect(dst); /* nothing goes to the speaker */
+  var vs=(v.captureStream||v.mozCaptureStream).call(v), tracks=vs.getVideoTracks().concat(dst.stream.getAudioTracks());
+  var mime=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].filter(function(m){ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })[0]||"";
+  var br=Math.max(.7e6,Math.min(5e6,(40*8*1048576)/secs-160e3)), out=[], cur=null, next=secs;
+  function mk(){ var r=new MediaRecorder(new MediaStream(tracks),mime?{mimeType:mime,videoBitsPerSecond:br,audioBitsPerSecond:128e3}:undefined), pp=[]; r.ondataavailable=function(e){ if (e.data&&e.data.size) pp.push(e.data); };
+    var p=new Promise(function(z){ r.onstop=function(){ z(new Blob(pp,{type:r.mimeType||mime||"video/webm"})); }; }); r.start(250); return {r:r,p:p}; }
+  await ac.resume(); cur=mk(); await v.play();
+  await new Promise(function(done){ var tick=function(){ var t=v.currentTime; if (onProg) onProg(t,dur);
+      if (t>=next && t<dur-1){ var old=cur; cur=mk(); old.r.stop(); out.push(old.p); next+=secs; }
+      if (v.ended||t>=dur-.05){ cur.r.stop(); out.push(cur.p); done(); return; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+  var bl=await Promise.all(out); try{ ac.close(); }catch(e){} v.remove(); return bl; }
+function stSheet(){ var sh=document.getElementById("nmStSheet"); if (!sh){ sh=document.createElement("div"); sh.id="nmStSheet"; sh.setAttribute("role","dialog"); sh.setAttribute("aria-label","להעלאה לסטטוס");
+    sh.style.cssText="position:fixed;inset:0;z-index:100003;background:rgba(20,8,35,.75);display:flex;align-items:flex-start;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 14px 16px;overflow:auto;direction:rtl;font-family:Heebo,Assistant,system-ui,sans-serif";
+    document.body.appendChild(sh); } sh.hidden=false; sh.innerHTML='<div class="stBox" style="background:#2e1350;color:#f4efe6;border:1.5px solid #c9a24a;border-radius:20px;padding:18px 16px;max-width:460px;width:100%;display:grid;gap:10px;margin:auto"></div>'; return sh; }
+var BTN="font:inherit;font-weight:800;border-radius:14px;padding:12px;border:0;cursor:pointer;", GOLD=BTN+"background:linear-gradient(#f3d58a,#d4a94a);color:#2a1240;", GHOST=BTN+"background:rgba(255,255,255,.08);color:#f4efe6;border:1px solid rgba(201,162,74,.5);", INP="font:inherit;border-radius:12px;padding:10px;border:1px solid #c9a24a;background:#1d0b33;color:#fff;min-height:44px;";
+/* add to the queue: src = {blob} (made here) or {fileId} (a file already in Drive), plus name and (optional) dur */
+async function stAdd(src,api,onDone){ api=api||dApi; var sh=stSheet(), box=sh.firstElementChild, nm=String(src.name||"סרטון").replace(/\.[^.]+$/,"");
+  var dur=src.dur||(src.blob?await stDur(src.blob):(src.durMs?src.durMs/1000:0)), long=dur>91, now=new Date(); now.setMinutes(0); now.setHours(now.getHours()+1);
+  box.innerHTML='<b style="font-size:21px;color:#f3d58a;text-align:center">📱 להעלאה לסטטוס</b>'+
+   '<label>שם<input class="stN" style="'+INP+'width:100%;box-sizing:border-box" value="'+esc(nm)+'"></label>'+
+   '<label>באיזה יום?<input class="stD" type="date" style="'+INP+'width:100%;box-sizing:border-box" value="'+stLocal(now).slice(0,10)+'"></label>'+
+   '<div style="display:flex;gap:8px;align-items:end"><label style="flex:1">שעה<select class="stH" style="'+INP+'width:100%">'+Array.from({length:24},function(_,h){ return '<option value="'+h+'"'+(h===now.getHours()?" selected":"")+'>'+pad2(h)+'</option>'; }).join("")+'</select></label>'+
+   '<label style="flex:1">דקות<select class="stM" style="'+INP+'width:100%">'+[0,5,10,15,20,25,30,35,40,45,50,55].map(function(m){ return '<option value="'+m+'">'+pad2(m)+'</option>'; }).join("")+'</select></label></div>'+
+   '<label>כמה פעמים?<select class="stR" style="'+INP+'width:100%"><option value="once">פעם אחת</option><option value="day">כל יום באותה שעה</option><option value="week">כל שבוע באותו יום ושעה</option></select></label>'+
+   (long?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="stS" checked style="width:22px;height:22px"> הסרטון ארוך ('+Math.round(dur)+' שניות): לחלק לחלקים של דקה וחצי – „חלק 1”, „חלק 2”… ('+Math.ceil(dur/90)+' חלקים)</label>':'')+
+   '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="stC" checked style="width:22px;height:22px"> 📅 גם תזכורת ביומן (מצלצלת בזמן)</label>'+
+   '<button type="button" class="stOk" style="'+GOLD+'font-size:19px">✓ להכניס למאגר הסטטוס</button><small class="stO" style="text-align:center;color:#f3d58a"></small><button type="button" class="stX" style="'+GHOST+'">ביטול</button>';
+  var q=function(c){ return box.querySelector(c); }; q(".stX").onclick=function(){ sh.hidden=true; };
+  q(".stOk").onclick=async function(){ var b=this, o=q(".stO"); var at=q(".stD").value+"T"+pad2(+q(".stH").value)+":"+pad2(+q(".stM").value), rep=q(".stR").value, title=q(".stN").value.trim()||"סרטון";
+    if (!/^\d{4}-\d\d-\d\d/.test(at)){ o.textContent="בוחרים יום."; return; } b.disabled=true;
+    var calWin=null; if (q(".stC").checked){ try{ calWin=window.open("about:blank","_blank"); }catch(e){} } /* opened now (inside the tap) – filled in at the end */
+    try{ var fo=await stFolder(api), grp="g"+Date.now().toString(36), ids=[];
+      var props=function(i,n){ return {nmst:"1",at:at,rep:rep,grp:grp,part:String(i),parts:String(n),title:title}; };
+      if (src.blob||(long&&q(".stS")&&q(".stS").checked)){
+        var blob=src.blob; if (!blob){ o.textContent="מוריד את הסרטון…"; blob=await (await api("/files/"+src.fileId+"?alt=media")).blob(); }
+        var parts=(long&&q(".stS")&&q(".stS").checked)?await stSplit(blob,90,function(t,d){ o.textContent="מחלק לחלקים של דקה וחצי… "+Math.round(t)+" מתוך "+Math.round(d)+" שניות"; }):[blob];
+        for (var i=0;i<parts.length;i++){ o.textContent="שומר במאגר"+(parts.length>1?" – חלק "+(i+1)+" מתוך "+parts.length:"")+"…";
+          var ext=/mp4/.test(parts[i].type)?"mp4":/webm/.test(parts[i].type)?"webm":"mp4", nm2=title+(parts.length>1?" – חלק "+(i+1):"")+"."+ext;
+          var bd="nmb"+Date.now(), meta=JSON.stringify({name:nm2,parents:[fo],appProperties:props(i+1,parts.length)});
+          var body=new Blob(["--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+meta+"\r\n--"+bd+"\r\nContent-Type: "+((parts[i].type||"video/mp4").split(";")[0])+"\r\n\r\n",parts[i],"\r\n--"+bd+"--"]);
+          var j=await (await api("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body:body})).json(); ids.push(j.id); } }
+      else { var c=await (await api("/files/"+src.fileId+"/copy?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:title+"."+(String(src.name).split(".").pop()||"mp4"),parents:[fo],appProperties:props(1,1)})})).json(); ids.push(c.id); }
+      NMUNDO.push("„"+title+"” נכנס למאגר הסטטוס ("+stWhen({at:at,rep:rep})+")",ids.map(function(id){ return {k:"up",id:id}; }),api);
+      var cal=stCal(title,{at:at,rep:rep}); if (calWin){ try{ calWin.location.href=cal; }catch(e){ calWin=null; } }
+      box.innerHTML='<b style="font-size:20px;color:#f3d58a;text-align:center">✓ נכנס למאגר הסטטוס</b><p style="margin:0;text-align:center">'+esc(title)+(ids.length>1?" ("+ids.length+" חלקים)":"")+'<br>'+esc(stWhen({at:at,rep:rep}))+'</p>'+
+        (q===null?'':'')+'<a href="'+esc(cal)+'" target="_blank" rel="noopener" style="'+GHOST+'text-align:center;text-decoration:none;display:block">📅 '+(calWin?"שוב לפתוח את התזכורת ביומן":"להוסיף תזכורת ביומן")+'</a><button type="button" style="'+GOLD+'">סגירה</button>';
+      box.querySelector("button").onclick=function(){ sh.hidden=true; }; if (onDone) onDone(ids);
+    }catch(e){ b.disabled=false; o.textContent="⚠️ לא הצלחתי: "+e.message; try{ if (calWin) calWin.close(); }catch(x){} } }; }
+/* after she posted it: once → out of the queue (Drive trash); repeating → moves to its next time */
+async function stDone(api,files){ var p=files[0].appProperties, ops=[];
+  for (var i=0;i<files.length;i++){ var f=files[i];
+    if (p.rep==="once"){ await api("/files/"+f.id+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})}); ops.push({k:"untrash",id:f.id}); }
+    else { var nx=stNext(p); await api("/files/"+f.id+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{at:nx}})}); ops.push({k:"stat",id:f.id,at:p.at}); } }
+  return ops; }
+window.NMSTATUS={add:stAdd,list:stList,done:stDone,when:stWhen,parse:stParse,next:stNext,cal:stCal,split:stSplit,sheet:stSheet,folder:stFolder,styles:{GOLD:GOLD,GHOST:GHOST,INP:INP}};
+
 /* ===== undo: every move / save / publish is remembered (last 20) and can be reversed =====
    ops: mv {id,from,to}            – moved inside the library        → move back
         mvsec {id,from,to,fs,ts,n} – moved between community sections → move back + announce
@@ -4988,7 +5171,9 @@ async function undoRun(api,op){
   else if (op.k==="mvsec"){ await patchMv(api,op.id,op.from,op.to); nmItemAnnounce("move",op.fs,op.id,op.n,""); }
   else if (op.k==="pub"){ await patchMv(api,op.id,REMOVED,op.f); nmItemAnnounce("del",op.s,op.id,op.n,""); }
   else if (op.k==="unpub"){ await patchMv(api,op.id,op.f,REMOVED); nmItemAnnounce("add",op.s,op.id,op.n,op.m||""); }
-  else if (op.k==="up") await api("/files/"+op.id+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})}); }
+  else if (op.k==="up") await api("/files/"+op.id+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});
+  else if (op.k==="untrash") await api("/files/"+op.id+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:false})});
+  else if (op.k==="stat") await api("/files/"+op.id+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{at:op.at}})}); }
 var toastEl=null, toastT=0;
 function undoToast(rec,api){ if (toastEl) toastEl.remove(); clearTimeout(toastT);
   var t=document.createElement("div"); t.setAttribute("role","status"); t.style.cssText="position:fixed;z-index:100002;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(94vw,460px);box-sizing:border-box;background:#2e1350;color:#f4efe6;border:1.5px solid #c9a24a;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;direction:rtl;font:600 15px Heebo,Assistant,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.45)";
@@ -5032,7 +5217,7 @@ async function libView(){ var box=root.querySelector("#nmAin2"); box.innerHTML='
     while (q.length){ var ch=q.splice(0,25); var r=await (await dApi("/files?pageSize=1000&fields=files(id,name,parents)&q="+encodeURIComponent("("+ch.map(function(id){ return dq(id)+" in parents"; }).join(" or ")+") and mimeType='application/vnd.google-apps.folder' and trashed=false"))).json();
       (r.files||[]).forEach(function(f){ var p=folders[f.parents[0]]; folders[f.id]={path:(p&&p.path?p.path+" › ":"")+f.name}; q.push(f.id); }); }
     var ids=Object.keys(folders), files=[];
-    for (var i=0;i<ids.length;i+=25){ var r2=await (await dApi("/files?pageSize=1000&fields=files(id,name,mimeType,thumbnailLink,webViewLink,parents,createdTime,description)&q="+encodeURIComponent("("+ids.slice(i,i+25).map(function(id){ return dq(id)+" in parents"; }).join(" or ")+") and mimeType!='application/vnd.google-apps.folder' and trashed=false"))).json(); files=files.concat(r2.files||[]); }
+    for (var i=0;i<ids.length;i+=25){ var r2=await (await dApi("/files?pageSize=1000&fields=files(id,name,mimeType,thumbnailLink,webViewLink,parents,createdTime,description,videoMediaMetadata)&q="+encodeURIComponent("("+ids.slice(i,i+25).map(function(id){ return dq(id)+" in parents"; }).join(" or ")+") and mimeType!='application/vnd.google-apps.folder' and trashed=false"))).json(); files=files.concat(r2.files||[]); }
     await nmSecRefresh(dApi); var pubN={}; for (var si=0;si<NMSEC.length;si++){ var pr=await (await dApi("/files?pageSize=1000&fields=files(name)&q="+encodeURIComponent(dq(NMSEC[si][2])+" in parents and trashed=false"))).json(); (pr.files||[]).forEach(function(f){ pubN[f.name]=NMSEC[si][1]; }); }
     files.sort(function(a,b){ return (b.createdTime||"").localeCompare(a.createdTime||""); });
     box.innerHTML='<p class="nma-note">'+files.length+' קבצים, החדשים למעלה. „📤 לפרסם בקהילה” – רק מה שלוחצים עליו מופיע לציבור. „📁 להעביר” – רק מסדר בספרייה.</p>';
@@ -5041,6 +5226,7 @@ async function libView(){ var box=root.querySelector("#nmAin2"); box.innerHTML='
     files.forEach(function(f){ var path=(folders[f.parents&&f.parents[0]]||{}).path||"", nm=((f.description||"").match(/^name:(.+)$/m)||[])[1]||f.name.replace(/\.[^.]+$/,"");
       var row=el('<div class="nma-row">'+(f.thumbnailLink?'<img alt="" referrerpolicy="no-referrer" src="'+esc(f.thumbnailLink)+'">':'')+'<div style="flex:1"><b>'+esc(nm)+'</b><br><small>'+esc(path||"בתיקייה הראשית")+' · '+new Date(f.createdTime).toLocaleDateString("he-IL")+'</small></div><div class="nma-acts nma-bar"><a class="nma-b" target="_blank" rel="noopener" href="'+esc(f.webViewLink)+'">▶ פתיחה</a></div></div>');
       row.querySelector(".nma-bar").appendChild(moveBtn(f,dApi,function(p2){ row.querySelector("small").textContent=p2+" · הועבר עכשיו"; }));
+      if (/^video\//.test(f.mimeType)){ var sb=document.createElement("button"); sb.type="button"; sb.textContent="📱 לסטטוס"; sb.onclick=function(){ NMSTATUS.add({fileId:f.id,name:f.name,durMs:f.videoMediaMetadata&&+f.videoMediaMetadata.durationMillis},dApi); }; row.querySelector(".nma-bar").appendChild(sb); }
       if (/^(video|image)\//.test(f.mimeType)){ if (pubN[f.name]) row.querySelector(".nma-bar").appendChild(el('<small>✓ מפורסם ב'+esc(pubN[f.name])+'</small>')); else row.querySelector(".nma-bar").appendChild(pubChooser(f,path+" "+nm)); }
       box.appendChild(row); });
   }catch(e){ box.innerHTML='<p class="nma-note">⚠️ '+esc(e.message)+'</p>'; } }
