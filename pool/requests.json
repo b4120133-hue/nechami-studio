@@ -146,6 +146,33 @@
    "mode": "once",
    "approve": "first",
    "sample": true
+  },
+  {
+   "id": "t1796253564794",
+   "kind": "evening",
+   "name": "סרטון לילה טוב",
+   "text": "",
+   "time": "00:00",
+   "days": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+   ],
+   "music": "calm",
+   "voice": false,
+   "secs": 30,
+   "start": "2026-12-03",
+   "end": null,
+   "mode": "repeat",
+   "approve": "first",
+   "sample": false,
+   "notes": [
+    "שהסרטון יהיה 30 שניות, כל לילה מוזיקה ומשפט שונה, שהכיתוב יופיע לפחות 20 שניות, לשלוח לאישור עכשיו"
+   ]
   }
  ]
 }
