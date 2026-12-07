@@ -30,7 +30,7 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - **Flaky bridge (7 Dec 2026):** "Policy check temporarily unavailable" / screenshot timeouts come in waves – wait 1–2 min (`sleep`) and retry; JS calls usually still work.
   ChatGPT: if Enter only adds a line break (page still loading), click `[aria-label="Send"]` with JS. When the window isn't drawing, the MediaRecorder shrink records a
   7 s freeze – check with freezedetect and, if bad, pull Grok's original mp4 instead (10 s ≈ 9.7 MB = 22 pieces of 589800).
-- **ChatGPT tabs share the composer draft (Dec 2026):** typing in two new-chat tabs mixes the prompts. Per tab: attach, click the box, `ctrl+a Delete`, type, Enter – finish sending before typing in another tab.
+- **ChatGPT tabs share the composer draft (Dec 2026):** typing in two new-chat tabs mixes the prompts. Even ONE fresh chatgpt.com tab may restore an old draft a few seconds after load (7 Dec: it got spliced into the new prompt) – wait ~8 s, click the box, `ctrl+a Delete`, check `[contenteditable=true]` innerText length ≤1, then type. Per tab: attach, click the box, `ctrl+a Delete`, type, Enter – finish sending before typing in another tab.
   The file input exists only in the tab in front (`tabs_select` first).
 
 ## 1. Requests
