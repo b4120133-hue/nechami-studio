@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 115</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 116</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3825,8 +3825,16 @@ function dailyOpen(){ const box=$("tkList"); box.innerHTML=""; $("tkWiz").hidden
   $("tkNewTxt").textContent=nm?"סדרה חדשה של נחמית":"משימה חדשה";
   if (!list.length){ box.innerHTML=nm?'<p class="note" style="text-align:center">עוד אין סדרות. לוחצים ״＋ סדרה חדשה של נחמית״, כותבים מה רוצים ובאיזו שעה.</p>':'<p class="note" style="text-align:center">עוד אין משימות. לוחצים ״＋ משימה חדשה״ ובוחרים מה להכין כל יום, באיזו שעה ובאיזה סגנון.</p>'; }
   list.slice().sort((a,b)=>(tkDue(b)-tkDue(a))||String(a.time).localeCompare(String(b.time))).forEach(tk=>box.appendChild(tkCard(tk))); }
-function homeBadge(){ const due=TASKS.filter(tkDue), b=$("hDue"); if (!b) return; let rem=[]; try{ rem=REM.filter(r=>!r.done&&r.at<=Date.now()); }catch(e){}
-  b.hidden=!due.length&&!rem.length; b.dataset.go=due.length?(due.every(isNm)?"nm":"daily"):"rem";
+/* series videos made for TODAY pop up at their hour on every phone – also when this phone has no task for the series
+   (and also if the video was already saved to the library). Gone once she opens it in "ready videos". */
+let POOLDUE=[], PSEEN={}; try{ PSEEN=JSON.parse(localStorage.getItem("poolSeen")||"{}"); }catch(e){}
+async function poolDueCheck(){ try{ const n=new Date(), td=ymd(n), mins=n.getHours()*60+n.getMinutes(), due=[];
+    for (const st of await rdSets()){ if (st.tk) continue; const [h,m]=String(st.time||"08:00").split(":").map(Number); if (mins<h*60+m) continue; if (PSEEN[st.id+"@"+td]) continue;
+      try{ const j=await (await fetch("pool/"+st.id+"/index.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"})).json(); if ((j.items||[]).some(i=>i.date===td)) due.push(st); }catch(e){} }
+    POOLDUE=due; }catch(e){} homeBadge(); }
+function poolSeenToday(){ const td=ymd(new Date()); POOLDUE.forEach(st=>PSEEN[st.id+"@"+td]=1); Object.keys(PSEEN).forEach(k=>{ if (k.split("@")[1]<td) delete PSEEN[k]; }); try{ localStorage.setItem("poolSeen",JSON.stringify(PSEEN)); }catch(e){} POOLDUE=[]; homeBadge(); }
+function homeBadge(){ const due=TASKS.filter(tkDue).concat(POOLDUE), b=$("hDue"); if (!b) return; let rem=[]; try{ rem=REM.filter(r=>!r.done&&r.at<=Date.now()); }catch(e){}
+  b.hidden=!due.length&&!rem.length; b.dataset.go=due.length?(POOLDUE.length&&due.length===POOLDUE.length?"ready":due.every(t=>!t.kind||isNm(t))?"nm":"daily"):"rem";
   b.innerHTML=[due.length?`📬 מוכן לך עכשיו: <b>${due.map(t=>t.name).join(", ")}</b>`:"",rem.length?`⏰ תזכורת: <b>${rem.map(r=>r.text.replace(/</g,"&lt;")).join(", ")}</b>`:""].filter(Boolean).join("<br>")+" – לחצי כאן"; }
 /* ----- Nechamit series ----- */
 const tkSamples={};
@@ -3987,7 +3995,7 @@ $("twSave").onclick=()=>{ cancelAnimationFrame(twRaf); const t=tkEdit, isNew=t._
   if (isNew){ const st=document.createElement("p"); st.className="note"; st.style.cssText="text-align:center;color:var(--gold-hi)"; st.textContent="✓ המשימה נשמרה. עכשיו לחצי ״⏰ תזכורת בטלפון״ בכרטיס שלה, כדי שתקפוץ לך תזכורת כל יום בשעה שבחרת."; $("tkList").prepend(st); } };
 $("tkNew").onclick=()=>tkWizOpen(null);
 $("hDue").onclick=()=>appGo($("hDue").dataset.go||"daily");
-homeBadge(); setInterval(homeBadge,60000);
+homeBadge(); setInterval(homeBadge,60000); poolDueCheck(); setInterval(poolDueCheck,5*60000); document.addEventListener("visibilitychange",()=>{ if (!document.hidden) poolDueCheck(); });
 /* ----- "ask Claude to change something" – from anywhere in the app ----- */
 let CHG={};
 function chgHere(){ const v=id=>$(id)&&!$(id).hidden; return v("readyView")?["ready","סרטונים מוכנים"]:v("nmView")?["nm","נחמית"]:v("dailyView")?["daily","תוכן יומי"]:v("remView")?["reminders","תזכורות"]:v("docView")?["docs","הפקת מסמכים"]:v("videoView")?["editor","עריכת סרטון"]:v("gfxView")?["graphics","גרפיקה"]:["app","האפליקציה"]; }
@@ -4177,9 +4185,9 @@ const RD_DAYS=["ראשון","שני","שלישי","רביעי","חמישי","ש�
 function rdDate(s){ const [y,m,d]=s.split("-").map(Number); const t=new Date(y,m-1,d); return `יום ${RD_DAYS[t.getDay()]} ${d}.${m}`; }
 async function rdSets(){ const sets=[], seen=new Set();
   TASKS.filter(isPool).forEach(t=>{ seen.add(t.id); sets.push({id:t.id,name:t.name||"סדרה",tk:t}); });
-  try{ const r=await fetch("pool/requests.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"}); if (r.ok){ const j=await r.json(); (j.requests||[]).forEach(q=>{ if (q&&q.id&&!seen.has(q.id)){ seen.add(q.id); sets.push({id:q.id,name:String(q.name||"סדרה").replace(/\s+/g," ")}); } }); } }catch(e){}
+  try{ const r=await fetch("pool/requests.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"}); if (r.ok){ const j=await r.json(); (j.requests||[]).forEach(q=>{ if (q&&q.id&&!seen.has(q.id)){ seen.add(q.id); sets.push({id:q.id,name:String(q.name||"סדרה").replace(/\s+/g," "),time:q.time||"08:00"}); } }); } }catch(e){}
   return sets; }
-async function readyOpen(){ const box=$("rdList"), out=$("rdOut"); box.innerHTML=""; out.textContent="טוען את הסרטונים…";
+async function readyOpen(){ poolSeenToday(); const box=$("rdList"), out=$("rdOut"); box.innerHTML=""; out.textContent="טוען את הסרטונים…";
   const sets=await rdSets(), today=ymd(new Date()); let total=0, hidTot=0;
   for (const st of sets){ let j; try{ j=st.tk?await nmIndex(st.tk):await (await fetch("pool/"+st.id+"/index.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"})).json(); }catch(e){ continue; }
     const all=(j.items||[]).filter(i=>i.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
