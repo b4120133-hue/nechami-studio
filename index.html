@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 130</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 131</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -277,7 +277,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <button class="dueBar" id="hDue" type="button" hidden></button>
       <button class="dueBar" id="hStDue" type="button" hidden></button>
       <button class="dueBar" id="hReqDone" type="button" hidden></button>
-      <button class="bigBtn" id="hReq" type="button"><span>📨</span>בקשה חדשה מ-Claude<small>תמונה, קישור, סרטון – כותבים או אומרים מה רוצים, ומקבלים תשובה כשזה מוכן</small></button>
+      <button class="bigBtn" id="hReq" type="button"><span>📨</span>בקשה חדשה<small>תמונה, קישור, סרטון – כותבים או אומרים מה רוצים, נשלח ליודי במייל, ומקבלים תשובה כשזה מוכן</small></button>
       <button class="bigBtn" id="hEdit" type="button"><span>🎬</span>עריכות: סרטונים, תמונות ומודעות</button>
       <button class="bigBtn alt" id="hDaily" type="button"><span>📅</span>תוכן יומי אוטומטי</button>
       <button class="bigBtn alt" id="hRem" type="button"><span>⏰</span>תזכורות</button>
@@ -401,7 +401,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <p class="note" style="text-align:center;margin:0">💡 מה שתשימי ב״מתכונים״ Claude יכול להפוך לסרטון של נחמית – כותבים ב״🍲 מתכון חדש״: ״מהספרייה: שם המתכון״.</p>
   </div>
   <div id="reqView" class="homeCol" hidden>
-    <p class="homeQ">📨 בקשה חדשה מ-Claude</p>
+    <p class="homeQ">📨 בקשה חדשה</p>
     <div class="opt-group" style="display:grid;gap:10px">
       <b>1. מצרפים מה שרוצים (לא חובה)</b>
       <label class="btn btn-ghost" for="rqFiles" style="text-align:center;cursor:pointer">📎 תמונה / סרטון / קובץ</label><input class="hidden-input" type="file" id="rqFiles" multiple>
@@ -410,7 +410,8 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       <b>2. כותבים או אומרים את כל הבקשה</b>
       <textarea id="rqText" rows="5" placeholder="למשל: תעשה לי מזה סרטון של נחמית שמסבירה את המתכון, דקה, עם מוזיקה שמחה"></textarea>
       <button class="btn btn-ghost" id="rqMic" type="button">🎤 להגיד בקול</button>
-      <button class="btn btn-gold" id="rqSend" type="button" style="font-size:21px">📨 לשלוח ל-Claude</button>
+      <button class="btn btn-gold" id="rqSend" type="button" style="font-size:21px">📨 לשלוח ליודי</button>
+      <button class="btn btn-gold" id="rqMail" type="button" hidden style="font-size:21px">📧 עכשיו ללחוץ כאן – נפתח מייל מוכן ליודי</button>
       <p class="note" id="rqOut" aria-live="polite" style="margin:0;text-align:center"></p>
     </div>
     <p class="homeQ" style="font-size:20px">הבקשות שלי</p>
@@ -3504,7 +3505,7 @@ function appGo(where){ $("home").hidden=where!=="home"; $("goHome").hidden=where
   if (where==="nm"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="נחמית – סרטונים מוכנים כל יום"; dailyOpen(); return; }
   if (where==="approve"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="סרטונים שמחכים לאישור"; if (GT.tok&&Date.now()<GT.exp) apLoad().catch(()=>{}); return; }
   if (where==="lib"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הספרייה המשותפת בדרייב"; libOpen(); return; }
-  if (where==="req"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מבקשים – ומקבלים תשובה כשזה מוכן"; rqOpen(); return; }
+  if (where==="req"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מבקשים מיודי – ומקבלים תשובה כשזה מוכן"; rqOpen(); return; }
   if (where==="status"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="מאגר הסטטוס – לפי הסדר"; stOpen(); return; }
   if (where==="ready"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="כל הסרטונים שמוכנים לך"; readyOpen(); return; }
   if (where==="docs"){ $("adsView").hidden=true; $("videoView").hidden=true; document.body.classList.remove("hasToolbar"); $("hdrSub").textContent="הזמנות עבודה ומסמכים – מוכנים לשליחה"; docOpen(); return; }
@@ -4196,7 +4197,12 @@ $("rqSend").onclick=async()=>{ const txt=$("rqText").value.trim(), link=$("rqLin
     const req={id,at:now.toISOString(),from:"סטודיו",text:txt,link,files:names,status:"new"};
     await rqUpload(new Blob([JSON.stringify(req,null,1)],{type:"application/json"}),"request.json",fo);
     const L=rqMineL(); L.unshift({id,at:req.at,text:txt||link||names.join(", "),folder:fo}); try{ localStorage.setItem("rqMine",JSON.stringify(L.slice(0,50))); }catch(e){}
-    $("rqText").value=""; $("rqLink").value=""; RQFILES=[]; rqFilesUI(); out.textContent="✓ נשלח ל-Claude! כשזה יהיה מוכן – זה יופיע כאן למטה וגם יקפוץ במסך הבית."; rqOpen(true); }
+    /* the request goes to Yudi's mail (the phone opens mail only right after a tap → one more tap) */
+    const subj="📨 בקשה מנחמי: "+(txt||link||names.join(", ")).replace(/\s+/g," ").slice(0,60)+" ["+id+"]";
+    const body=`בקשה מנחמי (${now.toLocaleDateString("he-IL")} ${now.toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"})}):\n\n${txt||"(בלי טקסט)"}${link?"\n\n🔗 קישור: "+link:""}${names.length?"\n\n📎 קבצים מצורפים ("+names.length+"): "+names.join(", ")+"\nכולם כאן בדרייב: https://drive.google.com/drive/folders/"+fo:""}\n\nNECHAMI-REQ:${JSON.stringify({id,folder:fo})}`;
+    const mb=$("rqMail"); mb.hidden=false; b.hidden=true; mb.onclick=()=>{ const a=document.createElement("a"); a.href="mailto:"+NM_MAIL+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(body); a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),1000);
+      mb.hidden=true; b.hidden=false; out.textContent="✓ נפתח מייל מוכן ליודי – לוחצים שם „שליחה”. כשזה יהיה מוכן – זה יופיע כאן למטה וגם יקפוץ במסך הבית."; };
+    $("rqText").value=""; $("rqLink").value=""; RQFILES=[]; rqFilesUI(); out.textContent="✓ הבקשה נשמרה. עוד לחיצה אחת למטה – לשליחה במייל ליודי."; rqOpen(true); mb.scrollIntoView({block:"center",behavior:"smooth"}); }
   catch(e){ out.textContent="⚠️ לא נשלח: "+e.message+" – אפשר לנסות שוב."; } b.disabled=false; };
 async function rqOpen(keepMsg){ if (!keepMsg) $("rqOut").textContent=""; const box=$("rqMine"), A=await rqAnswers(), L=rqMineL(); box.innerHTML=L.length?"":'<p class="note" style="text-align:center">עוד לא שלחת בקשות.</p>';
   let SEEN={}; try{ SEEN=JSON.parse(localStorage.getItem("rqSeen")||"{}"); }catch(e){}

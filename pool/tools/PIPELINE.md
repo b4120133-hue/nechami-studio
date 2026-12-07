@@ -73,6 +73,8 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 Nobody works on Shabbat. When Saturday is in `days`, still make an item dated Saturday – the app delivers it on Friday at the same hour together with Friday's.
 
 ## 1d. New requests from the studio (📨 בקשה חדשה מ-Claude) – Nechami (or Yudi) asks for anything
+- They arrive as a mail to Yudi: Gmail search `NECHAMI-REQ newer_than:60d` (subject `📨 בקשה מנחמי:`; JSON after `NECHAMI-REQ:` = `{id, folder}`).
+  The attachments are not in the mail – they are in the Drive folder named there.
 - They live in Google Drive: folder `📨 בקשות ל-Claude` inside the library root (1wbNQCwKWjAFMYGvmqzTgHYWK2jDPR7cz).
   Each request is a sub-folder `<date time> – <first words>` holding `request.json` (`{id, at, text, link, files:[names], status:"new"}`) and the attached files.
   Find them with the Drive connector (search folders under it, read request.json, download attachments).
