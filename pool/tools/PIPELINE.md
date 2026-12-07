@@ -35,6 +35,10 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
   A NEW chat (chatgpt.com) can be typed into from a background tab, but a follow-up/edit in an EXISTING chat typed from a background tab is silently lost – `tabs_select` that tab first, then click the box, type, Enter, and check the text appears in `document.body.innerText`.
 - **Grok (7 Dec 2026):** a submitted generation keeps running when you navigate the tab back to /imagine, so several clips can be queued one after another in one tab
   (note each post id from the URL). Once a queued post silently vanished (404, post page redirects to /imagine) – just resubmit. Pulling the original mp4 (5–8 MB, 11–19 pieces) works fine; no shrink needed for scenic clips.
+- **Pages deploys (7 Dec 2026):** each push CANCELS the Pages deploy still running, so pushing sources one by one can leave none published. Push all src images in one commit, then poll
+  `gh api "repos/b4120133-hue/nechami-studio/actions/runs?per_page=1"` until `completed success` before attaching them in Grok (curl to github.io is blocked from the shell).
+- **Grok queue (7 Dec 2026):** 2 of 6 queued posts vanished (404) – check each post id with a HEAD fetch of its generated_video.mp4 and resubmit the missing ones in a fresh tab.
+- **Boomerang only for still scenes:** reversed waves / falling snow look wrong. For those, loop forward with a crossfade instead (`xfade=transition=fade:duration=1.5:offset=8.4` of the clip with itself ≈ 18 s) and drop `skip_start`.
 - **Good-night (nmxayep2p) style she approved:** scenic night, no people, 10 s Grok clip + `"skip_start":0.1` (boomerang ≈ 20 s) + 5 s card ≈ 25 s. Check details for a Haredi audience: no Dome of the Rock / church domes in skylines (ask ChatGPT to remove), a Chanukah lamp must be a hanukkiah (8 in a row + shamash, not a 7-branch menorah) with the right number of lights for that night.
 
 ## 1. Requests
