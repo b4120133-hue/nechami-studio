@@ -237,7 +237,7 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
 - Nothing else is needed for this kind (the text comes from Sefaria inside the app).
 - If the sample is a whole Tehillim page with ONE VERSE PER ROW and a numbered badge per verse (gold frame, title "תהילים • פרק …", logo at the bottom), the app already draws exactly that:
   write `pool/<id>/layout.json` = `{"theme":"rows"}` and do NOT make a style.jpg. Other app themes: parch, plum (see TEH_THEMES in index.html).
-- Already done: t1796386833368 → rows (owner's sample, 4 Dec 2026). t1796253291757 (her own app task) asked for light purple (6 Dec): made a lavender style.jpg (works for non-rows themes); a light-purple rows theme needs an app change (in app_requests.json).
+- Already done: t1796386833368 → rows (owner's sample, 4 Dec 2026). t1796253291757 (her own app task) asked for light purple (6 Dec): done 7 Dec: app theme `lilac` (rows, light purple) + `layout.json` `{"theme":"lilac","force":true}` (`force` overrides a theme she picked by hand, once).
 
 ## 5. Report
 End with a short Hebrew summary: how many videos were added per request and how many days ahead each request is now covered.
