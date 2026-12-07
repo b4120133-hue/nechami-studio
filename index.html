@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 119</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 120</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -1522,8 +1522,12 @@ try { downloadsP = window.claude && window.claude.use ? window.claude.use("downl
 async function shareBlob(blob,name,st){
   let f; try{ f=new File([blob],name,{type:(blob.type||"").split(";")[0]||"application/octet-stream"}); }catch(e){ f=blob; }
   if (!navigator.share || !navigator.canShare || !navigator.canShare({files:[f]})){ st.textContent="השליחה הישירה לא זמינה בדפדפן הזה. אפשר לשמור ולשלוח מהגלריה."; return false; }
+  if (shareBlob.busy){ st.textContent="חלון השליחה כבר פתוח – בוחרים שם וואטסאפ."; return false; }
+  shareBlob.busy=true; const unlock=setTimeout(()=>{ shareBlob.busy=false; },20000);
   try{ await navigator.share({files:[f]}); st.textContent="נפתח וואטסאפ ✓"; return true; }
-  catch(e){ st.textContent=e&&e.name==="AbortError"?"השליחה בוטלה.":"לא הצלחתי לפתוח את השליחה. נסי שוב."; return false; }
+  catch(e){ const n=e&&e.name||""; shareBlob.lastErr=n;
+    st.textContent=n==="AbortError"?"השליחה בוטלה.":n==="InvalidStateError"?"חלון שליחה קודם עוד פתוח ברקע. סוגרים אותו (או שומרים לגלריה) ומנסים שוב.":`לא הצלחתי לפתוח את השליחה (${n||"שגיאה"}).`; return n==="AbortError"?null:false; }
+  finally{ clearTimeout(unlock); shareBlob.busy=false; }
 }
 const stampName=ext=>{ const d=new Date(), p=n=>String(n).padStart(2,"0"); return `Nechami-Community_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ext}`; };
 $("share").onclick=()=>{ const st=$("status"); if (!lastBlob){ st.textContent="רגע, התמונה עוד נבנית…"; return; } shareBlob(lastBlob,stampName("jpg"),st); };
@@ -3252,7 +3256,7 @@ function vShowResult(){
   $("vsave").hidden=false; $("vshare").hidden=false; $("vreplay").hidden=false; $("vback").hidden=false; $("vplay").hidden=true; vSteps();
   vHadFile=true; if (vAutoDest){ const k=vAutoDest; vAutoDest=null; setTimeout(()=>vDestOpen(k),50); }
   if (vAutoShare){ vAutoShare=false; $("vshare").classList.add("pulse"); $("vshareAll").classList.add("pulse");
-    setTimeout(()=>{ shareBlob(vBlob,stampName(/mp4/.test(vBlob.type)?"mp4":"webm"),$("vstatus")).then(ok=>{ if (!ok) vSendSheet(); }); },50); return; } if (vAutoSave){ vAutoSave=false; setTimeout(saveVideo,300); }
+    setTimeout(()=>{ vSendSheet(); },50); return; } if (vAutoSave){ vAutoSave=false; setTimeout(saveVideo,300); }
   $("vstatus").textContent="הקובץ מוכן! אפשר לצפות שוב ולשמור. כל שינוי יבטל אותו, ואז יוצרים מחדש.";
 }
 $("vplay").onclick=()=>{ const from=(TL.scrub!=null&&TL.scrub<vTotal()-.3)?TL.scrub:0;
@@ -3303,7 +3307,12 @@ function vSendSheet(){ let sh=$("vSendNow"); if (!sh){ sh=document.createElement
     document.body.appendChild(sh); const [go,no]=sh.querySelectorAll("button"); no.onclick=()=>sh.hidden=true;
     go.onclick=()=>{ sh.hidden=true; vShareNow(); }; }
   sh.hidden=false; }
-function vShareNow(){ if (!vBlob) return; shareBlob(vBlob,stampName(/mp4/.test(vBlob.type)?"mp4":"webm"),$("vstatus")); }
+function vShareNow(){ if (!vBlob) return; shareBlob(vBlob,stampName(/mp4/.test(vBlob.type)?"mp4":"webm"),$("vstatus")).then(ok=>{ if (ok===false) vShareFallback(); }); }
+function vShareFallback(){ vSendSheet(); const sh=$("vSendNow"), box=sh.firstElementChild; if (box.querySelector(".fb")) { sh.hidden=false; return; }
+  const p=document.createElement("p"); p.className="fb"; p.style.cssText="margin:0;color:#e9dcf7;font-size:15px"; p.textContent="הטלפון לא פתח את חלון השליחה. אפשר לשמור לגלריה ולפתוח את וואטסאפ – ושם מצרפים את הסרטון (📎 ← גלריה), הוא יהיה ראשון.";
+  const b=document.createElement("button"); b.type="button"; b.className="btn btn-gold"; b.textContent="💾 לשמור לגלריה ולפתוח וואטסאפ";
+  b.onclick=()=>{ sh.hidden=true; saveVideo(); setTimeout(()=>{ location.href="whatsapp://send"; },1200); };
+  box.insertBefore(p,box.lastElementChild); box.insertBefore(b,box.lastElementChild); sh.hidden=false; }
 $("vsaveAll").onclick=()=>{ if (vBusy) return; if (vFresh()){ saveVideo(); return; } vAutoSave=true; $("vposter").scrollIntoView({block:"start",behavior:"smooth"}); vRun(true,{mute:true,label:"מכין את הסרטון לשמירה (בשקט)… "}); };
 $("vsave").onclick=()=>saveVideo();
 function saveVideo(){
