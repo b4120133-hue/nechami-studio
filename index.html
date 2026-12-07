@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 118</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 119</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -960,6 +960,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
         <button class="btn btn-ghost" id="vstop" type="button" hidden>⏸ עצירה</button>
       </div>
       <button class="btn btn-gold" id="vQuickWA" type="button" hidden style="width:100%;font-size:19px">📤 ליצור ולשלוח לוואטסאפ</button>
+      <div class="tip" id="vTail" hidden style="display:grid;gap:8px"><span id="vTailTxt"></span><button class="btn btn-gold btn-small" id="vTailCut" type="button">✂️ לחתוך הכל בסוף הסרטון</button></div>
       <div id="tlPrev"></div>
       <div class="tip" id="vrecHelp" hidden>
         <b>נפתח מקליט הטלפון, כמו קודם</b>
@@ -3275,6 +3276,23 @@ function vDestOpen(kind){ const box=$("vdest"), out=$("vdestOut"); box.hidden=fa
 const vDest=kind=>{ if (vBusy) return; if (vFresh()){ vDestOpen(kind); return; } vAutoDest=kind; $("vposter").scrollIntoView({block:"start",behavior:"smooth"}); vRun(true,{mute:true,label:"מכין את הסרטון (בשקט)… "}); };
 $("vtoLib").onclick=()=>vDest("lib"); $("vtoPub").onclick=()=>vDest("pub");
 $("vQuickWA").onclick=()=>$("vshareAll").click();
+/* why does the video go on after the last clip? show what runs past it, and cut it all in one tap */
+function vTailList(){ const end=vSum(), L=[]; if (!V.imgs.length) return L; const f=x=>x.toFixed(1);
+  const tk=voiceTake(); if (tk){ const e=V.voiceAt+takeLen(tk); if (e>end+.3) L.push({k:"voice",e,n:`ההקלטה (עד שנייה ${f(e)})`}); }
+  V.sounds.forEach((sd,i)=>{ const e=sd.at+(sd.out-sd.in)/(sd.rate||1); if (e>end+.3) L.push({k:"snd",o:sd,e,n:`${sd.voice?(sd.name||"הקלטה"):"סאונד "+(i+1)} (עד שנייה ${f(e)})`}); });
+  (V.texts||[]).forEach((o,i)=>{ const e=o.at+(o.d||0); if (e>end+.3) L.push({k:"txt",o,e,n:`טקסט ${i+1} (עד שנייה ${f(e)})`}); });
+  const cl=(V.capT||[]).filter(c=>c.e>end+.3); if (cl.length) L.push({k:"cap",e:Math.max(...cl.map(c=>c.e)),n:`כתוביות (עד שנייה ${f(Math.max(...cl.map(c=>c.e)))})`});
+  return L; }
+function vTailUI(){ const b=$("vTail"); if (!b) return; const L=$("videoView").hidden||vBusy?[]:vTailList();
+  b.hidden=!L.length; if (!L.length) return; const end=vSum(), extra=Math.max(...L.map(x=>x.e))-end;
+  $("vTailTxt").textContent=`⚠️ הסרטון ממשיך עוד ${extra.toFixed(1)} שניות אחרי הקטע האחרון (שנייה ${end.toFixed(1)}), בגלל: ${L.map(x=>x.n).join(", ")}.`+(OUTRO?` בנוסף יש ${OUTRO} שניות סיום עם הלוגו.`:""); }
+$("vTailCut").onclick=()=>{ const end=vSum(); vTailList().forEach(x=>{
+    if (x.k==="voice"){ const tk=voiceTake(); if (V.voiceAt>=end-.2){ V.voiceIdx=-1; } else tk.out=Math.max(tk.in+.2,tk.in+(end-V.voiceAt)*tk.rate); }
+    else if (x.k==="snd"){ const sd=x.o; if (sd.at>=end-.2) V.sounds.splice(V.sounds.indexOf(sd),1); else sd.out=Math.max(sd.in+.2,sd.in+(end-sd.at)*(sd.rate||1)); }
+    else if (x.k==="txt"){ const o=x.o; if (o.at>=end-.2) V.texts.splice(V.texts.indexOf(o),1); else o.d=Math.round((end-o.at)*10)/10; }
+    else if (x.k==="cap"){ V.capT=V.capT.filter(c=>c.s<end-.2); V.capT.forEach(c=>{ if (c.e>end) c.e=end; }); } });
+  vEdits++; vBuild(); vPreview(); vTailUI(); $("vstatus").textContent="✂️ חתכתי: עכשיו הסרטון נגמר עם הקטע האחרון. אם טעית – „↶ ביטול שינוי”."; };
+setInterval(vTailUI,800);
 setInterval(()=>{ const b=$("vQuickWA"); if (b) b.hidden=$("videoView").hidden||!V.imgs.length||vBusy; },700);
 $("vshareAll").onclick=()=>{ if (vBusy) return; if (vFresh()){ vShareNow(); return; } vAutoShare=true; $("vposter").scrollIntoView({block:"start",behavior:"smooth"}); vRun(true,{mute:true,label:"מכין את הסרטון לשליחה (בשקט)… "}); };
 $("vshare").onclick=()=>vShareNow();
