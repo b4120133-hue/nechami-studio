@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 122</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 123</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -1522,6 +1522,7 @@ try { downloadsP = window.claude && window.claude.use ? window.claude.use("downl
 async function shareBlob(blob,name,st){
   let f; try{ f=new File([blob],name,{type:(blob.type||"").split(";")[0]||"application/octet-stream"}); }catch(e){ f=blob; }
   if (!navigator.share || !navigator.canShare || !navigator.canShare({files:[f]})){ st.textContent="השליחה הישירה לא זמינה בדפדפן הזה. אפשר לשמור ולשלוח מהגלריה."; return false; }
+  if (blob.size>49.5*1048576){ st.textContent=`הסרטון גדול מדי לשליחה ישירה (${(blob.size/1048576).toFixed(0)}MB, המקסימום 50MB). כדאי לקצר אותו קצת וליצור שוב.`; shareBlob.lastErr="גדול מ־50MB"; return false; }
   if (shareBlob.busy){ st.textContent="חלון השליחה כבר פתוח – בוחרים שם וואטסאפ."; return false; }
   shareBlob.busy=true; const unlock=setTimeout(()=>{ shareBlob.busy=false; },20000);
   try{ await navigator.share({files:[f]}); st.textContent="נפתח וואטסאפ ✓"; return true; }
@@ -3219,7 +3220,7 @@ async function vRun(record,opts){ opts=opts||{}; const silent=!!opts.silent; con
   let rec=null; const parts=[]; const sigAtStart=record?vSig():null, editsAtStart=vEdits;
   if (record){
     /* keep the file under ~40MB: the phone refuses to hand bigger files to WhatsApp ("לא הצלחתי לפתוח את השליחה") */
-    const vbr=Math.round(Math.max(1.2e6,Math.min(5e6,(40*8*1048576)/Math.max(1,T)-160e3)));
+    const vbr=Math.round(Math.max(0.7e6,Math.min(5e6,(40*8*1048576)/Math.max(1,T)-160e3)));
     try{ rec=new MediaRecorder(new MediaStream(tracks), mime?{mimeType:mime,videoBitsPerSecond:vbr,audioBitsPerSecond:128e3}:{videoBitsPerSecond:vbr,audioBitsPerSecond:128e3}); }
     catch(e){ st.textContent="לא הצלחתי להתחיל את היצירה במכשיר הזה."; srcs.forEach(s=>{try{s.stop();}catch(_){}}); vEndUI(); return; }
     rec.ondataavailable=e=>{ if (e.data&&e.data.size) parts.push(e.data); };
@@ -3595,7 +3596,7 @@ async function gfxMakeVideo(){ const out=$("gOut"); if (!G.layers && G.layersP){
   if (!window.MediaRecorder||!$("gCan").captureStream){ out.textContent="הטלפון הזה לא יודע להפוך את זה לסרטון."; return null; }
   cancelAnimationFrame(gfxRaf); const c=$("gCan"), ctx=c.getContext("2d");
   const mime=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })||"";
-  const stream=c.captureStream(30), rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:undefined), parts=[];
+  const stream=c.captureStream(30), rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:Math.min(6e6,(40*8*1048576)/Math.max(1,G.secs||10))}:undefined), parts=[];
   rec.ondataavailable=e=>{ if (e.data&&e.data.size) parts.push(e.data); };
   const done=new Promise(r=>rec.onstop=r); gfxFrame(ctx,0); rec.start(250); const t0=performance.now();
   await new Promise(res=>{ const f=()=>{ const el=(performance.now()-t0)/1000; gfxFrame(ctx,Math.min(el,G.secs));
@@ -3810,7 +3811,7 @@ async function tkVideo(tk,canvas,onProg){ const R=TKR[tk.id]||(TKR[tk.id]={}); i
   if (!window.MediaRecorder||!canvas.captureStream) throw new Error("no recorder");
   cancelAnimationFrame(R.raf); const ctx=canvas.getContext("2d"), line=tkLine(tk), bg=await imgOf(tk.bg), S=tk.secs||9;
   const mime=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>{ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })||"";
-  const stream=canvas.captureStream(30), rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6e6}:undefined), parts=[]; rec.ondataavailable=e=>{ if (e.data&&e.data.size) parts.push(e.data); };
+  const stream=canvas.captureStream(30), rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:Math.min(6e6,(40*8*1048576)/Math.max(1,S))}:undefined), parts=[]; rec.ondataavailable=e=>{ if (e.data&&e.data.size) parts.push(e.data); };
   const done=new Promise(r=>rec.onstop=r); vidFrame(ctx,0,tk,line,bg); rec.start(250); const t0=performance.now();
   await new Promise(res=>{ const f=()=>{ const t=(performance.now()-t0)/1000; vidFrame(ctx,Math.min(t,S),tk,line,bg); onProg&&onProg(Math.min(S,Math.floor(t)),S); if (t<S+.2) requestAnimationFrame(f); else res(); }; f(); });
   rec.stop(); await done; stream.getTracks().forEach(t=>t.stop()); R.vid=await fixMp4(new Blob(parts,{type:rec.mimeType||mime||"video/webm"})); R.vidDay=ymd(new Date()); return R.vid; }
