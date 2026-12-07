@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 124</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 125</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3917,7 +3917,7 @@ function dailyOpen(){ const box=$("tkList"); box.innerHTML=""; $("tkWiz").hidden
 /* series videos made for TODAY pop up at their hour on every phone – also when this phone has no task for the series
    (and also if the video was already saved to the library). Gone once she opens it in "ready videos". */
 let POOLDUE=[], PSEEN={}; try{ PSEEN=JSON.parse(localStorage.getItem("poolSeen")||"{}"); }catch(e){}
-async function poolDueCheck(){ try{ const n=new Date(), td=ymd(n), mins=n.getHours()*60+n.getMinutes(), due=[];
+async function poolDueCheck(){ return homeBadge(); try{ const n=new Date(), td=ymd(n), mins=n.getHours()*60+n.getMinutes(), due=[];
     for (const st of await rdSets()){ if (st.tk) continue; const [h,m]=String(st.time||"08:00").split(":").map(Number); if (mins<h*60+m) continue; if (PSEEN[st.id+"@"+td]) continue;
       try{ const j=await (await fetch("pool/"+st.id+"/index.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"})).json(); if ((j.items||[]).some(i=>i.date===td)) due.push(st); }catch(e){} }
     POOLDUE=due; }catch(e){} homeBadge(); }
@@ -4153,28 +4153,50 @@ function statusBtn(src,out){ const b=document.createElement("button"); b.type="b
     NMSTATUS.add(s2,dApi,()=>{ stCheck(); }); };
   return b; }
 let STDUE=[];
-async function stCheck(){ if (!(GT.tok&&Date.now()<GT.exp)) return; try{ const L=await NMSTATUS.list(dApi), now=new Date(), g={};
-    L.forEach(f=>{ const p=f.appProperties; (g[p.grp]=g[p.grp]||[]).push(f); });
-    const groups=Object.values(g), due=groups.filter(x=>NMSTATUS.parse(x[0].appProperties.at)<=now);
-    STDUE=due; $("hStatusTxt").textContent=groups.length?`להעלאה לסטטוס (${groups.length})`+(due.length?` · ⏰ ${due.length} עכשיו!`:""):"להעלאה לסטטוס";
-    const b=$("hStDue"); b.hidden=!due.length; if (due.length) b.textContent="📱 הגיע הזמן להעלות לסטטוס: "+due.map(x=>x[0].appProperties.title).join(", ")+" – לחצי כאן";
+/* every ready series video (Shabbat lighting, morning, the kids' creation…) is in the queue by itself, on its own date and the series' hour.
+   What was already posted is remembered in Drive ("status-posted.json" in the status folder) – the same for both phones. */
+let STP=null, STPID=null;
+async function stPosted(){ if (STP) return STP; const fo=await NMSTATUS.folder(dApi);
+  const r=await (await dApi("/files?fields=files(id)&q="+encodeURIComponent("name='status-posted.json' and "+dq(fo)+" in parents and trashed=false"))).json();
+  if (r.files&&r.files.length){ STPID=r.files[0].id; try{ STP=await (await dApi("/files/"+STPID+"?alt=media")).json(); }catch(e){ STP={}; } }
+  else { STP={}; const bd="nmb"+Date.now(), body=`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:"status-posted.json",parents:[fo]})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n{}\r\n--${bd}--`;
+    STPID=(await (await dApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body})).json()).id; }
+  return STP; }
+async function stPostedSet(key,on){ STP=null; const P=await stPosted(); if (on) P[key]=Date.now(); else delete P[key];
+  const td=ymd(new Date()); Object.keys(P).forEach(k=>{ if ((k.split("@")[1]||"9")<ymd(new Date(Date.now()-14*864e5))) delete P[k]; });
+  await dApi("https://www.googleapis.com/upload/drive/v3/files/"+STPID+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(P)}); STP=P; }
+async function stSeries(){ const out=[], td=ymd(new Date()), P=await stPosted();
+  for (const st of await rdSets()){ let j; try{ j=await (await fetch("pool/"+st.id+"/index.json?v="+Math.floor(Date.now()/60e3),{cache:"no-store"})).json(); }catch(e){ continue; }
+    const time=(st.tk&&st.tk.time)||st.time||"08:00";
+    (j.items||[]).forEach(i=>{ if (i.date<td||!i.file) return; const key=st.id+"@"+i.date; if (P[key]) return;
+      const appr=!i.review||i.ok||RV[st.id+"@"+i.date+"@"+(i.file||"")]==="ok"||LIBSAVED[st.id+"@"+i.file];
+      out.push({virt:true,appr,key,title:st.name+(i.title?" – "+String(i.title).replace(/\s+/g," ").slice(0,40):""),at:i.date+"T"+time,rep:"once",url:"pool/"+st.id+"/"+i.file,poster:i.poster?"pool/"+st.id+"/"+i.poster:"",name:st.name+" "+i.date+".mp4"}); }); }
+  return out; }
+/* all the queue: files she added + the series videos, sorted by time */
+async function stAll(){ const L=await NMSTATUS.list(dApi), g={}, order=[]; L.forEach(f=>{ const p=f.appProperties; if (!g[p.grp]){ g[p.grp]=[]; order.push(p.grp); } g[p.grp].push(f); });
+  const A=order.map(k=>{ const fs=g[k].sort((a,b)=>(+a.appProperties.part)-(+b.appProperties.part)); return {fs,p:fs[0].appProperties,at:fs[0].appProperties.at}; });
+  let V2=[]; try{ V2=(await stSeries()).map(v=>({v,p:v,at:v.at})); }catch(e){}
+  return A.concat(V2).sort((a,b)=>a.at.localeCompare(b.at)); }
+async function stCheck(){ if (!(GT.tok&&Date.now()<GT.exp)) return; try{ const all=await stAll(), now=new Date();
+    const due=all.filter(x=>NMSTATUS.parse(x.at)<=now); STDUE=due;
+    $("hStatusTxt").textContent=all.length?`להעלאה לסטטוס (${all.length})`+(due.length?` · ⏰ ${due.length} עכשיו!`:""):"להעלאה לסטטוס";
+    const b=$("hStDue"); b.hidden=!due.length; if (due.length) b.textContent="📱 הגיע הזמן להעלות לסטטוס: "+due.map(x=>x.p.title).join(", ")+" – לחצי כאן";
   }catch(e){} }
 setTimeout(stCheck,4000); setInterval(stCheck,120000); document.addEventListener("visibilitychange",()=>{ if (!document.hidden) stCheck(); });
 $("stFile").addEventListener("change",async e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; if (!f) return; try{ await gToken(); }catch(x){ $("stOut").textContent="⚠️ "+x.message; return; }
   NMSTATUS.add({blob:f,name:f.name},dApi,()=>stOpen()); });
 async function stOpen(){ const box=$("stList"), out=$("stOut"); box.innerHTML=""; out.textContent="טוען…";
   try{ await gToken(); }catch(e){ out.textContent="⚠️ "+e.message; return; }
-  let L; try{ L=await NMSTATUS.list(dApi); }catch(e){ out.textContent="⚠️ "+e.message; return; }
-  const g={}, order=[]; L.forEach(f=>{ const p=f.appProperties; if (!g[p.grp]){ g[p.grp]=[]; order.push(p.grp); } g[p.grp].push(f); });
-  const now=new Date(); out.textContent=order.length?`${order.length} בתור.`:"המאגר ריק. מוסיפים מכל מקום עם „📱 לסטטוס”.";
-  order.forEach(k=>{ const fs=g[k].sort((a,b)=>(+a.appProperties.part)-(+b.appProperties.part)), p=fs[0].appProperties, due=NMSTATUS.parse(p.at)<=now;
+  let ALL; try{ ALL=await stAll(); }catch(e){ out.textContent="⚠️ "+e.message; return; }
+  const now=new Date(); out.textContent=ALL.length?`${ALL.length} בתור – הקרוב ביותר ראשון.`:"המאגר ריק. מוסיפים מכל מקום עם „📱 לסטטוס”.";
+  ALL.forEach(x=>{ if (x.v){ stVirtCard(box,x.v,now); return; } const fs=x.fs, p=x.p, due=NMSTATUS.parse(p.at)<=now;
     const card=document.createElement("div"); card.className="rdItem"; card.style.cssText="cursor:default;align-items:flex-start"+(due?";border-color:#f3d58a;box-shadow:0 0 0 2px rgba(243,213,138,.5)":"");
     if (fs[0].thumbnailLink){ const im=document.createElement("img"); im.src=fs[0].thumbnailLink; im.alt=""; im.referrerPolicy="no-referrer"; im.style.cssText="width:64px;height:64px;object-fit:cover;border-radius:10px"; card.appendChild(im); }
     const tx=document.createElement("div"); tx.style.cssText="flex:1;display:grid;gap:6px"; tx.innerHTML=`<b>${due?"⏰ ":""}${String(p.title).replace(/</g,"&lt;")}${fs.length>1?` (${fs.length} חלקים)`:""}</b><small>${NMSTATUS.when(p)}${due?" · הגיע הזמן!":""}</small>`;
     const st=document.createElement("p"); st.className="note"; st.style.margin="0"; const row=document.createElement("div"); row.className="row";
     const up=document.createElement("button"); up.type="button"; up.className="btn btn-gold btn-small"; up.textContent="📤 להעלות עכשיו";
     up.onclick=async()=>{ up.disabled=true; st.textContent="מכין את הסרטון…"; try{ const files=[]; for (const f of fs){ const bl=await (await dApi("/files/"+f.id+"?alt=media")).blob(); files.push(new File([bl],f.name,{type:f.mimeType||"video/mp4"})); }
-        st.textContent=""; stSend(files,fs,p,()=>stOpen()); }catch(e){ st.textContent="⚠️ "+e.message; } up.disabled=false; };
+        st.textContent=""; stSend(files,p,async()=>{ const ops=await NMSTATUS.done(dApi,fs); NMUNDO.push("„"+p.title+"” הועלה לסטטוס"+(p.rep==="once"?" ויצא מהמאגר":" – עבר לפעם הבאה"),ops,dApi); },()=>stOpen()); }catch(e){ st.textContent="⚠️ "+e.message; } up.disabled=false; };
     const ok=document.createElement("button"); ok.type="button"; ok.className="btn btn-ghost btn-small"; ok.textContent="✓ כבר העליתי";
     ok.onclick=async()=>{ ok.disabled=true; const ops=await NMSTATUS.done(dApi,fs); NMUNDO.push("„"+p.title+"” סומן כהועלה"+(p.rep==="once"?" ויצא מהמאגר":" – עבר לפעם הבאה"),ops,dApi); stOpen(); stCheck(); };
     const tm=document.createElement("button"); tm.type="button"; tm.className="btn btn-ghost btn-small"; tm.textContent="🕒 לשנות זמן"; tm.onclick=()=>stTime(fs,p);
@@ -4184,10 +4206,29 @@ async function stOpen(){ const box=$("stList"), out=$("stOut"); box.innerHTML=""
     const cal=document.createElement("a"); cal.className="btn btn-ghost btn-small"; cal.href=NMSTATUS.cal(p.title,p); cal.target="_blank"; cal.rel="noopener"; cal.textContent="📅 יומן"; cal.style.textDecoration="none";
     row.append(up,ok,tm,cal,del); tx.append(row,st); card.appendChild(tx); box.appendChild(card); }); }
 /* the phone opens WhatsApp only right after a tap – so after the file is fetched: one big button */
-function stSend(files,fs,p,after){ const sh=NMSTATUS.sheet(), box=sh.firstElementChild, S=NMSTATUS.styles, tot=files.reduce((a,f)=>a+f.size,0);
+/* a series video in the queue */
+function stVirtCard(box,v,now){ const due=NMSTATUS.parse(v.at)<=now, card=document.createElement("div"); card.className="rdItem"; card.style.cssText="cursor:default;align-items:flex-start"+(due?";border-color:#f3d58a;box-shadow:0 0 0 2px rgba(243,213,138,.5)":"");
+  if (v.poster){ const im=document.createElement("img"); im.src=v.poster; im.alt=""; im.style.cssText="width:64px;height:64px;object-fit:cover;border-radius:10px"; card.appendChild(im); }
+  const tx=document.createElement("div"); tx.style.cssText="flex:1;display:grid;gap:6px"; tx.innerHTML=`<b>${due?"⏰ ":""}${v.title.replace(/</g,"&lt;")}</b><small>${NMSTATUS.when(v)}${due?" · הגיע הזמן!":""} · 🎞️ מהסדרה${v.appr?"":" · עוד לא אישרת – כדאי לצפות לפני"}</small>`;
+  const pv=document.createElement("button"); pv.type="button"; pv.className="btn btn-ghost btn-small"; pv.textContent="▶ צפייה";
+  pv.onclick=()=>{ const vd=document.createElement("video"); vd.src=v.url; vd.controls=true; vd.playsInline=true; vd.style.cssText="width:100%;max-height:60vh;border-radius:12px;background:#000"; pv.replaceWith(vd); vd.play().catch(()=>{}); };
+  const st=document.createElement("p"); st.className="note"; st.style.margin="0"; const row=document.createElement("div"); row.className="row";
+  const mark=async on=>{ await stPostedSet(v.key,on); stCheck(); };
+  const up=document.createElement("button"); up.type="button"; up.className="btn btn-gold btn-small"; up.textContent="📤 להעלות עכשיו";
+  up.onclick=async()=>{ up.disabled=true; st.textContent="מכין את הסרטון…"; try{ const bl=await (await fetch(v.url)).blob(); st.textContent="";
+      stSend([new File([bl],v.name,{type:"video/mp4"})],v,async()=>{ await mark(true); stUndoMsg(v,mark); },()=>stOpen()); }catch(e){ st.textContent="⚠️ "+e.message; } up.disabled=false; };
+  const ok=document.createElement("button"); ok.type="button"; ok.className="btn btn-ghost btn-small"; ok.textContent="✓ כבר העליתי"; ok.onclick=async()=>{ ok.disabled=true; await mark(true); stUndoMsg(v,mark); stOpen(); };
+  const cal=document.createElement("a"); cal.className="btn btn-ghost btn-small"; cal.href=NMSTATUS.cal(v.title,v); cal.target="_blank"; cal.rel="noopener"; cal.textContent="📅 יומן"; cal.style.textDecoration="none";
+  const sk=document.createElement("button"); sk.type="button"; sk.className="btn btn-ghost btn-small"; sk.textContent="🗑️ לא להעלות את זה";
+  sk.onclick=async()=>{ if (!sk.dataset.sure){ sk.dataset.sure=1; sk.textContent="בטוח? ללחוץ שוב"; return; } await mark(true); stUndoMsg(v,mark); stOpen(); };
+  row.append(up,ok,pv,cal,sk); tx.append(row,st); card.appendChild(tx); box.appendChild(card); }
+function stUndoMsg(v,mark){ const t=document.createElement("div"); t.setAttribute("role","status"); t.style.cssText="position:fixed;z-index:100002;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(94vw,460px);box-sizing:border-box;background:#2e1350;color:#f4efe6;border:1.5px solid #c9a24a;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center";
+  const s1=document.createElement("span"); s1.style.flex="1"; s1.textContent="✓ „"+v.title+"” יצא מהרשימה"; const b=document.createElement("button"); b.type="button"; b.className="btn btn-gold btn-small"; b.textContent="↩️ לבטל";
+  b.onclick=async()=>{ b.disabled=true; await mark(false); t.remove(); stOpen(); }; t.append(s1,b); document.body.appendChild(t); setTimeout(()=>t.remove(),15000); }
+function stSend(files,p,onDone,after){ const sh=NMSTATUS.sheet(), box=sh.firstElementChild, S=NMSTATUS.styles, tot=files.reduce((a,f)=>a+f.size,0);
   box.innerHTML=`<b style="font-size:21px;color:#f3d58a;text-align:center">📱 ${String(p.title).replace(/</g,"&lt;")}</b><p style="margin:0;text-align:center">בוואטסאפ בוחרים „הסטטוס שלי”.${files.length>1?" החלקים לפי הסדר.":""}</p>`;
   const o=document.createElement("small"); o.style.cssText="text-align:center;color:#f3d58a";
-  const done=async()=>{ const ops=await NMSTATUS.done(dApi,fs); NMUNDO.push("„"+p.title+"” הועלה לסטטוס"+(p.rep==="once"?" ויצא מהמאגר":" – עבר לפעם הבאה"),ops,dApi); stCheck(); if (after) after(); };
+  const done=async()=>{ await onDone(); stCheck(); if (after) after(); };
   const share=async(list,btn)=>{ try{ await navigator.share({files:list}); return true; }catch(e){ o.textContent=e&&e.name==="AbortError"?"בוטל.":"לא נפתח ("+(e&&e.name||"")+")"; return false; } };
   if (files.length===1||tot<49.5*1048576){ const b=document.createElement("button"); b.type="button"; b.style.cssText=S.GOLD+"font-size:20px"; b.textContent=files.length>1?`📤 לשלוח את כל ${files.length} החלקים`:"📤 לשלוח לוואטסאפ"; box.appendChild(b);
     b.onclick=async()=>{ if (await share(files)){ sh.hidden=true; await done(); } }; }
