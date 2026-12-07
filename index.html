@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 127</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 128</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -4337,7 +4337,12 @@ async function apLoad(){ const out=$("apOut"), box=$("apList"), fixBox=$("apFix"
       try{ await dApi("/files/"+f.id+"?addParents="+FIXF+"&removeParents="+APF+"&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({description:"לתקן: "+ta.value.trim()})}); NMUNDO.push("„"+f.name.replace(/\.[^.]+$/,"")+"” חזר ליודי לתיקון",[{k:"mv",id:f.id,from:APF,to:FIXF}],dApi);
         card.innerHTML=`<b>↩️ ${f.name.replace(/</g,"&lt;")}</b><p class="note" style="margin:0">חזר ליודי לתיקון: ${ta.value.trim().replace(/</g,"&lt;")}</p>`; apCount(); }catch(e){ send.disabled=false; send.textContent="↩️ להחזיר ליודי לתיקון"; st.textContent="⚠️ "+e.message; } };
     const stS=()=>({fileId:f.id,name:f.name,durMs:f.videoMediaMetadata&&+f.videoMediaMetadata.durationMillis});
-    row.append(play,ok,fx); if (/^(video|image)\//.test(f.mimeType)) row.append(statusBtn(stS(),st)); card.append(h,row,okBox,fxBox,st); box.appendChild(card); });
+    const del=document.createElement("button"); del.type="button"; del.className="btn btn-ghost btn-small"; del.textContent="🗑️ לא רוצה – למחוק";
+    del.onclick=async()=>{ if (!del.dataset.sure){ del.dataset.sure=1; del.textContent="בטוח? ללחוץ שוב למחיקה"; setTimeout(()=>{ if (del.isConnected&&!del.disabled){ del.dataset.sure=""; del.textContent="🗑️ לא רוצה – למחוק"; } },6000); return; }
+      del.disabled=true; try{ await dApi("/files/"+f.id+"?fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});
+        NMUNDO.push("„"+f.name.replace(/\.[^.]+$/,"")+"” נמחק",[{k:"untrash",id:f.id}],dApi); card.innerHTML=`<b>🗑️ ${f.name.replace(/</g,"&lt;")}</b><p class="note" style="margin:0">נמחק. (אם זו טעות – „↩️ לבטל” למטה.)</p>`; apCount(); }
+      catch(e){ del.disabled=false; st.textContent="⚠️ "+e.message; } };
+    row.append(play,ok,fx,del); if (/^(video|image)\//.test(f.mimeType)) row.append(statusBtn(stS(),st)); card.append(h,row,okBox,fxBox,st); box.appendChild(card); });
   fixBox.innerHTML=fix.length?`<p class="homeQ" style="font-size:18px">↩️ חזרו ליודי לתיקון (${fix.length})</p><p class="note" style="margin:0">יודי: לכתוב ל-Claude בצ'אט „מה נחמי ביקשה לתקן” – והוא מתקן ושולח שוב לאישור.</p>`:"";
   fix.forEach(f=>{ const d=document.createElement("div"); d.className="rdItem"; d.style.cursor="default"; d.innerHTML=`<div><b>${f.name.replace(/</g,"&lt;")}</b><br><small>${String(f.description||"").replace(/</g,"&lt;")}</small></div>`; fixBox.appendChild(d); }); }
 $("apLoad").onclick=()=>{ const tp=gToken(); tp.then(()=>apLoad()).catch(e=>{ $("apOut").textContent="⚠️ "+e.message; }); };
