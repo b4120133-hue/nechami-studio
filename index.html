@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 121</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 122</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3218,7 +3218,9 @@ async function vRun(record,opts){ opts=opts||{}; const silent=!!opts.silent; con
     if (dest) tracks.push(...dest.stream.getAudioTracks()); }
   let rec=null; const parts=[]; const sigAtStart=record?vSig():null, editsAtStart=vEdits;
   if (record){
-    try{ rec=new MediaRecorder(new MediaStream(tracks), mime?{mimeType:mime,videoBitsPerSecond:T>120?2.5e6:5e6}:{videoBitsPerSecond:T>120?2.5e6:5e6}); }
+    /* keep the file under ~40MB: the phone refuses to hand bigger files to WhatsApp ("לא הצלחתי לפתוח את השליחה") */
+    const vbr=Math.round(Math.max(1.2e6,Math.min(5e6,(40*8*1048576)/Math.max(1,T)-160e3)));
+    try{ rec=new MediaRecorder(new MediaStream(tracks), mime?{mimeType:mime,videoBitsPerSecond:vbr,audioBitsPerSecond:128e3}:{videoBitsPerSecond:vbr,audioBitsPerSecond:128e3}); }
     catch(e){ st.textContent="לא הצלחתי להתחיל את היצירה במכשיר הזה."; srcs.forEach(s=>{try{s.stop();}catch(_){}}); vEndUI(); return; }
     rec.ondataavailable=e=>{ if (e.data&&e.data.size) parts.push(e.data); };
   }
