@@ -40,6 +40,8 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - **Grok queue (7 Dec 2026):** posts vanish (404, "Post not found") when the tab leaves the post page within ~4 s of submitting – stay ~10 s on the post page before navigating back.
   Wait ~3 s after typing before Enter (right after attaching, Enter is sometimes ignored). Check each post id with a HEAD fetch of its generated_video.mp4 and resubmit the missing ones.
 - **ChatGPT scenery batch (7 Dec 2026):** one chat can make all the day's scenes one after another ("New separate image, same style…"); each takes ~40–60 s. The newest `Generated image` img is the last in the DOM; pull it as 2 pieces (~370k each).
+- **ChatGPT batch (8 Dec 2026):** later images in one chat sometimes come out 1052×1495 instead of 9:16 – center-crop to 9:16 (PIL) before pushing the src. The chat list is virtualized:
+  older "Generated image" imgs drop out of the DOM, so don't wait for a count – check the newest img's blob src changed. Grok posts still vanished (2 of 5) despite waiting 10 s; staying ~18 s on the post page worked.
 - **Boomerang only for still scenes:** reversed waves / falling snow look wrong. For those, loop forward with a crossfade instead (`xfade=transition=fade:duration=1.5:offset=8.4` of the clip with itself ≈ 18 s) and drop `skip_start`.
 - **Good-night (nmxayep2p) style she approved:** scenic night, no people, 10 s Grok clip + `"skip_start":0.1` (boomerang ≈ 20 s) + 5 s card ≈ 25 s. Check details for a Haredi audience: no Dome of the Rock / church domes in skylines (ask ChatGPT to remove), a Chanukah lamp must be a hanukkiah (8 in a row + shamash, not a 7-branch menorah) with the right number of lights for that night.
 
