@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 120</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 121</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -3308,11 +3308,14 @@ function vSendSheet(){ let sh=$("vSendNow"); if (!sh){ sh=document.createElement
     go.onclick=()=>{ sh.hidden=true; vShareNow(); }; }
   sh.hidden=false; }
 function vShareNow(){ if (!vBlob) return; shareBlob(vBlob,stampName(/mp4/.test(vBlob.type)?"mp4":"webm"),$("vstatus")).then(ok=>{ if (ok===false) vShareFallback(); }); }
-function vShareFallback(){ vSendSheet(); const sh=$("vSendNow"), box=sh.firstElementChild; if (box.querySelector(".fb")) { sh.hidden=false; return; }
+function vShareFallback(){ vSendSheet(); const sh=$("vSendNow"), box=sh.firstElementChild;
+  const why=`(קוד: ${shareBlob.lastErr||"אין שליחה בדפדפן"} · ${vBlob?(vBlob.type||"?").split(";")[0]+" · "+(vBlob.size/1048576).toFixed(1)+"MB":""})`;
+  if (box.querySelector(".fb")) { box.querySelector(".fbw").textContent=why; sh.hidden=false; return; }
   const p=document.createElement("p"); p.className="fb"; p.style.cssText="margin:0;color:#e9dcf7;font-size:15px"; p.textContent="הטלפון לא פתח את חלון השליחה. אפשר לשמור לגלריה ולפתוח את וואטסאפ – ושם מצרפים את הסרטון (📎 ← גלריה), הוא יהיה ראשון.";
   const b=document.createElement("button"); b.type="button"; b.className="btn btn-gold"; b.textContent="💾 לשמור לגלריה ולפתוח וואטסאפ";
   b.onclick=()=>{ sh.hidden=true; saveVideo(); setTimeout(()=>{ location.href="whatsapp://send"; },1200); };
-  box.insertBefore(p,box.lastElementChild); box.insertBefore(b,box.lastElementChild); sh.hidden=false; }
+  const w=document.createElement("small"); w.className="fbw"; w.style.cssText="color:#b9a6d6;font-size:12px"; w.textContent=why;
+  box.insertBefore(w,box.lastElementChild); box.insertBefore(p,box.lastElementChild); box.insertBefore(b,box.lastElementChild); sh.hidden=false; }
 $("vsaveAll").onclick=()=>{ if (vBusy) return; if (vFresh()){ saveVideo(); return; } vAutoSave=true; $("vposter").scrollIntoView({block:"start",behavior:"smooth"}); vRun(true,{mute:true,label:"מכין את הסרטון לשמירה (בשקט)… "}); };
 $("vsave").onclick=()=>saveVideo();
 function saveVideo(){
