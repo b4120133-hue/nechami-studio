@@ -32,6 +32,10 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
   7 s freeze – check with freezedetect and, if bad, pull Grok's original mp4 instead (10 s ≈ 9.7 MB = 22 pieces of 589800).
 - **ChatGPT tabs share the composer draft (Dec 2026):** typing in two new-chat tabs mixes the prompts. Even ONE fresh chatgpt.com tab may restore an old draft a few seconds after load (7 Dec: it got spliced into the new prompt) – wait ~8 s, click the box, `ctrl+a Delete`, check `[contenteditable=true]` innerText length ≤1, then type. Per tab: attach, click the box, `ctrl+a Delete`, type, Enter – finish sending before typing in another tab.
   The file input exists only in the tab in front (`tabs_select` first).
+  A NEW chat (chatgpt.com) can be typed into from a background tab, but a follow-up/edit in an EXISTING chat typed from a background tab is silently lost – `tabs_select` that tab first, then click the box, type, Enter, and check the text appears in `document.body.innerText`.
+- **Grok (7 Dec 2026):** a submitted generation keeps running when you navigate the tab back to /imagine, so several clips can be queued one after another in one tab
+  (note each post id from the URL). Once a queued post silently vanished (404, post page redirects to /imagine) – just resubmit. Pulling the original mp4 (5–8 MB, 11–19 pieces) works fine; no shrink needed for scenic clips.
+- **Good-night (nmxayep2p) style she approved:** scenic night, no people, 10 s Grok clip + `"skip_start":0.1` (boomerang ≈ 20 s) + 5 s card ≈ 25 s. Check details for a Haredi audience: no Dome of the Rock / church domes in skylines (ask ChatGPT to remove), a Chanukah lamp must be a hanukkiah (8 in a row + shamash, not a 7-branch menorah) with the right number of lights for that night.
 
 ## 1. Requests
 - Gmail: search `NECHAMIT-REQUEST newer_than:120d` (subjects: `בקשה לנחמית:`, `בקשה לתוכן יומי:`, `בקשה לעיצוב תהילים:`). For each message take the JSON after `NECHAMIT-REQUEST:` (join wrapped lines).
