@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 125</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 126</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -4287,7 +4287,7 @@ async function libFolders(){ if (LIBF) return LIBF; const f={}; let q=[LIBROOT],
   while (q.length){ const ch=q.splice(0,25); const r=await (await dApi("/files?pageSize=1000&fields=files(id,name,parents)&q="+encodeURIComponent("("+ch.map(id=>dq(id)+" in parents").join(" or ")+") and mimeType='application/vnd.google-apps.folder' and trashed=false"))).json();
     (r.files||[]).forEach(x=>{ const p=paths[x.parents[0]]; paths[x.id]=(p?p+" › ":"")+x.name; q.push(x.id); }); }
   Object.keys(paths).forEach(id=>{ if (id!==LIBROOT&&id!==APF&&id!==FIXF) f[id]=paths[id]; }); return LIBF=f; }
-async function apFiles(folder){ const r=await (await dApi("/files?pageSize=200&orderBy=createdTime desc&fields=files(id,name,mimeType,thumbnailLink,webViewLink,createdTime,description,size)&q="+encodeURIComponent(dq(folder)+" in parents and trashed=false"))).json(); return r.files||[]; }
+async function apFiles(folder){ const r=await (await dApi("/files?pageSize=200&orderBy=createdTime desc&fields=files(id,name,mimeType,thumbnailLink,webViewLink,createdTime,description,size,videoMediaMetadata)&q="+encodeURIComponent(dq(folder)+" in parents and trashed=false"))).json(); return r.files||[]; }
 function apTxt(n,fx){ return (n?`סרטונים לאישור (${n} מחכים!)`:"סרטונים לאישור")+(fx?` · ↩️ ${fx} חזרו ליודי לתיקון`:""); }
 async function apCount(){ try{ if (!(GT.tok&&Date.now()<GT.exp)) return; const [a,b]=await Promise.all([apFiles(APF),apFiles(FIXF)]); $("hApproveTxt").textContent=apTxt(a.length,b.length); }catch(e){} }
 async function apLoad(){ const out=$("apOut"), box=$("apList"), fixBox=$("apFix"); out.textContent="טוען…";
@@ -4327,11 +4327,12 @@ async function apLoad(){ const out=$("apOut"), box=$("apList"), fixBox=$("apFix"
     go.onclick=async()=>{ go.disabled=true; go.textContent="מעביר…"; const ops=[{k:"mv",id:f.id,from:APF,to:sel.value}]; try{ await dApi("/files/"+f.id+"?addParents="+sel.value+"&removeParents="+APF+"&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({description:"אושר ע״י נחמי "+new Date().toLocaleDateString("he-IL")})});
         if (pc.value){ const j=await (await dApi("/files/"+f.id+"/copy?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:f.name,parents:[nmSecFolder(pc.value)]})})).json(); if (j&&j.id){ nmItemAnnounce("add",pc.value,j.id,f.name,f.mimeType); ops.push({k:"pub",id:j.id,f:nmSecFolder(pc.value),s:pc.value,n:f.name}); } }
         NMUNDO.push("„"+f.name.replace(/\.[^.]+$/,"")+"” אושר ועבר ל„"+sel.options[sel.selectedIndex].text+"”"+(pc.value?" ופורסם":""),ops,dApi);
-        card.innerHTML=`<b>✓ ${f.name.replace(/</g,"&lt;")}</b><p class="note" style="margin:0">אושר ועבר ל״${sel.options[sel.selectedIndex].text}״${pc.value?" ופורסם בקהילה במדור "+nmSecName(pc.value):""}.</p>`; card.appendChild(NMLIB.moveBtn({id:f.id,name:f.name,parents:[sel.value]},dApi,null,"btn btn-ghost btn-small")); apCount(); }catch(e){ go.disabled=false; go.textContent="✓ לאשר ולהעביר"; st.textContent="⚠️ "+e.message; } };
+        card.innerHTML=`<b>✓ ${f.name.replace(/</g,"&lt;")}</b><p class="note" style="margin:0">אושר ועבר ל״${sel.options[sel.selectedIndex].text}״${pc.value?" ופורסם בקהילה במדור "+nmSecName(pc.value):""}.</p>`; card.appendChild(NMLIB.moveBtn({id:f.id,name:f.name,parents:[sel.value]},dApi,null,"btn btn-ghost btn-small")); { const s3=document.createElement("p"); s3.className="note"; s3.style.margin="0"; const sb=statusBtn({fileId:f.id,name:f.name,durMs:f.videoMediaMetadata&&+f.videoMediaMetadata.durationMillis},s3); sb.className="btn btn-gold btn-small"; sb.textContent="📱 גם לסטטוס? לבחור יום ושעה"; card.append(sb,s3); } apCount(); }catch(e){ go.disabled=false; go.textContent="✓ לאשר ולהעביר"; st.textContent="⚠️ "+e.message; } };
     send.onclick=async()=>{ if (!ta.value.trim()){ st.textContent="כותבים או אומרים מה לתקן."; return; } send.disabled=true; send.textContent="שולח…";
       try{ await dApi("/files/"+f.id+"?addParents="+FIXF+"&removeParents="+APF+"&fields=id",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({description:"לתקן: "+ta.value.trim()})}); NMUNDO.push("„"+f.name.replace(/\.[^.]+$/,"")+"” חזר ליודי לתיקון",[{k:"mv",id:f.id,from:APF,to:FIXF}],dApi);
         card.innerHTML=`<b>↩️ ${f.name.replace(/</g,"&lt;")}</b><p class="note" style="margin:0">חזר ליודי לתיקון: ${ta.value.trim().replace(/</g,"&lt;")}</p>`; apCount(); }catch(e){ send.disabled=false; send.textContent="↩️ להחזיר ליודי לתיקון"; st.textContent="⚠️ "+e.message; } };
-    row.append(play,ok,fx); card.append(h,row,okBox,fxBox,st); box.appendChild(card); });
+    const stS=()=>({fileId:f.id,name:f.name,durMs:f.videoMediaMetadata&&+f.videoMediaMetadata.durationMillis});
+    row.append(play,ok,fx); if (/^(video|image)\//.test(f.mimeType)) row.append(statusBtn(stS(),st)); card.append(h,row,okBox,fxBox,st); box.appendChild(card); });
   fixBox.innerHTML=fix.length?`<p class="homeQ" style="font-size:18px">↩️ חזרו ליודי לתיקון (${fix.length})</p><p class="note" style="margin:0">יודי: לכתוב ל-Claude בצ'אט „מה נחמי ביקשה לתקן” – והוא מתקן ושולח שוב לאישור.</p>`:"";
   fix.forEach(f=>{ const d=document.createElement("div"); d.className="rdItem"; d.style.cursor="default"; d.innerHTML=`<div><b>${f.name.replace(/</g,"&lt;")}</b><br><small>${String(f.description||"").replace(/</g,"&lt;")}</small></div>`; fixBox.appendChild(d); }); }
 $("apLoad").onclick=()=>{ const tp=gToken(); tp.then(()=>apLoad()).catch(e=>{ $("apOut").textContent="⚠️ "+e.message; }); };
