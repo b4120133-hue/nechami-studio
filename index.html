@@ -267,7 +267,7 @@ body.hasToolbar #chgFab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <img id="hdrLogo" alt="לוגו הקהילה של נחמי">
     <div>
       <h1>הסטודיו של נחמי</h1>
-      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 117</p>
+      <button class="btn btn-ghost btn-small homeBtn" id="goHome" type="button" hidden>🏠 בית</button><p class="ver" style="margin:0;font-size:11px;color:var(--muted)">גרסה 118</p>
       <p id="hdrSub">מדביקים מודעה ← מקבלים תמונה ממותגת לסטטוס</p>
     </div>
   </header>
@@ -2041,10 +2041,17 @@ let vHadFile=false, vBlobSig=null;
 /* stable per-object ids (saving a project gives files new storage ids, which must not make the ready file look "old") */
 const SIGID=new WeakMap(); let sigSeq=0; const sid=o=>{ if (!o) return 0; let v=SIGID.get(o); if (!v){ v=++sigSeq; SIGID.set(o,v); } return v; };
 function vSig(){ try{ return JSON.stringify([snap(),V.takes.map(t=>[sid(t),t.vfx||"",t.in,t.out,t.rate,t.vol==null?1:t.vol]),V.sounds.map(x=>[sid(x),x.vfx||""]),V.imgs.map(m=>sid(m)),OUTRO,V.voiceIdx]); }catch(e){ return String(Math.random()); } }
-const vFresh=()=>!!vBlob && vBlobSig!=null && vBlobSig===vSig();
+/* real edits by the person (typing, choosing, dragging) – the ready file stays valid as long as she changed nothing,
+   even if some automatic value inside moved a little (that used to make every "send" make the video again) */
+let vEdits=0, vBlobEdits=-1;
+const V_NOEDIT=/^(vQuickWA|vshareAll|vsaveAll|vshare|vsave|vplay|vstop|vreplay|vback|vprev|vnext|vtoLib|vtoPub|vmake|vundo|vredo)$/;
+["input","change"].forEach(ev=>document.addEventListener(ev,e=>{ if (e.target.closest&&e.target.closest("#videoView")) vEdits++; },true));
+document.addEventListener("pointerup",e=>{ const t=e.target; if (!t.closest||!t.closest("#videoView")) return; const b=t.closest("button,.tl-item,.tl-voice,[draggable],canvas,#tlWrap,.tlbar");
+  if (!b) return; if (b.id&&V_NOEDIT.test(b.id)) return; if (b.closest("#vSendNow")||b.closest(".stepnav")||b.closest("#vsteps")||b.closest("#pjBar")||b.closest(".pj")) return; if (vBusy) return; vEdits++; },true);
+const vFresh=()=>!!vBlob && ((vBlobSig!=null && vBlobSig===vSig()) || vBlobEdits===vEdits);
 function vInvalidate(){
   const out=$("vout"); if (out.hidden) return;
-  if (vBlob && vBlobSig!=null && vBlobSig===vSig()) return; /* nothing really changed (e.g. fonts finished loading): keep the ready file */
+  if (vBlob && ((vBlobSig!=null && vBlobSig===vSig()) || vBlobEdits===vEdits)) return; /* nothing really changed (e.g. fonts finished loading): keep the ready file */
   out.pause(); out.hidden=true; vcan.hidden=false;
   $("vsave").hidden=true; $("vshare").hidden=true; $("vreplay").hidden=true; $("vback").hidden=true; $("vplay").hidden=false;
   $("vshare").classList.remove("pulse"); $("vshareAll").classList.remove("pulse");
@@ -3204,7 +3211,7 @@ async function vRun(record,opts){ opts=opts||{}; const silent=!!opts.silent; con
       try{ if (!m.srcNode){ m.srcNode=ac.createMediaElementSource(m.el); m.gain=ac.createGain(); m.srcNode.connect(m.gain); }
         m.gain.disconnect(); m.gain.gain.value=(silent||m.mute)?0:(m.vol==null?1:m.vol); route(m.gain); m.el.muted=false; }catch(e){ m.el.muted=true; } });
     if (dest) tracks.push(...dest.stream.getAudioTracks()); }
-  let rec=null; const parts=[]; const sigAtStart=record?vSig():null;
+  let rec=null; const parts=[]; const sigAtStart=record?vSig():null, editsAtStart=vEdits;
   if (record){
     try{ rec=new MediaRecorder(new MediaStream(tracks), mime?{mimeType:mime,videoBitsPerSecond:T>120?2.5e6:5e6}:{videoBitsPerSecond:T>120?2.5e6:5e6}); }
     catch(e){ st.textContent="לא הצלחתי להתחיל את היצירה במכשיר הזה."; srcs.forEach(s=>{try{s.stop();}catch(_){}}); vEndUI(); return; }
@@ -3216,8 +3223,8 @@ async function vRun(record,opts){ opts=opts||{}; const silent=!!opts.silent; con
     rec.onstop=async()=>{ tracks.forEach(t=>t.stop());
       if (vStopFlag){ vEndUI(); if (stoppedAt!=null){ scrubTo(stoppedAt); st.textContent=`⏸ נעצר בשנייה ${stoppedAt.toFixed(1)}. אפשר לכוונן עם הכפתורים ולגזור.`; } else { st.textContent="היצירה הופסקה."; vPreview(); } return; }
       if (!opts.preview) st.textContent="מסיים את הקובץ…"; const fixed=await fixMp4(new Blob(parts,{type:rec.mimeType||mime||"video/webm"}));
-      if (opts.preview){ vBlob=fixed; vBlobSig=sigAtStart; if (vURL) URL.revokeObjectURL(vURL); vURL=URL.createObjectURL(vBlob); vEndUI(); vPreview(); st.textContent="✓ הסרטון מוכן. אם הכל טוב, לוחצים ״📤 שליחה לוואטסאפ״ והוא נפתח מיד."; return; }
-      vBlob=fixed; vBlobSig=sigAtStart; if (vURL) URL.revokeObjectURL(vURL); vURL=URL.createObjectURL(vBlob);
+      if (opts.preview){ vBlob=fixed; vBlobSig=sigAtStart; vBlobEdits=editsAtStart; if (vURL) URL.revokeObjectURL(vURL); vURL=URL.createObjectURL(vBlob); vEndUI(); vPreview(); st.textContent="✓ הסרטון מוכן. אם הכל טוב, לוחצים ״📤 שליחה לוואטסאפ״ והוא נפתח מיד."; return; }
+      vBlob=fixed; vBlobSig=sigAtStart; vBlobEdits=editsAtStart; if (vURL) URL.revokeObjectURL(vURL); vURL=URL.createObjectURL(vBlob);
       vShowResult(); };
     rec.stop(); };
   const startPerf=performance.now()+(ac?(t0a-ac.currentTime)*1000:0)-from*1000; if (opts.onStart) opts.onStart(startPerf);
