@@ -45,6 +45,8 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - **Hidden Browser pane (10 Dec 2026):** when `tabs_context` says the pane is hidden, `canvas.toBlob` never resolves (use `atob(c.toDataURL(...))` → Uint8Array → File),
   grok.com may not render its file input for a while (wait 1–2 min, retry), and the MediaRecorder shrink stalls – pull Grok's original mp4 instead (16.7 MB = 38 pieces works).
   A Grok submit once redirected to an image-only post (no video, HEAD 404) – resubmit from /imagine.
+- **Grok clip → 30 s good-night (11 Dec 2026):** 10 s clips. Push-in/still scenes: slow ×1.15 then boomerang (≈23 s); flowing water/snow/steam: crossfade THREE copies (xfade 1.5 s twice) and trim to 23 s. + 7 s card = 30 s, title on screen ~22 s.
+  Grok's file is ~4–8 MB at 720p (9–19 pieces of ≤590k, each its own JS call); the in-page shrink doesn't work while the pane is hidden, so just pull it.
 - **Boomerang only for still scenes:** reversed waves / falling snow look wrong. For those, loop forward with a crossfade instead (`xfade=transition=fade:duration=1.5:offset=8.4` of the clip with itself ≈ 18 s) and drop `skip_start`.
 - **Good-night (nmxayep2p) style she approved:** scenic night, no people, 10 s Grok clip + `"skip_start":0.1` (boomerang ≈ 20 s) + 5 s card ≈ 25 s. Check details for a Haredi audience: no Dome of the Rock / church domes in skylines (ask ChatGPT to remove), a Chanukah lamp must be a hanukkiah (8 in a row + shamash, not a 7-branch menorah) with the right number of lights for that night.
 
