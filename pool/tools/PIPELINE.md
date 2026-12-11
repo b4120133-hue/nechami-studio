@@ -49,6 +49,8 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - **Grok clip → 30 s good-night (11 Dec 2026):** 10 s clips. Push-in/still scenes: slow ×1.15 then boomerang (≈23 s); flowing water/snow/steam: crossfade THREE copies (xfade 1.5 s twice) and trim to 23 s. + 7 s card = 30 s, title on screen ~22 s.
   Grok's file is ~4–8 MB at 720p (9–19 pieces of ≤590k, each its own JS call); the in-page shrink doesn't work while the pane is hidden, so just pull it.
 - **Grok tab variables (11 Dec 2026):** every `navigate` back to /imagine wipes `window.__uid`/helpers – set them again before HEAD-checking or pulling (a HEAD with an undefined uid returns 400, not 404).
+  It also wipes clips you already fetched into the page – submit ALL Grok posts first, then stay on the last post page and fetch + pull the clips (one `__load(k)` per clip, delete it after pulling).
+  ChatGPT async job: the Send button sometimes isn't rendered 1.5 s after inserting the prompt (prompt left in the box) – log it and click `[aria-label="Send"]` again from a later call.
 - **Boomerang only for still scenes:** reversed waves / falling snow look wrong. For those, loop forward with a crossfade instead (`xfade=transition=fade:duration=1.5:offset=8.4` of the clip with itself ≈ 18 s) and drop `skip_start`.
 - **Good-night (nmxayep2p) style she approved:** scenic night, no people, 10 s Grok clip + `"skip_start":0.1` (boomerang ≈ 20 s) + 5 s card ≈ 25 s. Check details for a Haredi audience: no Dome of the Rock / church domes in skylines (ask ChatGPT to remove), a Chanukah lamp must be a hanukkiah (8 in a row + shamash, not a 7-branch menorah) with the right number of lights for that night.
 
