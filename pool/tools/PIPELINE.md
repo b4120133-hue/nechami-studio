@@ -40,6 +40,7 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - **Grok queue (7 Dec 2026):** posts vanish (404, "Post not found") when the tab leaves the post page within ~4 s of submitting – stay ~10 s on the post page before navigating back.
   Wait ~3 s after typing before Enter (right after attaching, Enter is sometimes ignored). Check each post id with a HEAD fetch of its generated_video.mp4 and resubmit the missing ones.
 - **ChatGPT scenery batch (7 Dec 2026):** one chat can make all the day's scenes one after another ("New separate image, same style…"); each takes ~40–60 s. The newest `Generated image` img is the last in the DOM; pull it as 2 pieces (~370k each).
+  11 Dec: an in-page async job (send prompt → wait for a new img src → canvas → `window.__imgs`) made 6 scenes in ~6 min, but one prompt sent from the hidden pane was silently lost – check `document.body.innerText` contains each prompt and resend from the fronted tab.
 - **ChatGPT batch (8 Dec 2026):** later images in one chat sometimes come out 1052×1495 instead of 9:16 – center-crop to 9:16 (PIL) before pushing the src. The chat list is virtualized:
   older "Generated image" imgs drop out of the DOM, so don't wait for a count – check the newest img's blob src changed. Grok posts still vanished (2 of 5) despite waiting 10 s; staying ~18 s on the post page worked.
 - **Hidden Browser pane (10 Dec 2026):** when `tabs_context` says the pane is hidden, `canvas.toBlob` never resolves (use `atob(c.toDataURL(...))` → Uint8Array → File),
