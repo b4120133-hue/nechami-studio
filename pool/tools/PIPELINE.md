@@ -281,7 +281,7 @@ e. **Finish:** `python3 pool/tools/compose.py clip.mp4 spec.json <music> pool/<i
   Choose pleasant, clean tracks that fit the style (classic = Mozart, Vivaldi, Bach, Pachelbel…; calm = soft acoustic/ambient; piano = solo piano). No vocals with words, no church music.
   Get them through the built-in browser (fetch the mp3 in the page → base64 pieces → grab.py), then upload with the Drive connector create_file
   (`base64Content` as `sha256:<hash>:<path>`, `disableConversionToGoogleType` true; the file must be in the session scratchpad folder with a simple name – a path under /home/claude/work was refused) into the style folder, named "<title> – <artist>.mp3". Keep a note of source+license in `pool/music_sources.json`.
-- **Per video:** download a track from the style folder (download_file_content), pick one NOT used by the last 5 items of that request (`history.music` in index.json – add it), and pass the
+- **Per video:** download a track from the style folder (download_file_content – it saves the mp3 under `tool-results/` and prints the path, no base64 in the conversation), pick one NOT used by the last 5 items of that request (`history.music` in index.json – add it), and pass the
   FILE PATH as compose.py's music argument; set `"music_start"` to a nice point (skip a long intro). compose.py fades in/out. `music.py` (synth) only if the folder is empty AND nothing could be fetched – say so in the summary.
 - Reminders in the app can also use these songs (button "🎵 + ניגון מהספרייה") – nothing to do for that.
 
