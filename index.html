@@ -3780,7 +3780,7 @@ async function tehRows(n,verses,th,F){ if (document.fonts&&document.fonts.load){
   const font=sz=>`${F[1]} ${sz}px "${F[0]}", "Frank Ruhl Libre", serif`;
   const wrap=(v,sz)=>{ m.font=font(sz); const out=[]; let cur=""; v.split(" ").filter(Boolean).forEach(w=>{ const t=cur?cur+" "+w:w; if (cur&&m.measureText(t).width>TW){ out.push(cur); cur=w; } else cur=t; }); if (cur) out.push(cur); return out; };
   const measure=sz=>{ const lh=sz*1.5, pad=sz*.55; return verses.map(v=>{ const ls=wrap(String(v).trim().replace(/[:׃]*$/,"")+":",sz); return {ls,h:Math.max(ls.length*lh,BW*.62)+pad}; }); };
-  let sz=Math.min(DT.maxSize||64,64), R; for (;sz>=40;sz-=2){ R=measure(sz); if (R.reduce((a,r)=>a+r.h,0)<=BOT-TOP) break; } if (sz<40){ sz=48; R=measure(sz); }
+  let sz=Math.min(DT.maxSize||64,64), R; for (;sz>=34;sz-=2){ /* פרק לא ארוך → מקטינים קצת את האות כדי שייכנס בדף אחד */ R=measure(sz); if (R.reduce((a,r)=>a+r.h,0)<=BOT-TOP) break; } if (sz<34){ sz=48; R=measure(sz); } /* רק פרק ארוך באמת מתפצל לכמה דפים, באות גדולה וקריאה */
   const pages=[]; let cur=[], hh=0; R.forEach((r,i)=>{ if (cur.length&&hh+r.h>BOT-TOP){ pages.push(cur); cur=[]; hh=0; } cur.push(i); hh+=r.h; }); if (cur.length) pages.push(cur);
   const nP=pages.length, num=i=>gem(i+1), out=[];
   const rr=(x,a,b,w,h,r)=>{ x.beginPath(); x.moveTo(a+r,b); x.arcTo(a+w,b,a+w,b+h,r); x.arcTo(a+w,b+h,a,b+h,r); x.arcTo(a,b+h,a,b,r); x.arcTo(a,b,a+w,b,r); x.closePath(); };
@@ -3813,7 +3813,7 @@ async function tehPages(n){ const verses=await tehText(n), th=TEH_THEMES[DT.them
     const lines=[]; let cur=[], wcur=0; const sp=m.measureText(" ").width;
     words.forEach(w=>{ const ww=m.measureText(w.t).width; if (cur.length && wcur+sp+ww>X1-X0){ lines.push(cur); cur=[]; wcur=0; } cur.push({...w,w:ww}); wcur+=(cur.length>1?sp:0)+ww; });
     if (cur.length) lines.push(cur); return {lines,lh,sz,sp}; };
-  let L=null, fits=false; for (let sz=DT.maxSize; sz>=44; sz-=2){ L=layout(sz); if (L.lines.length*L.lh<=bot-top){ fits=true; break; } }
+  let L=null, fits=false; for (let sz=DT.maxSize; sz>=36; sz-=2){ /* גם כאן: פרק לא ארוך נכנס בדף אחד */ L=layout(sz); if (L.lines.length*L.lh<=bot-top){ fits=true; break; } }
   if (!fits) L=layout(Math.max(46,Math.round(DT.maxSize*.86)));
   const per=Math.max(1,Math.floor((bot-top)/L.lh)), nP=Math.ceil(L.lines.length/per), pages=[];
   for (let p=0;p<nP;p++){ const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
