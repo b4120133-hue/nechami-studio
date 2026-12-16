@@ -18,6 +18,7 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
   and delete it (commit + push) as the very last step of the run – also when the run fails or has nothing to do.
 
 ## 0. Setup
+- **Half-done work (16 Dec 2026):** if `pool/pending.json` exists, a run stopped midway (computer went offline). Reuse its images, Grok post ids, voice takes and planned lines first, then remove the entries and their `pool/src` files.
 - Repo: `b4120133-hue/nechami-studio` (GitHub Pages, public). If it is not at `/home/claude/nechami-studio`, attach it with add_repo (access "push") and clone it there.
 - Always `git pull --rebase --autostash` before committing. Never force-push (another app lives in `kupa/`).
 - Tools are in `pool/tools/`: `compose.py`, `music.py`, `overlays.js`, `grab.py`, `rubik800.woff2`, `logo.png`.
