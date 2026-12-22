@@ -23,14 +23,15 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - Always `git pull --rebase --autostash` before committing. Never force-push (another app lives in `kupa/`).
 - Tools are in `pool/tools/`: `compose.py`, `music.py`, `overlays.js`, `grab.py`, `rubik800.woff2`, `logo.png`.
 - The browser is the **built-in browser** on the owner's Windows computer (`Claude_Browser` tools). ChatGPT and Grok are signed in there and the sites are allowed. If the computer can't be reached, stop and report.
-- **Tabs (Dec 2026):** `preview_start` does NOT open a second tab – it reloads the current one and a ChatGPT prompt sent there is lost. For parallel work use
-  `tabs_create`, then `navigate` that tabId. 3 tabs in parallel work well; a 4th new tab sometimes hangs ("timed out") – close it and reuse a finished tab.
+- **Tabs (22 Dec 2026):** `preview_start` with a url now opens a NEW tab (returns its tabId) – easiest way to get a second tab. (Older note: if it ever reloads the current tab instead, use
+  `tabs_create`, then `navigate` that tabId.) 3 tabs in parallel work well; a 4th new tab sometimes hangs ("timed out") – close it and reuse a finished tab.
 - **Background tabs don't render:** grok.com in a tab that is not in front has no file input (`t is null`) – `tabs_select` the tab before attaching an image or recording a clip.
 - **Pulling files out:** pull each 600000-char piece with its OWN `javascript_tool` call (several calls in one message are fine). Inside `browser_batch` the result gets cut and the pieces are lost.
   Split evenly (`P=Math.ceil(len/n)`) so no piece is small – a small last piece is dumped into the conversation instead of a file. A 30 s talking Grok clip is ~13 MB (29 pieces of 590000).
 - **Flaky bridge (7 Dec 2026):** "Policy check temporarily unavailable" / screenshot timeouts come in waves – wait 1–2 min (`sleep`) and retry; JS calls usually still work.
   ChatGPT: if Enter only adds a line break (page still loading), click `[aria-label="Send"]` with JS. When the window isn't drawing, the MediaRecorder shrink records a
   7 s freeze – check with freezedetect and, if bad, pull Grok's original mp4 instead (10 s ≈ 9.7 MB = 22 pieces of 589800).
+- **ChatGPT welcome dialog (22 Dec 2026):** a fresh chatgpt.com may show a "Chat and Work, all in one place" popup that silently swallows the first prompt – screenshot first, click "Start chatting", then type.
 - **ChatGPT tabs share the composer draft (Dec 2026):** typing in two new-chat tabs mixes the prompts. Even ONE fresh chatgpt.com tab may restore an old draft a few seconds after load (7 Dec: it got spliced into the new prompt) – wait ~8 s, click the box, `ctrl+a Delete`, check `[contenteditable=true]` innerText length ≤1, then type. Per tab: attach, click the box, `ctrl+a Delete`, type, Enter – finish sending before typing in another tab.
   The file input exists only in the tab in front (`tabs_select` first).
   A NEW chat (chatgpt.com) can be typed into from a background tab, but a follow-up/edit in an EXISTING chat typed from a background tab is silently lost – `tabs_select` that tab first, then click the box, type, Enter, and check the text appears in `document.body.innerText`.
@@ -127,6 +128,8 @@ Nobody works on Shabbat. When Saturday is in `days`, still make an item dated Sa
 - Family / private photos never go to the public repo: then put the result in the library folder `✅ לאישור` (send-to-nechami-approval skill) and answer
   `{"status":"done","answer":"מוכן – מחכה לך ב„סרטונים לאישור”"}` with no files.
 - Never delete or move her request folders.
+- A request that publishes something publicly in the owner's account (e.g. a Google Form link to share on WhatsApp – rmxxr6hip, 22 Dec): build it as a draft in the built-in browser (Google Forms: Gemini "describe your form" box works),
+  set `working`, and ask Yudi in the run's notification to press Publish (send him the edit link; never put it in the repo). After he publishes, put the public link in `answers.json` as `done`.
 
 ## 2. What to make
 - For each request: target dates = the next 30 days from max(today, start) whose weekday is on in `days` (Israel time), and **never after `end`** when the request has one.
