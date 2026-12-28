@@ -23,8 +23,9 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
 - Always `git pull --rebase --autostash` before committing. Never force-push (another app lives in `kupa/`).
 - Tools are in `pool/tools/`: `compose.py`, `music.py`, `overlays.js`, `grab.py`, `rubik800.woff2`, `logo.png`.
 - The browser is the **built-in browser** on the owner's Windows computer (`Claude_Browser` tools). ChatGPT and Grok are signed in there and the sites are allowed. If the computer can't be reached, stop and report.
-- **Tabs (22 Dec 2026):** `preview_start` with a url now opens a NEW tab (returns its tabId) – easiest way to get a second tab. (Older note: if it ever reloads the current tab instead, use
-  `tabs_create`, then `navigate` that tabId.) 3 tabs in parallel work well; a 4th new tab sometimes hangs ("timed out") – close it and reuse a finished tab.
+- **Tabs (28 Dec 2026):** `preview_start` reloaded the CURRENT tab (same tabId) – a second tab needs `tabs_create`, then `navigate` that tabId. A chat left that way keeps generating; find it with
+  `fetch('/backend-api/conversations?offset=0&limit=5&order=updated',{headers:{Authorization:'Bearer '+(await (await fetch('/api/auth/session')).json()).accessToken}})`.
+  ChatGPT's send button is now `[aria-label="Send"]` (include it in every send selector). The desktop app restarted once mid-run (all tabs gone, page variables lost) – images already made stay in the chat: reopen it and pull them from the DOM. 3 tabs in parallel work well; a 4th new tab sometimes hangs ("timed out") – close it and reuse a finished tab.
 - **Background tabs don't render:** grok.com in a tab that is not in front has no file input (`t is null`) – `tabs_select` the tab before attaching an image or recording a clip.
 - **Pulling files out:** pull each 600000-char piece with its OWN `javascript_tool` call (several calls in one message are fine). Inside `browser_batch` the result gets cut and the pieces are lost.
   Split evenly (`P=Math.ceil(len/n)`) so no piece is small – a small last piece is dumped into the conversation instead of a file. A 30 s talking Grok clip is ~13 MB (29 pieces of 590000).
