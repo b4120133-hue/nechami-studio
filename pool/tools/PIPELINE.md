@@ -51,6 +51,7 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
   grok.com may not render its file input for a while (wait 1–2 min, retry), and the MediaRecorder shrink stalls – pull Grok's original mp4 instead (16.7 MB = 38 pieces works).
   A Grok submit once redirected to an image-only post (no video, HEAD 404) – resubmit from /imagine.
 - **Grok clip → 30 s good-night (11 Dec 2026):** 10 s clips. Push-in/still scenes: slow ×1.15 then boomerang (≈23 s); flowing water/snow/steam: crossfade THREE copies (xfade 1.5 s twice) and trim to 23 s. + 7 s card = 30 s, title on screen ~22 s.
+  29 Dec: a push-in clip WITH falling snow ghosts badly in the crossfade and can't boomerang – instead stretch it smoothly: `setpts=2.26*PTS,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,trim=duration=23` (~45 s to render, clean).
   Grok's file is ~4–8 MB at 720p (9–19 pieces of ≤590k, each its own JS call); the in-page shrink doesn't work while the pane is hidden, so just pull it.
 - **Grok tab variables (11 Dec 2026):** every `navigate` back to /imagine wipes `window.__uid`/helpers – set them again before HEAD-checking or pulling (a HEAD with an undefined uid returns 400, not 404).
   After `navigate` back to /imagine the file input appears only after ~10–15 s (`t is null` before) – wait, then attach (15 Dec).
