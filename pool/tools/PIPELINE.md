@@ -67,6 +67,7 @@ just mention the change in one line of the Hebrew summary. Keep it short: replac
   In the shrink job, `fetch` of the mp4 sometimes fails ("Failed to fetch") for the newest posts – retry in a loop. Recordings can also freeze mid-clip (0.5 s at ~5 s): cut it out with `select='gte(t,1.2)*not(between(t,a,b))',setpts=k*N/30/TB`.
 - **Boomerang only for still scenes:** reversed waves / falling snow look wrong. For those, loop forward with a crossfade instead (`xfade=transition=fade:duration=1.5:offset=8.4` of the clip with itself ≈ 18 s) and drop `skip_start`.
 - **Good-night (nmxayep2p) style she approved:** scenic night, no people, 10 s Grok clip + `"skip_start":0.1` (boomerang ≈ 20 s) + 5 s card ≈ 25 s. Check details for a Haredi audience: no Dome of the Rock / church domes in skylines (ask ChatGPT to remove), a Chanukah lamp must be a hanukkiah (8 in a row + shamash, not a 7-branch menorah) with the right number of lights for that night.
+  2 Jan 2027: zoom on cliff tops / skylines – ChatGPT put a tiny cross-like antenna on a cliff; removed with `cv2.inpaint` (small mask) instead of regenerating.
 
 ## 1-inbox. The studio inbox (second source, next to Gmail – Dec 2026)
 - The new community app (studio inside it) stores every "mail" Nechami sends: same subject and body as the mail, same last line
